@@ -11,4 +11,7 @@
 	<string name="nav_back">Volver</string>
 	<string name="session_options">Opciones de grabación</string>
 	<string name="studio_help">Guía de inicio</string>
+	<string name="detail_audio">Audio</string>
+	<string name="detail_ai">AI</string>
+	<string name="detail_choose_tool">Elegir herramienta de IA</string>
 </resources>

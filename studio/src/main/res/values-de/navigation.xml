@@ -11,4 +11,7 @@
 	<string name="nav_back">Zurück</string>
 	<string name="session_options">Aufnahmeoptionen</string>
 	<string name="studio_help">Kurzanleitung</string>
+	<string name="detail_audio">Audio</string>
+	<string name="detail_ai">AI</string>
+	<string name="detail_choose_tool">KI-Werkzeug auswählen</string>
 </resources>

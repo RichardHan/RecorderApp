@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +17,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -24,31 +27,61 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
+internal enum class RecordingPage(val label: Int) {
+	Audio(R.string.detail_audio), Transcript(R.string.transcript), Ai(R.string.detail_ai)
+}
+
 @Composable
-internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnection, offline: OfflineSpeechModels, local: LocalSummary, initialName: String?, close: () -> Unit) {
+internal fun RecordingMetadata(file: File) {
+	val context = LocalContext.current
+	val modified = file.lastModified()
+	val date = java.util.Date(modified)
+	val timestamp = android.text.format.DateFormat.getMediumDateFormat(context).format(date) + " · " +
+		android.text.format.DateFormat.getTimeFormat(context).format(date)
+	val duration by produceState<Long?>(null, file, modified) { if (file.extension in audioTypes) value = withContext(Dispatchers.IO) { recordingDurationMs(file) } }
+	val length = duration?.let { formatClipTime((it / 1000 * 1000).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()) }
+	Text(listOfNotNull(timestamp, length).joinToString("  ·  "), style = MaterialTheme.typography.bodySmall,
+		color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnection, offline: OfflineSpeechModels, local: LocalSummary, initialName: String?, initialPage: RecordingPage, close: () -> Unit) {
 	BackHandler(onBack = close)
 	var name by rememberSaveable { mutableStateOf<String?>(initialName) }
 	var choose by remember { mutableStateOf(false) }
 	val file = library.files.firstOrNull { it.name == name } ?: library.files.firstOrNull()
+	var page by rememberSaveable { mutableStateOf(initialPage) }
+	val context = LocalContext.current
 	var settings by rememberSaveable { mutableStateOf(false) }
 	var imports by rememberSaveable { mutableStateOf(false) }
 	val revision = speech.revision + library.transcriptRevision
 	Surface(Modifier.fillMaxSize()) {
 		LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 			item {
-				TextButton(onClick = close) { Text(stringResource(R.string.nav_back)) }
-				Text(stringResource(R.string.meeting_workspace), style = MaterialTheme.typography.headlineMedium)
-				if (file != null) Box {
-					OutlinedButton(onClick = { choose = true }, enabled = library.files.isNotEmpty()) {
-						Text(library.catalog.title(file))
-					}
-					DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
-						for (entry in library.files) DropdownMenuItem(text = { Text(library.catalog.title(entry)) }, onClick = { name = entry.name; choose = false })
-					}
-				}
-				FlowRow {
+				Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+					TextButton(onClick = close) { Text(stringResource(R.string.nav_back)) }
+					Spacer(Modifier.weight(1f))
 					if (file != null) TextButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
 					TextButton(onClick = { settings = !settings }) { Text(stringResource(R.string.meeting_setup)) }
+				}
+				if (file == null) Text(stringResource(R.string.meeting_workspace), style = MaterialTheme.typography.headlineMedium)
+				else {
+					Box {
+						Row(Modifier.fillMaxWidth().clickable { choose = true }.heightIn(min = 48.dp),
+							verticalAlignment = Alignment.CenterVertically) {
+							Text(library.catalog.title(file), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+							Icon(painterResource(R.drawable.ic_down), stringResource(R.string.meeting_choose))
+						}
+						DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
+							for (entry in library.files) DropdownMenuItem(text = { Text(library.catalog.title(entry)) }, onClick = { name = entry.name; choose = false })
+						}
+					}
+					RecordingMetadata(file)
+					PrimaryTabRow(selectedTabIndex = page.ordinal) {
+						for (entry in RecordingPage.entries) Tab(selected = page == entry, onClick = { page = entry },
+							text = { Text(stringResource(entry.label)) })
+					}
 				}
 				if (imports && file != null) {
 					ImportActions(library)
@@ -63,9 +96,30 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 					ImportActions(library)
 					DeviceRecordings(library)
 				}
+			} else if (page == RecordingPage.Audio) item(key = file.name) {
+				StudioSection(R.string.detail_audio) {
+					if (file.extension in audioTypes) {
+						val playing = library.playingFile == file
+						if (!playing) {
+							val duration by produceState(0, file) {
+								value = withContext(Dispatchers.IO) { recordingDurationMs(file)?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt() ?: 0 }
+							}
+							PlaybackWaveform(file, duration, 0)
+						}
+						FilledTonalButton(enabled = library.started == 0L, onClick = { context.playRecording(file) }) {
+							Icon(painterResource(if (playing) R.drawable.ic_stop else R.drawable.ic_play), null)
+							Spacer(Modifier.width(8.dp))
+							Text(stringResource(if (playing) R.string.stop_playback else R.string.play))
+						}
+						if (playing) PlaybackControls(library)
+					} else {
+						val link by produceState("", file) { value = withContext(Dispatchers.IO) { runCatching { file.readText() }.getOrDefault("") } }
+						SelectionContainer { Text(link) }
+					}
+				}
 			} else item(key = file.name) {
 				val loadedTranscript by produceState<String?>(null, file, revision) { value = withContext(Dispatchers.IO) { readTranscript(file) } }
-				library.catalog.value(file, "highlights").takeIf(String::isNotBlank)?.let {
+				if (page == RecordingPage.Ai) library.catalog.value(file, "highlights").takeIf(String::isNotBlank)?.let {
 					Text(stringResource(R.string.meeting_live_highlights), style = MaterialTheme.typography.titleMedium)
 					SelectionContainer { Text(it) }
 				}
@@ -81,13 +135,17 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 						if (speech.error != 0) Text(if (speech.error == R.string.http_error) stringResource(speech.error, speech.httpStatus) else stringResource(speech.error))
 					}
 				} else key(file, transcript) {
-					MeetingEditor(file, transcript, speech, library)
-					TranscriptChat(file, transcript, speech)
-					SummaryAction(local, file, transcript)
-					TranscriptTools(file, transcript, speech)
-					var details by rememberSaveable { mutableStateOf(false) }
-					TextButton(onClick = { details = !details }) { Text(stringResource(R.string.ai_transcript_versions)) }
-					if (details) TranscriptionRow(file, library.catalog.title(file), speech, local, offline)
+					if (page == RecordingPage.Transcript) {
+						SelectionContainer { Text(transcript, style = MaterialTheme.typography.bodyLarge) }
+						StudioSection(R.string.ai_transcript_versions, collapsible = true) {
+							TranscriptionRow(file, library.catalog.title(file), speech, local, offline, showText = false)
+						}
+					} else {
+						MeetingEditor(file, transcript, speech, library)
+						TranscriptChat(file, transcript, speech)
+						SummaryAction(local, file, transcript)
+						TranscriptTools(file, transcript, speech)
+					}
 				}
 			}
 		}
@@ -122,8 +180,16 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 	}
 	val passages by produceState(emptyList<MeetingPassage>(), file, transcript) { value = withContext(Dispatchers.IO) { meetingPassages(file, transcript) } }
 	val tasks by produceState(emptyList<CheckedTask>(), notes, speech.revision) { value = withContext(Dispatchers.IO) { notes.tasks() } }
-	FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-		for (entry in MeetingTool.entries) FilterChip(selected = tool == entry, onClick = { tool = entry }, label = { Text(stringResource(entry.label)) })
+	var chooseTool by remember { mutableStateOf(false) }
+	Box {
+		OutlinedButton(onClick = { chooseTool = true }) {
+			Text(stringResource(tool.label))
+			Icon(painterResource(R.drawable.ic_down), stringResource(R.string.detail_choose_tool), Modifier.size(18.dp))
+		}
+		DropdownMenu(chooseTool, { chooseTool = false }) {
+			for (entry in MeetingTool.entries) DropdownMenuItem(text = { Text(stringResource(entry.label)) },
+				onClick = { tool = entry; chooseTool = false })
+		}
 	}
 	key(tool, if (tool == MeetingTool.Translation) option else "") {
 		val result by produceState<MeetingOutput?>(null, notes, speech.revision) { value = withContext(Dispatchers.IO) { notes.read(tool, option) } }

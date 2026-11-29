@@ -11,4 +11,7 @@
 	<string name="nav_back">Back</string>
 	<string name="session_options">Recording options</string>
 	<string name="studio_help">Quick start</string>
+	<string name="detail_audio">Audio</string>
+	<string name="detail_ai">AI</string>
+	<string name="detail_choose_tool">Choose an AI tool</string>
 </resources>

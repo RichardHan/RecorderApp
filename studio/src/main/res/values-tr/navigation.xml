@@ -11,4 +11,7 @@
 	<string name="nav_back">Geri</string>
 	<string name="session_options">Kayıt seçenekleri</string>
 	<string name="studio_help">Hızlı başlangıç</string>
+	<string name="detail_audio">Ses</string>
+	<string name="detail_ai">AI</string>
+	<string name="detail_choose_tool">Yapay zekâ aracı seç</string>
 </resources>

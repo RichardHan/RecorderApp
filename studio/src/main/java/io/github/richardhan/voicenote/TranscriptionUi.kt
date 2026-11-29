@@ -128,7 +128,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 }
 
 @Composable
-internal fun TranscriptionRow(file: File, recordedAt: String, speech: SpeechConnection, local: LocalSummary, offline: OfflineSpeechModels) {
+internal fun TranscriptionRow(file: File, recordedAt: String, speech: SpeechConnection, local: LocalSummary, offline: OfflineSpeechModels, showText: Boolean = true) {
 	var confirm by remember { mutableStateOf(false) }
 	var offlineConfirm by remember { mutableStateOf(false) }
 	var edit by remember { mutableStateOf(false) }
@@ -172,7 +172,7 @@ internal fun TranscriptionRow(file: File, recordedAt: String, speech: SpeechConn
 			Text(stringResource(R.string.receipt_time, receipt.elapsedMs / 1000.0) + " · " + fee,
 				style = MaterialTheme.typography.bodySmall)
 		}
-		SelectionContainer { Text(saved.text) }
+		if (showText) SelectionContainer { Text(saved.text) }
 		TranscriptDocuments(file, saved.text)
 		SlackShare(file, saved.text)
 		TranscriptHistory(file, saved.text, speech.revision, speech)

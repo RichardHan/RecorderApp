@@ -21,6 +21,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -146,6 +149,7 @@ private fun Studio(
 	toggle: () -> Unit
 ) {
 	var aiOpen by rememberSaveable { mutableStateOf(false) }
+	var detailPage by rememberSaveable { mutableStateOf(RecordingPage.Ai) }
 	var aiRecording by rememberSaveable { mutableStateOf<String?>(null) }
 	var tab by rememberSaveable { mutableStateOf(StudioTab.Recorder) }
 	val addPhoto = rememberPhotoIntake(library)
@@ -164,11 +168,11 @@ private fun Studio(
 		onNavigated()
 	}
 	if (aiOpen && destination == null) {
-		MeetingWorkspace(library, speech, offline, local, aiRecording) { aiOpen = false }
+		MeetingWorkspace(library, speech, offline, local, aiRecording, detailPage) { aiOpen = false }
 		return
 	}
 	BackHandler(enabled = tab != StudioTab.Recorder) { tab = StudioTab.Recorder }
-	fun meeting(name: String?) { aiRecording = name; aiOpen = true }
+	fun openRecording(name: String?, page: RecordingPage) { aiRecording = name; detailPage = page; aiOpen = true }
 	Surface(Modifier.fillMaxSize()) {
 		Column(Modifier.safeDrawingPadding()) {
 			Box(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
@@ -182,8 +186,8 @@ private fun Studio(
 			Box(Modifier.fillMaxWidth().weight(1f)) {
 				pageState.SaveableStateProvider(tab.name) {
 					when (tab) {
-						StudioTab.Recorder -> RecorderHome(library, speech, recorderList, liveCloudOption, addPhoto, toggle) { meeting(null) }
-						StudioTab.Library -> StudioLibrary(library, speech, speakers, filesList, ::meeting, addPhoto)
+						StudioTab.Recorder -> RecorderHome(library, speech, recorderList, liveCloudOption, addPhoto, toggle) { openRecording(null, RecordingPage.Ai) }
+						StudioTab.Library -> StudioLibrary(library, speech, speakers, filesList, { openRecording(it, RecordingPage.Audio) }, addPhoto)
 						StudioTab.Settings -> LazyColumn(state = settingsList, contentPadding = PaddingValues(20.dp),
 							verticalArrangement = Arrangement.spacedBy(16.dp)) {
 							item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); DrivePanel(drive); SlackPanel() } }
@@ -221,6 +225,7 @@ internal fun StudioSection(label: Int, collapsible: Boolean = false, content: @C
 	}
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, speakers: SpeakerAnalysis,
 	list: LazyListState, meeting: (String) -> Unit, addPhoto: AddPhoto) {
@@ -238,6 +243,18 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 			(!favorites || library.catalog.value(it, "favorite").isNotEmpty())
 	}
 	val hits = transcriptHits(visibleFiles, query, revision)
+	library.files.firstOrNull { it.name == expanded }?.let { file ->
+		ModalBottomSheet(onDismissRequest = { expanded = null }) {
+			Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
+				.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+				Text(library.catalog.title(file), style = MaterialTheme.typography.titleLarge)
+				RecordingActions(file, library)
+				if (file.extension in audioTypes) PhotoActions(library, file, addPhoto)
+				TrimAction(file, library)
+				SpeakerAction(file, speakers, revision, library)
+			}
+		}
+	}
 	var selectedName by rememberSaveable(query) { mutableStateOf<String?>(null) }
 	selectedName?.let { name ->
 		library.files.firstOrNull { it.name == name }?.let { file ->
@@ -245,6 +262,22 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 		}
 	}
 	LazyColumn(state = list, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+		item {
+			OutlinedTextField(
+				value = input,
+				onValueChange = {
+					if (library.playingFile != null && it.isNotBlank()) library.stopPlayback()
+					input = it
+				},
+				modifier = Modifier.fillMaxWidth(), singleLine = true,
+				shape = RoundedCornerShape(28.dp),
+				leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+				label = { Text(stringResource(R.string.search_transcripts)) },
+				trailingIcon = if (input.isEmpty()) null else ({
+					TextButton(onClick = { input = "" }) { Text(stringResource(R.string.clear_query)) }
+				})
+			)
+		}
 		item {
 			FlowRow {
 				OutlinedButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
@@ -256,49 +289,32 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 				LibraryReview(library, speech, revision)
 			}
 		}
-		item {
-			OutlinedTextField(
-				value = input,
-				onValueChange = {
-					if (library.playingFile != null && it.isNotBlank()) library.stopPlayback()
-					input = it
-				},
-				modifier = Modifier.fillMaxWidth(), singleLine = true,
-				label = { Text(stringResource(R.string.search_transcripts)) },
-				trailingIcon = if (input.isEmpty()) null else ({
-					TextButton(onClick = { input = "" }) { Text(stringResource(R.string.clear_query)) }
-				})
-			)
-		}
 		when {
 			query.isEmpty() -> {
 				if (visibleFiles.isEmpty()) item { Text(stringResource(R.string.empty)) }
 				items(visibleFiles, key = { it.name }) { file ->
-					val recordedAt = library.catalog.title(file)
-					Card(Modifier.fillMaxWidth()) {
-						Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-							Text(recordedAt, style = MaterialTheme.typography.titleMedium)
+					val playing = library.playingFile == file
+					Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+						val action = stringResource(if (playing) R.string.stop_playback else R.string.play)
+						if (file.extension in audioTypes) FilledTonalIconButton(
+							onClick = { context.playRecording(file) }, enabled = library.started == 0L) {
+							Icon(painterResource(if (playing) R.drawable.ic_stop else R.drawable.ic_play), action)
+						}
+						Column(Modifier.weight(1f).clickable { meeting(file.name) }
+							.heightIn(min = 64.dp).padding(horizontal = 10.dp, vertical = 6.dp),
+							verticalArrangement = Arrangement.Center) {
+							Text(library.catalog.title(file), style = MaterialTheme.typography.titleMedium, maxLines = 2,
+								overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+							RecordingMetadata(file)
 							AiRecordingStatus(file, revision)
-							FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-								if (file.extension in audioTypes) FilledTonalButton(onClick = { context.playRecording(file) }, enabled = library.started == 0L) {
-									Text(stringResource(if (library.playingFile == file) R.string.stop_playback else R.string.play))
-								}
-								OutlinedButton(onClick = { meeting(file.name) }) { Text(stringResource(R.string.meeting_workspace)) }
-								TextButton(onClick = { expanded = if (expanded == file.name) null else file.name }) {
-									Text(stringResource(if (expanded == file.name) R.string.nav_less else R.string.nav_more))
-								}
-							}
-							if (library.playingFile == file) PlaybackControls(library)
-							if (file in library.recognizing) LinearProgressIndicator()
-							if (expanded == file.name) {
-								HorizontalDivider()
-								RecordingActions(file, library)
-								if (file.extension in audioTypes) PhotoActions(library, file, addPhoto)
-								TrimAction(file, library)
-								SpeakerAction(file, speakers, revision, library)
-							}
+						}
+						IconButton(onClick = { expanded = file.name }) {
+							Icon(painterResource(R.drawable.ic_more), stringResource(R.string.nav_more))
 						}
 					}
+					if (playing) PlaybackControls(library)
+					if (file in library.recognizing) LinearProgressIndicator()
+					HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 				}
 			}
 			hits == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }

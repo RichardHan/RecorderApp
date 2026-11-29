@@ -11,4 +11,7 @@
 	<string name="nav_back">ফিরুন</string>
 	<string name="session_options">রেকর্ডিং বিকল্প</string>
 	<string name="studio_help">শুরুর নির্দেশিকা</string>
+	<string name="detail_audio">অডিও</string>
+	<string name="detail_ai">AI</string>
+	<string name="detail_choose_tool">AI টুল বেছে নিন</string>
 </resources>

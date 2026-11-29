@@ -11,4 +11,7 @@
 	<string name="nav_back">戻る</string>
 	<string name="session_options">録音オプション</string>
 	<string name="studio_help">使い方</string>
+	<string name="detail_audio">音声</string>
+	<string name="detail_ai">AI</string>
+	<string name="detail_choose_tool">AI ツールを選択</string>
 </resources>
