@@ -1,0 +1,17 @@
+<resources>
+	<string name="naming_settings">ফাইলের নাম ও শিল্পী</string>
+	<string name="naming_record">রেকর্ডিং ফাইলের নামের শুরু</string>
+	<string name="naming_clip">সম্পাদিত ক্লিপের নামের শুরু</string>
+	<string name="naming_count">ক্রমিক সংখ্যা</string>
+	<string name="naming_date">তারিখ ও সময়</string>
+	<string name="naming_artist">ডিফল্ট শিল্পী</string>
+	<string name="naming_artist_value">শিল্পী · %1$s</string>
+	<string name="naming_tag_failed">শিল্পীর নাম Studio-তে সংরক্ষিত হয়েছে। অডিও ফাইলে ট্যাগ লেখা যায়নি।</string>
+	<string name="naming_invalid">পাথ বিভাজক ও সংরক্ষিত অক্ষর বাদ দিয়ে সর্বোচ্চ ৬৪ UTF-8 বাইটের নামের শুরু লিখুন।</string>
+	<string name="drive_folder_current">ব্যাকআপ ফোল্ডার · %1$s</string>
+	<string name="drive_root">আমার ড্রাইভ (শীর্ষ স্তর)</string>
+	<string name="drive_folder_title">Drive ব্যাকআপ ফোল্ডার</string>
+	<string name="drive_pick_folder">বিদ্যমান Drive ফোল্ডার বেছে নিন</string>
+	<string name="drive_folder_error">Drive ব্যাকআপ ফোল্ডার দেখে আবার চেষ্টা করুন।</string>
+	<string name="drive_picker_error">লেখার অনুমতিযুক্ত ফোল্ডার বাছা যায়নি। Studio-এর জন্য Google Picker API চালু আছে কি না দেখুন।</string>
+</resources>

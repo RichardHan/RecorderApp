@@ -57,6 +57,7 @@ def add_chats(source, destination, read_chat):
                 if history["messages"]:
                     new.writestr(f"{folders.get(key, key)}/chat.json", raw)
                     count += 1
+        result.chmod(0o600)
         os.link(result, destination)  # Atomic publication that never replaces an existing file.
         return count
 

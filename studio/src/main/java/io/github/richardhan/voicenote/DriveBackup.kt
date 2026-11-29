@@ -123,6 +123,15 @@ internal fun Context.queueDrive(file: File, automatic: Boolean) {
 	WorkManager.getInstance(this).enqueueUniqueWork("drive:$account:$destination:${file.name}", ExistingWorkPolicy.KEEP, work)
 }
 
+internal fun Context.includeSavedAiBackups(account: String) {
+	val prefs = drivePrefs()
+	if (!prefs.getBoolean("ai/$account", false)) return
+	val folder = prefs.getString("folder/$account", "").orEmpty()
+	val library = (applicationContext as StudioApplication).library
+	val status = driveStatusField(account, folder)
+	for (file in library.files) if (library.catalog.value(file, status) == "done") scheduleAiBackup(file, account, folder, false)
+}
+
 internal fun Context.scheduleAiBackup(file: File, account: String, folder: String, automatic: Boolean) {
 	val prefs = drivePrefs()
 	if (!prefs.getBoolean("ai/$account", false)) return
@@ -173,7 +182,7 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 			val token = tokenFor(account)
 			if (token.isNullOrEmpty()) { status("auth"); return@withContext Result.failure() }
 			val root = "https://www.googleapis.com/drive/v3"
-			applyArtistTag(context, file)
+			if (!ai) applyArtistTag(context, file)
 			if (!enabled()) return@withContext Result.success()
 			val parent = when (selected) {
 				null, "root" -> "root"

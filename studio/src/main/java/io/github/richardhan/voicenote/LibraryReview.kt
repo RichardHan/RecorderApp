@@ -38,12 +38,13 @@ internal fun exportTranscripts(out: OutputStream, recordings: List<File>, titles
 		}
 		for (file in recordings.distinct()) {
 			val text = transcriptFile(file)
-			if (!text.isFile) { csvRow(file, false, false); continue }
-			zip.putNextEntry(ZipEntry(file.name + ".txt"))
-			text.inputStream().use { it.copyTo(zip) }
-			zip.closeEntry()
-			val transcript = text.readText()
-			index.appendLine(file.name)
+			val transcript = text.takeIf(File::isFile)?.readText().orEmpty()
+			if (text.isFile) {
+				zip.putNextEntry(ZipEntry(file.name + ".txt"))
+				zip.write(transcript.toByteArray())
+				zip.closeEntry()
+				index.appendLine(file.name)
+			}
 			val notes = MeetingNotes(file, transcript)
 			fun document(suffix: String, body: String) {
 				if (body.isBlank()) return

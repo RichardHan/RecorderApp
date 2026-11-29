@@ -1,0 +1,17 @@
+<resources>
+	<string name="naming_settings">फ़ाइल नाम और कलाकार</string>
+	<string name="naming_record">रिकॉर्डिंग फ़ाइल का उपसर्ग</string>
+	<string name="naming_clip">संपादित क्लिप का उपसर्ग</string>
+	<string name="naming_count">क्रम संख्या</string>
+	<string name="naming_date">तारीख और समय</string>
+	<string name="naming_artist">डिफ़ॉल्ट कलाकार</string>
+	<string name="naming_artist_value">कलाकार · %1$s</string>
+	<string name="naming_tag_failed">कलाकार का नाम Studio में सहेजा गया। ऑडियो फ़ाइल में टैग नहीं लिखा जा सका।</string>
+	<string name="naming_invalid">अधिकतम 64 UTF-8 बाइट का उपसर्ग दें। पथ विभाजक या आरक्षित चिह्न न रखें।</string>
+	<string name="drive_folder_current">बैकअप फ़ोल्डर · %1$s</string>
+	<string name="drive_root">मेरी ड्राइव (शीर्ष स्तर)</string>
+	<string name="drive_folder_title">Drive बैकअप फ़ोल्डर</string>
+	<string name="drive_pick_folder">मौजूदा Drive फ़ोल्डर चुनें</string>
+	<string name="drive_folder_error">Drive बैकअप फ़ोल्डर जाँचकर फिर प्रयास करें।</string>
+	<string name="drive_picker_error">लिखने योग्य फ़ोल्डर नहीं चुना जा सका। जाँचें कि Studio के लिए Google Picker API चालू है।</string>
+</resources>

@@ -65,9 +65,10 @@ class AiBackupTest {
 	@Test fun legacyZipPairsOnlyTheSelectedRecordingAndRetainsOriginalCitations() {
 		val file = folder.newFile("imported.wav")
 		val archive = folder.newFile("legacy.zip")
+		val text = "[00:00:01.500–00:00:03.000]\nLegacy words"
 		val chat = """{"recordingId":12,"messages":[{"role":"ASSISTANT","text":"Friday","citations":[{"segmentId":2,"startMs":1500}]}]}"""
 		java.util.zip.ZipOutputStream(archive.outputStream()).use { out ->
-			for ((name, text) in mapOf("index.csv" to "recording_id,title", "12_Weekly/transcript.txt" to "Legacy words", "12_Weekly/summary.md" to "Legacy summary",
+			for ((name, text) in mapOf("index.csv" to "recording_id,title", "12_Weekly/transcript.txt" to text, "12_Weekly/summary.md" to "Legacy summary",
 				"12_Weekly/chat.json" to chat, "13_Other/transcript.txt" to "Other words")) {
 				out.putNextEntry(java.util.zip.ZipEntry(name)); out.write(text.toByteArray()); out.closeEntry()
 			}
@@ -77,8 +78,9 @@ class AiBackupTest {
 			restoreLegacyRecording(file, zip, "12_Weekly")
 			assertThrows(BackupConflict::class.java) { restoreLegacyRecording(file, zip, "13_Other") }
 		}
-		assertEquals("Legacy words", readTranscript(file))
-		assertEquals("Legacy summary", summaryFile(file, "Legacy words").readText())
+		assertEquals(text, readTranscript(file))
+		assertEquals(listOf(TimedText(1.5, 3.0, "Legacy words")), readTiming(file))
+		assertEquals("Legacy summary", summaryFile(file, text).readText())
 		assertEquals(chat, File(file.parentFile, file.name + ".legacy-chat.meeting").readText())
 		val bytes = ByteArrayOutputStream().also { writeAiBackup(file, emptyMap(), it) }.toByteArray()
 		val copy = file.copyTo(File(folder.newFolder(), "copy.wav"))

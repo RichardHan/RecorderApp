@@ -50,7 +50,11 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 					TextButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
 					TextButton(onClick = { settings = !settings }) { Text(stringResource(R.string.meeting_setup)) }
 				}
-				if (imports) { ImportActions(library); DeviceRecordings(library) }
+				if (imports) {
+					ImportActions(library)
+					DeviceRecordings(library)
+					if (file != null) { AiBackupActions(library, file); LegacyAiImport(file, library) }
+				}
 				LibraryReview(library, speech, revision)
 				if (settings) { UsagePanel(); ConnectionPanel(speech); OfflineModelPanel(offline, speech.busy); SummaryModelPanel(local) }
 			}

@@ -30,6 +30,18 @@ private fun drivePreference(prefs: SharedPreferences, key: String): String? {
 }
 
 @Composable
+private fun includeAiPreference(prefs: SharedPreferences, account: String): Boolean {
+	val key = "ai/$account"
+	var enabled by remember(account) { mutableStateOf(prefs.getBoolean(key, false)) }
+	DisposableEffect(prefs, key) {
+		val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed -> if (changed == key) enabled = prefs.getBoolean(key, false) }
+		prefs.registerOnSharedPreferenceChangeListener(listener)
+		onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+	}
+	return enabled
+}
+
+@Composable
 internal fun DrivePanel() {
 	val context = LocalContext.current
 	val prefs = context.drivePrefs()
@@ -64,14 +76,14 @@ internal fun DrivePanel() {
 		Text("Google Drive · $account")
 		key(account) { DriveFolderPanel(account) }
 		var auto by remember(account) { mutableStateOf(prefs.getBoolean("auto", false)) }
-		var ai by remember(account) { mutableStateOf(prefs.getBoolean("ai/$account", false)) }
+		val ai = includeAiPreference(prefs, account)
 		var wifi by remember(account) { mutableStateOf(prefs.getBoolean("wifi", false)) }
 		FlowRow {
 			FilterChip(selected = auto, onClick = { auto = !auto; prefs.edit().putBoolean("auto", auto).apply() }, label = { Text(stringResource(R.string.drive_auto)) })
 			FilterChip(selected = ai, onClick = {
-				ai = !ai
-				prefs.edit().putBoolean("ai/$account", ai).apply()
-				if (!ai) WorkManager.getInstance(context).cancelAllWorkByTag("ai/$account")
+				val enable = !ai
+				prefs.edit().putBoolean("ai/$account", enable).apply()
+				if (enable) context.includeSavedAiBackups(account) else WorkManager.getInstance(context).cancelAllWorkByTag("ai/$account")
 			}, label = { Text(stringResource(R.string.ai_drive_include)) })
 			FilterChip(selected = wifi, onClick = { wifi = !wifi; prefs.edit().putBoolean("wifi", wifi).apply() }, label = { Text(stringResource(R.string.wifi_only)) })
 			TextButton(onClick = {
@@ -103,7 +115,7 @@ internal fun DriveAction(library: RecordingLibrary, file: File) {
 			else -> R.string.drive_upload
 		}))
 	}
-	if (context.drivePrefs().getBoolean("ai/$account", false) && aiStatus.isNotEmpty()) Text(stringResource(
+	if (includeAiPreference(prefs, account) && aiStatus.isNotEmpty()) Text(stringResource(
 		when (aiStatus) { "done" -> R.string.ai_drive_done; "pending" -> R.string.drive_pending; else -> R.string.ai_drive_failed }
 	))
 }
@@ -123,6 +135,7 @@ private fun DriveFolderPanel(account: String) {
 		if (prefs.getString("account", null) != account) return
 		prefs.edit().putString("folder/$account", id).putString("folderName/$account", label).apply()
 		dest = id; name = label; open = false; error = false
+		context.includeSavedAiBackups(account)
 	}
 	fun picked(result: com.google.android.gms.auth.api.identity.AuthorizationResult) {
 		val id = result.tokenResponseParams?.getString("picked_file_ids")?.takeIf { it.matches(Regex("[A-Za-z0-9_-]+")) }

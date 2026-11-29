@@ -39,6 +39,25 @@ internal fun validateLegacyChat(body: String): JSONObject {
 	return history
 }
 
+private val legacyCue = Regex("""(?m)^\[(\d{2,}):(\d{2}):(\d{2})\.(\d{3})[–-](\d{2,}):(\d{2}):(\d{2})\.(\d{3})]$""")
+
+private fun legacyTiming(text: String): String? {
+	val normalized = text.replace("\r\n", "\n")
+	val rows = JSONArray()
+	for (block in normalized.split(Regex("\n[\t ]*\n"))) {
+		val cue = legacyCue.find(block) ?: continue
+		fun seconds(index: Int): Double {
+			val groups = cue.groupValues
+			return groups[index].toDouble() * 3600 + groups[index + 1].toInt() * 60 + groups[index + 2].toInt() + groups[index + 3].toInt() / 1000.0
+		}
+		val words = block.substring(cue.range.last + 1).trim()
+		val start = seconds(1)
+		val end = seconds(5)
+		if (end > start && words.isNotBlank()) rows.put(JSONObject().put("start", start).put("end", end).put("text", words))
+	}
+	return if (rows.length() == 0) null else JSONObject().put("digest", transcriptDigest(text).toHexString()).put("segments", rows).toString()
+}
+
 // The legacy ZIP has no audio fingerprint. The user explicitly pairs one listed recording with the open audio.
 internal fun restoreLegacyRecording(file: File, zip: ZipFile, selected: String) {
 	require(selected in legacyRecordings(zip))
@@ -48,7 +67,10 @@ internal fun restoreLegacyRecording(file: File, zip: ZipFile, selected: String) 
 	}
 	val parts = JSONObject()
 	val text = read("transcript.txt")?.takeIf(String::isNotBlank)
-	if (text != null) parts.put("transcript", text)
+	if (text != null) {
+		parts.put("transcript", text)
+		legacyTiming(text)?.let { parts.put("timing", it) }
+	}
 	read("summary.md")?.let { summary ->
 		val digest = transcriptDigest(text ?: readTranscript(file)).toHexString()
 		parts.put("$digest.summary", summary)
@@ -118,6 +140,14 @@ internal fun LegacyAiImport(file: File, library: RecordingLibrary) {
 		}) { Text(name) } } }
 	}, confirmButton = { TextButton(enabled = !working, onClick = { uri = null }) { Text(stringResource(R.string.cancel)) } })
 	if (result != 0) Text(stringResource(result))
+	val unattachedSummary by produceState("", file, library.transcriptRevision) {
+		value = withContext(Dispatchers.IO) { summaryFile(file, "").takeIf(File::isFile)?.readText().orEmpty() }
+	}
+	if (unattachedSummary.isNotBlank()) {
+		var expanded by remember { mutableStateOf(false) }
+		TextButton(onClick = { expanded = !expanded }) { Text(stringResource(R.string.meeting_summary)) }
+		if (expanded) androidx.compose.foundation.text.selection.SelectionContainer { Text(unattachedSummary) }
+	}
 	var show by remember { mutableStateOf(false) }
 	val log = File(file.parentFile, file.name + ".legacy-chat.meeting")
 	if (remember(file, library.transcriptRevision) { log.isFile }) TextButton(onClick = { show = true }) { Text(stringResource(R.string.legacy_chat)) }

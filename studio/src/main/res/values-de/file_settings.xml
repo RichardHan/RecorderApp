@@ -1,0 +1,17 @@
+<resources>
+	<string name="naming_settings">Dateinamen und Interpret</string>
+	<string name="naming_record">Dateipräfix für Aufnahmen</string>
+	<string name="naming_clip">Dateipräfix für Ausschnitte</string>
+	<string name="naming_count">Laufende Nummer</string>
+	<string name="naming_date">Datum und Uhrzeit</string>
+	<string name="naming_artist">Standardinterpret</string>
+	<string name="naming_artist_value">Interpret · %1$s</string>
+	<string name="naming_tag_failed">Interpret in Studio gespeichert. Die Audiodatei konnte nicht mit dem Tag versehen werden.</string>
+	<string name="naming_invalid">Verwende ein Präfix mit höchstens 64 UTF-8-Bytes ohne Pfadtrenner oder reservierte Zeichen.</string>
+	<string name="drive_folder_current">Sicherungsordner · %1$s</string>
+	<string name="drive_root">Meine Ablage (oberste Ebene)</string>
+	<string name="drive_folder_title">Drive-Sicherungsordner</string>
+	<string name="drive_pick_folder">Vorhandenen Drive-Ordner auswählen</string>
+	<string name="drive_folder_error">Drive-Sicherungsordner prüfen und erneut versuchen.</string>
+	<string name="drive_picker_error">Kein beschreibbarer Ordner ausgewählt. Prüfe, ob die Google Picker API für Studio aktiviert ist.</string>
+</resources>
