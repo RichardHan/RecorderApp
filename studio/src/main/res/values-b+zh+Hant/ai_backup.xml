@@ -18,4 +18,7 @@
 	<string name="previous_page">上一頁</string>
 	<string name="next_page">下一頁</string>
 	<string name="refresh_recordings">重新整理</string>
+	<string name="legacy_import">匯入舊版 RecorderApp ZIP</string>
+	<string name="legacy_pair">請選擇與「%1$s」對應的舊版錄音</string>
+	<string name="legacy_chat">舊版錄音問答</string>
 </resources>

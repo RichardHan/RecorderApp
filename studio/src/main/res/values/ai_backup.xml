@@ -18,4 +18,7 @@
 	<string name="previous_page">Previous page</string>
 	<string name="next_page">Next page</string>
 	<string name="refresh_recordings">Refresh</string>
+	<string name="legacy_import">Import legacy RecorderApp ZIP</string>
+	<string name="legacy_pair">Choose the legacy recording that matches %1$s</string>
+	<string name="legacy_chat">Legacy recording Q&amp;A</string>
 </resources>

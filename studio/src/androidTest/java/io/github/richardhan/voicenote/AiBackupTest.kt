@@ -62,6 +62,44 @@ class AiBackupTest {
 		assertEquals(chat, chatFile(other, "combined").readText())
 	}
 
+	@Test fun legacyZipPairsOnlyTheSelectedRecordingAndRetainsOriginalCitations() {
+		val file = folder.newFile("imported.wav")
+		val archive = folder.newFile("legacy.zip")
+		val chat = """{"recordingId":12,"messages":[{"role":"ASSISTANT","text":"Friday","citations":[{"segmentId":2,"startMs":1500}]}]}"""
+		java.util.zip.ZipOutputStream(archive.outputStream()).use { out ->
+			for ((name, text) in mapOf("index.csv" to "recording_id,title", "12_Weekly/transcript.txt" to "Legacy words", "12_Weekly/summary.md" to "Legacy summary",
+				"12_Weekly/chat.json" to chat, "13_Other/transcript.txt" to "Other words")) {
+				out.putNextEntry(java.util.zip.ZipEntry(name)); out.write(text.toByteArray()); out.closeEntry()
+			}
+		}
+		java.util.zip.ZipFile(archive).use { zip ->
+			assertEquals(listOf("12_Weekly", "13_Other"), legacyRecordings(zip))
+			restoreLegacyRecording(file, zip, "12_Weekly")
+			assertThrows(BackupConflict::class.java) { restoreLegacyRecording(file, zip, "13_Other") }
+		}
+		assertEquals("Legacy words", readTranscript(file))
+		assertEquals("Legacy summary", summaryFile(file, "Legacy words").readText())
+		assertEquals(chat, File(file.parentFile, file.name + ".legacy-chat.meeting").readText())
+		val bytes = ByteArrayOutputStream().also { writeAiBackup(file, emptyMap(), it) }.toByteArray()
+		val copy = file.copyTo(File(folder.newFolder(), "copy.wav"))
+		restoreAiBackup(copy, emptyMap(), bytes.inputStream())
+		assertEquals(chat, File(copy.parentFile, copy.name + ".legacy-chat.meeting").readText())
+	}
+
+	@Test fun installedAppProvidesBothWidgetsAndLegacyRecordingLanguages() {
+		val context = InstrumentationRegistry.getInstrumentation().targetContext
+		val widgets = android.appwidget.AppWidgetManager.getInstance(context).installedProviders
+			.filter { it.provider.packageName == context.packageName }.map { it.provider.className }
+		assertTrue(StudioWidget::class.java.name in widgets)
+		assertTrue(RecentRecordingsWidget::class.java.name in widgets)
+		for ((lang, record) in mapOf("de" to "Aufnahme starten", "es" to "Iniciar grabación", "tr" to "Kaydı başlat",
+			"hi" to "रिकॉर्डिंग शुरू करें", "bn" to "রেকর্ডিং শুরু করুন")) {
+			val config = android.content.res.Configuration(context.resources.configuration)
+			config.setLocale(java.util.Locale.forLanguageTag(lang))
+			assertEquals(record, context.createConfigurationContext(config).getString(R.string.record))
+		}
+	}
+
 	@Test fun csvIncludesAllRecordingsAndQuotesTheirTitles() {
 		val a = folder.newFile("a.wav").apply { writeBytes(pcmWave(FloatArray(16000))) }
 		val b = folder.newFile("b.wav")

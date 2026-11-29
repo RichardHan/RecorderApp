@@ -18,4 +18,7 @@
 	<string name="previous_page">前のページ</string>
 	<string name="next_page">次のページ</string>
 	<string name="refresh_recordings">更新</string>
+	<string name="legacy_import">旧 RecorderApp の ZIP を読み込む</string>
+	<string name="legacy_pair">「%1$s」に対応する旧録音を選択</string>
+	<string name="legacy_chat">旧版の録音に関する質問履歴</string>
 </resources>

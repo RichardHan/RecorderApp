@@ -10,7 +10,7 @@ import java.security.MessageDigest
 
 private const val maxDocumentBytes = 24 * 1024 * 1024
 private const val digestPattern = "[a-f0-9]{64}"
-private val meetingKey = Regex("""($digestPattern\.(Summary(\.[0-9]+-[a-f0-9-]{36})?|Actions|Decisions|Chapters|Translation(-$digestPattern)?|Outline|Cleanup|Title)|tasks|draft)\.meeting""")
+private val meetingKey = Regex("""($digestPattern\.(Summary(\.[0-9]+-[a-f0-9-]{36})?|Actions|Decisions|Chapters|Translation(-$digestPattern)?|Outline|Cleanup|Title)|tasks|draft|legacy-chat)\.meeting""")
 private val historyKey = Regex("""history/([0-9]+-[a-f0-9-]{36})/(text\.txt|timing|usage|summary-[0-9]+\.txt)""")
 private val chatKey = Regex("""$digestPattern\.chat""")
 private val summaryKey = Regex("""$digestPattern\.summary""")
@@ -60,7 +60,7 @@ internal fun File.digestHex(algorithm: String): String {
 	return digest.digest().toHexString()
 }
 
-private fun InputStream.boundedBytes(limit: Int): ByteArray {
+internal fun InputStream.boundedBytes(limit: Int): ByteArray {
 	val output = java.io.ByteArrayOutputStream()
 	val buffer = ByteArray(16384)
 	while (true) {
@@ -101,6 +101,7 @@ private fun validateDocument(key: String, body: String) {
 			val list = JSONArray(body)
 			for (i in 0 until list.length()) { val row = list.getJSONObject(i); row.getString("text"); row.getBoolean("done") }
 		}
+		key == "legacy-chat.meeting" -> validateLegacyChat(body)
 		key == "draft.meeting" -> JSONObject(body).apply { getString("body"); getString("sources") }
 		meetingKey.matches(key) -> {
 			val result = JSONObject(body)
@@ -161,7 +162,8 @@ internal fun restoreCollectionChats(collection: File, input: InputStream) {
 	restoreDocuments(collection, json.getJSONObject("documents"), true)
 }
 
-private fun restoreDocuments(file: File, parts: JSONObject, chatsOnly: Boolean) {
+@Synchronized
+internal fun restoreDocuments(file: File, parts: JSONObject, chatsOnly: Boolean) {
 	require(parts.length() <= 8192)
 	val staged = Files.createTempDirectory(file.parentFile!!.toPath(), ".restore-").toFile()
 	val destinations = linkedMapOf<File, File>()

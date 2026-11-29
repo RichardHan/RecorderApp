@@ -45,6 +45,9 @@ jobs:
             -   name: Install Android SDK packages
                 run: '"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0"'
 
+            -   name: Test legacy chat migration with synthetic exports
+                run: python3 -m unittest discover -s tools -p test_migrate_legacy_chats.py
+
             -   name: 🧪 Run unit tests
                 run: ./gradlew test --stacktrace
 
