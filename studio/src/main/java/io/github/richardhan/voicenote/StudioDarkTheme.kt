@@ -22,6 +22,7 @@ internal val studioDarkColors = darkColorScheme(
 	primary = Color(0xFFFFA191),
 	onPrimary = Color(0xFF401C16),
 	secondary = Color(0xFFDEC1BC),
+	secondaryContainer = Color(0xFF47302C), onSecondaryContainer = Color(0xFFFFDAD2),
 	primaryContainer = Color(0xFF66392F),
 	onPrimaryContainer = Color(0xFFFFDAD2),
 	background = Color(0xFF131313),
@@ -37,6 +38,7 @@ internal val studioDarkColors = darkColorScheme(
 
 @Composable
 internal fun LiveWaveform(library: RecordingLibrary, accent: Color) {
+	val baseline = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
 	val started = library.started
 	val paused = library.isPaused
 	val capacity = 56
@@ -60,7 +62,7 @@ internal fun LiveWaveform(library: RecordingLibrary, accent: Color) {
 			val sample = samples[(oldest + i) % capacity]
 			val half = (mid * sample * 0.92f).coerceAtLeast(1.dp.toPx())
 			drawLine(
-				color = if (sample >= 0f) accent else Color.White.copy(alpha = 0.32f),
+				color = if (sample >= 0f) accent else baseline,
 				start = Offset(x, mid - half), end = Offset(x, mid + half),
 				strokeWidth = step * 0.48f, cap = StrokeCap.Round
 			)

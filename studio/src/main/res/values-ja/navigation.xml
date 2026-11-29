@@ -9,4 +9,6 @@
 	<string name="nav_more">その他の操作</string>
 	<string name="nav_less">閉じる</string>
 	<string name="nav_back">戻る</string>
+	<string name="session_options">録音オプション</string>
+	<string name="studio_help">使い方</string>
 </resources>

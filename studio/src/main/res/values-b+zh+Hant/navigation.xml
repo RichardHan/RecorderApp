@@ -9,4 +9,6 @@
 	<string name="nav_more">更多操作</string>
 	<string name="nav_less">收合</string>
 	<string name="nav_back">返回</string>
+	<string name="session_options">錄音選項</string>
+	<string name="studio_help">使用說明</string>
 </resources>

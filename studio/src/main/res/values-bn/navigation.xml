@@ -9,4 +9,6 @@
 	<string name="nav_more">আরও</string>
 	<string name="nav_less">কম দেখান</string>
 	<string name="nav_back">ফিরুন</string>
+	<string name="session_options">রেকর্ডিং বিকল্প</string>
+	<string name="studio_help">শুরুর নির্দেশিকা</string>
 </resources>

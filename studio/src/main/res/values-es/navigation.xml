@@ -9,4 +9,6 @@
 	<string name="nav_more">Más</string>
 	<string name="nav_less">Ver menos</string>
 	<string name="nav_back">Volver</string>
+	<string name="session_options">Opciones de grabación</string>
+	<string name="studio_help">Guía de inicio</string>
 </resources>

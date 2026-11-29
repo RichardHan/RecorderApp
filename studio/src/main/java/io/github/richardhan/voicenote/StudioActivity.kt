@@ -17,18 +17,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import java.util.Locale
 
 class StudioActivity : ComponentActivity() {
 	private val library get() = (application as StudioApplication).library
@@ -47,7 +43,7 @@ class StudioActivity : ComponentActivity() {
 				?: listOfNotNull(savedInstanceState.getString("pendingImport")?.let(Uri::parse))
 		} else if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) receiveShare(intent)
 		setContent {
-			StudioTheme { appearance, dark, choose ->
+			StudioTheme { appearance, choose ->
 				var approveCloud by rememberSaveable { mutableStateOf(false) }
 				var liveCloud by rememberSaveable(speech.defaultCloud) { mutableStateOf(speech.defaultCloud) }
 				var localOnly by rememberSaveable { mutableStateOf(false) }
@@ -96,9 +92,9 @@ class StudioActivity : ComponentActivity() {
 					}
 				}
 				if (sharedSources.isNotEmpty()) key(sharedSources) { SharedImportDialog(sharedSources, library) { sharedSources = emptyList() } }
-				Studio(library, speech, local, speakers, offline, drive, dark, if (canLiveCloud) ({
+				Studio(library, speech, local, speakers, offline, drive, if (canLiveCloud) ({
 					FilterChip(selected = liveCloud, onClick = { liveCloud = !liveCloud }, label = { Text(stringResource(R.string.live_cloud)) })
-				}) else null, destination, { destination = null }, heading = { StudioHeading(appearance, choose) }) {
+				}) else null, destination, { destination = null }, heading = { StudioHeading(it, appearance, choose) }) {
 					if (library.started != 0L) controlCapture(CaptureAction.FINISH) else startSession()
 				}
 			}
@@ -130,8 +126,8 @@ class StudioActivity : ComponentActivity() {
 
 }
 
-private enum class StudioTab(val label: Int) {
-	Recorder(R.string.nav_record), Library(R.string.library), Settings(R.string.nav_settings)
+private enum class StudioTab(val label: Int, val icon: Int) {
+	Recorder(R.string.nav_record, R.drawable.ic_wave), Library(R.string.library, R.drawable.ic_library), Settings(R.string.nav_settings, R.drawable.ic_sliders)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -143,32 +139,24 @@ private fun Studio(
 	speakers: SpeakerAnalysis,
 	offline: OfflineSpeechModels,
 	drive: DriveConnection,
-	dark: Boolean,
 	liveCloudOption: (@Composable () -> Unit)?,
 	destination: String?,
 	onNavigated: () -> Unit,
-	heading: @Composable () -> Unit,
+	heading: @Composable (Int) -> Unit,
 	toggle: () -> Unit
 ) {
 	var aiOpen by rememberSaveable { mutableStateOf(false) }
 	var aiRecording by rememberSaveable { mutableStateOf<String?>(null) }
 	var tab by rememberSaveable { mutableStateOf(StudioTab.Recorder) }
-	val context = androidx.compose.ui.platform.LocalContext.current
 	val addPhoto = rememberPhotoIntake(library)
 	DriveAuthorizationResult(drive)
-	val guides = remember(context) { context.getSharedPreferences("studio_guide", 0) }
-	var guide by rememberSaveable { mutableStateOf(!guides.getBoolean("seen", false)) }
-	fun closeGuide() { guides.edit().putBoolean("seen", true).apply(); guide = false }
-	if (guide) AlertDialog(onDismissRequest = ::closeGuide, title = { Text(stringResource(R.string.studio)) },
-		text = { Text(stringResource(R.string.get_started)) },
-		confirmButton = { TextButton(onClick = ::closeGuide) { Text(stringResource(R.string.done)) } })
-	val recorderList = rememberLazyListState()
+	val recorderList = androidx.compose.foundation.rememberScrollState()
 	val filesList = rememberLazyListState()
 	val settingsList = rememberLazyListState()
 	val pageState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
 	LaunchedEffect(destination) {
 		when (destination) {
-			OPEN_RECORDER -> { tab = StudioTab.Recorder; recorderList.scrollToItem(0) }
+			OPEN_RECORDER -> { tab = StudioTab.Recorder; recorderList.scrollTo(0) }
 			OPEN_LIBRARY -> { tab = StudioTab.Library; filesList.scrollToItem(0) }
 			else -> return@LaunchedEffect
 		}
@@ -183,106 +171,52 @@ private fun Studio(
 	fun meeting(name: String?) { aiRecording = name; aiOpen = true }
 	Surface(Modifier.fillMaxSize()) {
 		Column(Modifier.safeDrawingPadding()) {
-			Box(Modifier.padding(horizontal = 20.dp)) { heading() }
-			PrimaryTabRow(selectedTabIndex = tab.ordinal) {
-				for (page in StudioTab.entries) Tab(selected = tab == page, onClick = { tab = page },
-					text = { Text(stringResource(page.label)) })
+			Box(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
+				heading(if (tab == StudioTab.Recorder) R.string.studio else tab.label)
 			}
 			if (library.message != 0) Text(stringResource(library.message), Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.error)
 			if (speech.busy) Row(verticalAlignment = Alignment.CenterVertically) {
 				LinearProgressIndicator(Modifier.weight(1f))
 				TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) }
 			}
-			pageState.SaveableStateProvider(tab.name) {
-				when (tab) {
-					StudioTab.Recorder -> LazyColumn(state = recorderList, contentPadding = PaddingValues(20.dp),
-						verticalArrangement = Arrangement.spacedBy(16.dp)) {
-						item { RecordingCard(library, speech, dark, liveCloudOption, addPhoto, toggle) }
-						item { FilledTonalButton(onClick = { meeting(null) }) { Text(stringResource(R.string.meeting_workspace)) } }
-					}
-					StudioTab.Library -> StudioLibrary(library, speech, speakers, filesList, ::meeting, addPhoto)
-					StudioTab.Settings -> LazyColumn(state = settingsList, contentPadding = PaddingValues(20.dp),
-						verticalArrangement = Arrangement.spacedBy(16.dp)) {
-						item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); DrivePanel(drive); SlackPanel() } }
-						item { StudioSection(R.string.nav_offline_models) {
-							OfflineModelPanel(offline, speech.busy || library.recognizing.isNotEmpty())
-							SummaryModelPanel(local)
-						} }
-						item { StudioSection(R.string.nav_capture_settings) {
-							if (library.started == 0L) CaptureSettings(library, offline.installed)
-							else Text(stringResource(R.string.nav_settings_after_recording))
-						} }
+			Box(Modifier.fillMaxWidth().weight(1f)) {
+				pageState.SaveableStateProvider(tab.name) {
+					when (tab) {
+						StudioTab.Recorder -> RecorderHome(library, speech, recorderList, liveCloudOption, addPhoto, toggle) { meeting(null) }
+						StudioTab.Library -> StudioLibrary(library, speech, speakers, filesList, ::meeting, addPhoto)
+						StudioTab.Settings -> LazyColumn(state = settingsList, contentPadding = PaddingValues(20.dp),
+							verticalArrangement = Arrangement.spacedBy(16.dp)) {
+							item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); DrivePanel(drive); SlackPanel() } }
+							item { StudioSection(R.string.nav_offline_models, collapsible = true) {
+								OfflineModelPanel(offline, speech.busy || library.recognizing.isNotEmpty())
+								SummaryModelPanel(local)
+							} }
+							item { StudioSection(R.string.nav_capture_settings, collapsible = true) {
+								if (library.started == 0L) CaptureSettings(library, offline.installed)
+								else Text(stringResource(R.string.nav_settings_after_recording))
+							} }
+							item { StudioSection(R.string.studio_help, collapsible = true) { Text(stringResource(R.string.get_started)) } }
+						}
 					}
 				}
+			}
+			NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0), containerColor = MaterialTheme.colorScheme.surface) {
+				for (page in StudioTab.entries) NavigationBarItem(selected = tab == page, onClick = { tab = page },
+					icon = { Icon(painterResource(page.icon), contentDescription = null) },
+					label = { Text(stringResource(page.label)) })
 			}
 		}
 	}
 }
 
 @Composable
-internal fun StudioSection(label: Int, content: @Composable ColumnScope.() -> Unit) {
+internal fun StudioSection(label: Int, collapsible: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+	var expanded by rememberSaveable { mutableStateOf(false) }
 	Card(Modifier.fillMaxWidth()) {
-		Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-			Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+		if (collapsible) StudioActionRow(label, null, if (expanded) R.drawable.ic_up else R.drawable.ic_down) { expanded = !expanded }
+		if (!collapsible || expanded) Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+			if (!collapsible) Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
 			content()
-		}
-	}
-}
-
-@Composable
-private fun RecordingCard(library: RecordingLibrary, speech: SpeechConnection, dark: Boolean,
-	liveCloudOption: (@Composable () -> Unit)?, addPhoto: AddPhoto, toggle: () -> Unit) {
-	val context = androidx.compose.ui.platform.LocalContext.current
-	val active = library.started != 0L
-	var discard by remember { mutableStateOf(false) }
-	if (discard && active) AlertDialog(onDismissRequest = { discard = false }, text = { Text(stringResource(R.string.discard_session)) },
-		confirmButton = { TextButton(onClick = { discard = false; context.controlCapture(CaptureAction.DISCARD) }) { Text(stringResource(R.string.discard_capture)) } },
-		dismissButton = { TextButton(onClick = { discard = false }) { Text(stringResource(R.string.cancel)) } })
-	val paused = library.isPaused
-	val elapsed by produceState(0L, library.started, paused) {
-		value = library.recordedDurationMs() / 1000
-		while (active && !paused) {
-			delay(250)
-			value = library.recordedDurationMs() / 1000
-		}
-	}
-	val panel = if (dark) MaterialTheme.colorScheme.surfaceContainer else Color(0xFF30213F)
-	val accent = if (dark) MaterialTheme.colorScheme.primary else Color(0xFFD1F4A1)
-	// The recording card has a dark surface in both appearance modes.
-	MaterialTheme(colorScheme = studioDarkColors) {
-		Surface(color = panel, contentColor = Color.White, shape = RoundedCornerShape(24.dp)) {
-			Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-				Text(stringResource(when {
-					paused -> R.string.recording_paused
-					active -> R.string.active
-					else -> R.string.ready
-				}))
-				Text(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
-					style = MaterialTheme.typography.displayMedium, fontFamily = FontFamily.Monospace)
-				LiveWaveform(library, accent)
-				FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-					Button(onClick = toggle, colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF201917))) {
-						Text(stringResource(if (active) R.string.stop else R.string.record))
-					}
-					if (active) {
-						TextButton(onClick = { discard = true }, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-							Text(stringResource(R.string.discard_capture))
-						}
-						TextButton(onClick = library::captureBookmark, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-							Text(stringResource(R.string.bookmark) + " (" + library.bookmarkCount + ")")
-						}
-						TextButton(onClick = { context.controlCapture(if (paused) CaptureAction.RESUME else CaptureAction.PAUSE) },
-							colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-							Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording))
-						}
-					}
-				}
-				if (active && library.liveText.isNotBlank()) Text(library.liveText)
-				if (!active) liveCloudOption?.invoke()
-				LiveMeeting(library, speech)
-				library.captureTarget?.let { PhotoActions(library, it, addPhoto) }
-				Text(stringResource(R.string.foreground), style = MaterialTheme.typography.bodySmall)
-			}
 		}
 	}
 }

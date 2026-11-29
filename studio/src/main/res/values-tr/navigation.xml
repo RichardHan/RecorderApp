@@ -9,4 +9,6 @@
 	<string name="nav_more">Diğer</string>
 	<string name="nav_less">Daha az göster</string>
 	<string name="nav_back">Geri</string>
+	<string name="session_options">Kayıt seçenekleri</string>
+	<string name="studio_help">Hızlı başlangıç</string>
 </resources>

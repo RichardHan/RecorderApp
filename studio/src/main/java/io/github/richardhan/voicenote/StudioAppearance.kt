@@ -29,7 +29,7 @@ internal enum class Appearance(@param:StringRes val label: Int) {
 }
 
 @Composable
-internal fun ComponentActivity.StudioTheme(content: @Composable (Appearance, Boolean, (Appearance) -> Unit) -> Unit) {
+internal fun ComponentActivity.StudioTheme(content: @Composable (Appearance, (Appearance) -> Unit) -> Unit) {
 	val preferences = remember { getSharedPreferences("appearance", Context.MODE_PRIVATE) }
 	var appearance by remember {
 		val stored = preferences.getString("mode", null)
@@ -45,21 +45,29 @@ internal fun ComponentActivity.StudioTheme(content: @Composable (Appearance, Boo
 		enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
 	}
 	MaterialTheme(colorScheme = if (dark) studioDarkColors else studioLightColors) {
-		content(appearance, dark) { choice ->
+		content(appearance) { choice ->
 			appearance = choice
 			preferences.edit().putString("mode", choice.name).apply()
 		}
 	}
 }
 
-private val studioLightColors = lightColorScheme(primary = Color(0xFF58308C), surface = Color(0xFFFAF8FC))
+private val studioLightColors = lightColorScheme(
+	primary = Color(0xFFA33523), onPrimary = Color.White,
+	primaryContainer = Color(0xFFFFDAD1), onPrimaryContainer = Color(0xFF55180F),
+	secondaryContainer = Color(0xFFF4DED8), onSecondaryContainer = Color(0xFF492A24),
+	background = Color(0xFFFBF8F5), surface = Color(0xFFFBF8F5), onSurface = Color(0xFF25201D),
+	onSurfaceVariant = Color(0xFF615750), surfaceContainer = Color(0xFFF2EDE8),
+	surfaceContainerHigh = Color(0xFFEFE9E3), surfaceContainerHighest = Color(0xFFEAE4DE),
+	outlineVariant = Color(0xFFD8CFC7)
+)
 
 @Composable
-internal fun StudioHeading(appearance: Appearance, choose: (Appearance) -> Unit) {
+internal fun StudioHeading(label: Int, appearance: Appearance, choose: (Appearance) -> Unit) {
 	var open by remember { mutableStateOf(false) }
 	val title = stringResource(R.string.appearance)
 	Row(verticalAlignment = Alignment.CenterVertically) {
-		Text(stringResource(R.string.studio), Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
+		Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
 		val ink = MaterialTheme.colorScheme.onSurface
 		IconButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = title }) {
 			Canvas(Modifier.size(24.dp)) {

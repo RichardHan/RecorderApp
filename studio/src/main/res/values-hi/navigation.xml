@@ -9,4 +9,6 @@
 	<string name="nav_more">और विकल्प</string>
 	<string name="nav_less">कम दिखाएँ</string>
 	<string name="nav_back">वापस</string>
+	<string name="session_options">रिकॉर्डिंग विकल्प</string>
+	<string name="studio_help">त्वरित शुरुआत</string>
 </resources>

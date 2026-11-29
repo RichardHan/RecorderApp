@@ -39,7 +39,6 @@ internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection) {
 		}
 		if (library.allowRemote && app.slackPrefs().contains("generation")) FilterChip(selected = library.sessionSlack, onClick = { if (library.sessionSlack) library.setSessionSlack(false) else approveSlack = true }, label = { Text("Slack") })
 	}
-	if (library.localCaptions && library.localCaption.isNotBlank() && !(library.cloudReplacesCaption && library.cloudCaptions && library.liveText.isNotBlank())) Text(library.localCaption)
 	if (approveCloud || approveSlack) AlertDialog(onDismissRequest = { approveCloud = false; approveSlack = false }, text = {
 		Column {
 			if (approveSlack) app.slackPrefs().getString("channelLabel", null)?.takeIf(String::isNotBlank)?.let { Text(it) }
@@ -51,7 +50,6 @@ internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection) {
 		approveCloud = false; approveSlack = false
 	}) { Text(stringResource(R.string.slack_allow)) } }, dismissButton = { TextButton(onClick = { approveCloud = false; approveSlack = false }) { Text(stringResource(R.string.cancel)) } })
 	if (!library.supportsHighlights) return
-	if (library.highlights.isNotBlank()) Text(library.highlights)
 	if (library.highlightsEnabled) TextButton(onClick = library::stopHighlights) { Text(stringResource(R.string.meeting_stop_highlights)) }
 	else TextButton(enabled = speech.canHighlight() && speech.hasSavedConnection && speech.profileId() == speech.savedProfile, onClick = { confirm = true }) {
 		Text(stringResource(R.string.meeting_live_highlights))
