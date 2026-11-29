@@ -1,0 +1,17 @@
+<resources>
+	<string name="naming_settings">File names and artist</string>
+	<string name="naming_record">Recording filename prefix</string>
+	<string name="naming_clip">Edited clip filename prefix</string>
+	<string name="naming_count">Sequence number</string>
+	<string name="naming_date">Date and time</string>
+	<string name="naming_artist">Default artist</string>
+	<string name="naming_artist_value">Artist · %1$s</string>
+	<string name="naming_tag_failed">Artist saved in Studio. The audio file could not be tagged.</string>
+	<string name="naming_invalid">Use a short filename prefix without path separators or reserved characters (up to 64 UTF-8 bytes).</string>
+	<string name="drive_folder_current">Backup folder · %1$s</string>
+	<string name="drive_root">My Drive (top level)</string>
+	<string name="drive_folder_title">Drive backup folder</string>
+	<string name="drive_pick_folder">Choose an existing Drive folder</string>
+	<string name="drive_folder_error">Check the Drive backup folder, then retry</string>
+	<string name="drive_picker_error">Could not select a writable folder. Check that Google Picker API is enabled for Studio.</string>
+</resources>

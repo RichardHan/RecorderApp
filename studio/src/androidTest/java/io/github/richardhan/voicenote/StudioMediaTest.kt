@@ -27,13 +27,36 @@ class StudioMediaTest {
 		file.writeBytes(original)
 		val spans = selectClip(listOf(ClipSpan(0, 3000)), ClipSpan(1000, 2000), true)
 		assertEquals(listOf(ClipSpan(0, 1000), ClipSpan(2000, 3000)), spans)
-		val edited = saveClip(file, spans)
+		val edited = saveClip(file, spans, "Trim-0001")
 		assertEquals("wav", edited.extension)
 		assertEquals(44L + 64000L, edited.length())
 		val result = decodeForSpeakers(edited)
 		assertEquals(0.25f, result[8000], 0.001f)
 		assertEquals(-0.25f, result[24000], 0.001f)
 		assertArrayEquals(original, file.readBytes())
+	}
+
+	@Test fun editUsesSavedPrefixAndEmbedsSourceArtist() = runBlocking {
+		val before = app.library.names.defaults()
+		val file = File.createTempFile("source-", ".wav", File(app.filesDir, "audio").apply { mkdirs() })
+		var edited: File? = null
+		try {
+			val settings = FileDefaults("Notes", "Excerpt", "Default artist", false)
+			app.library.names.save(settings)
+			assertEquals(settings, StudioFileNames(app).defaults())
+			file.writeBytes(pcmWave(FloatArray(32000) { 0.2f }))
+			app.library.catalog.update(file, "artist" to "Original artist")
+			val result = app.library.saveEditedClip(file, listOf(ClipSpan(0, 1000)))
+			edited = result
+			assertTrue(result.name.matches(Regex("Excerpt-[0-9]{8}-[0-9]{6}-[0-9]{4,}\\.wav")))
+			applyArtistTag(app, result)
+			assertEquals("done", app.library.catalog.value(result, "artistTag"))
+			assertEquals("Original artist", org.jaudiotagger.kt.AudioTagger.read(kotlinx.io.files.Path(result.path)).tag.first(org.jaudiotagger.kt.tag.FieldKey.ARTIST))
+			assertFalse(StudioFileNames.validPrefix("../clip"))
+			assertEquals(16000, decodeForSpeakers(result).size)
+		} finally {
+			app.library.names.save(before); edited?.delete(); file.delete(); app.library.refresh()
+		}
 	}
 
 	@Test fun importedSubtitlesRetainTheirTimesAndHaveNoProviderReceipt() {

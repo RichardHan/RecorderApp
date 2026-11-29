@@ -7,13 +7,14 @@ Application ID 為 `io.github.richardhan.voicenote`。這個 repo 現在只保�
 ## 功能
 
 - 背景錄音支援 AAC、Opus、AMR-NB、AMR-WB 和可調位元率。可從通知暫停、繼續及儲存。可選擇來電暫停，以及加入裝置最近取得的位置。
+- 錄音畫面可設定錄音與剪輯的檔名前綴、日期時間或流水號及預設作者。AMR 的作者保存在 Studio；支援標籤的音訊格式會寫入音檔。
 - 播放支援媒體通知、定位與速度控制。可為錄音命名、分類、加到最愛、寫筆記、分享，或移到垃圾桶後還原。錄音和播放時皆可加入書籤並匯出 CSV。
 - 可下載 SenseVoice、Qwen3-ASR（0.6B 或 1.7B）、FireRedASR2 AED 或 Vosk 小模型，在裝置上進行即時辨識或重轉音檔。即時辨識會儲存 16 kHz 單聲道 WAV。逐字稿可編輯並匯出 TXT、Markdown；有分段時間的稿件也可匯出 SRT 與 WebVTT。
 - 透過 OpenRouter 或自訂 HTTPS 端點做雲端轉錄，送出前會先確認，並顯示模型、耗時與服務回報費用。
 - 匯入音檔與 YouTube 連結（也可從其他 App 分享 `audio/*` 或連結進來）。
 - 剪輯可保留或刪除區段、預覽、復原與重做。AAC 音軌可直接另存為 M4A，其他格式剪輯後輸出為 16 kHz 單聲道 WAV。
 - 錄音或播放中可拍照、選取照片、加說明並跳回該時間。照片保存在 App 私有目錄。
-- Drive 可授權後手動或自動上傳錄音。Google Cloud 專案需啟用 Drive API，並登記 Studio 的套件名稱及安裝版簽章 SHA-1。Slack 支援手動分享逐字稿，也可設定錄音時的進度通知，每次錄音單獨確認。
+- Drive 可授權後手動或自動上傳錄音。預設備份至「RecorderApp Uploads」，也可在 Drive 設定選擇既有可寫資料夾或「我的雲端硬碟」最上層。已上傳的檔案不會自動搬移。選取舊版資料夾只指定後續備份位置。Google Cloud 專案需啟用 Drive API（選擇既有資料夾另需 Google Picker API），並登記 Studio 的套件名稱及安裝版簽章 SHA-1。Slack 支援手動分享逐字稿，也可設定錄音時的進度通知，每次錄音單獨確認。
 - 雲端轉錄支援 Audio API、Chat Completions 及 Gemini 原生格式。分段模式可重用已完成的結果。使用者可單獨啟用錄音後自動轉錄、摘要及標題。
 - 本機離線摘要（LiteRT-LM，模型下載到 App 私有空間）。
 - 離線全文搜尋已存的逐字稿（中英日，不呼叫任何 API）。

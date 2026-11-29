@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 import java.io.File
 import java.nio.ByteBuffer
 import kotlin.math.roundToInt
-import java.util.UUID
 import kotlinx.coroutines.*
 
 private fun MediaExtractor.selectAacTrack(): MediaFormat? {
@@ -36,7 +35,7 @@ internal fun aacTrackDurationUs(file: File): Long? {
 	} finally { extractor.release() }
 }
 
-internal suspend fun saveClip(file: File, spans: List<ClipSpan>): File {
+internal suspend fun saveClip(file: File, spans: List<ClipSpan>, stem: String): File {
 	require(spans.isNotEmpty())
 	val temp = File.createTempFile("clip-", ".part", file.parentFile)
 	val extractor = MediaExtractor()
@@ -44,10 +43,10 @@ internal suspend fun saveClip(file: File, spans: List<ClipSpan>): File {
 		extractor.setDataSource(file.path)
 		val format = extractor.selectAacTrack()
 		val extension = if (format == null) "wav" else "m4a"
-		val target = File(file.parentFile, "${System.currentTimeMillis()}-clip-${UUID.randomUUID()}.$extension")
+		val target = File(file.parentFile, "$stem.$extension")
 		if (format == null) {
 			writePcmClip(file, temp, spans)
-			check(temp.renameTo(target))
+			java.nio.file.Files.move(temp.toPath(), target.toPath())
 			return target
 		}
 		val muxer = MediaMuxer(temp.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
@@ -80,9 +79,17 @@ internal suspend fun saveClip(file: File, spans: List<ClipSpan>): File {
 			require(wrote)
 			muxer.stop()
 		} finally { muxer.release() }
-		check(temp.renameTo(target))
+		java.nio.file.Files.move(temp.toPath(), target.toPath())
 		return target
 	} finally { extractor.release(); temp.delete() }
+}
+
+internal suspend fun RecordingLibrary.saveEditedClip(file: File, output: List<ClipSpan>): File {
+	val defaults = names.defaults()
+	val artist = withContext(Dispatchers.Main.immediate) { catalog.value(file, "artist").ifBlank { defaults.artist } }
+	val edited = withContext(Dispatchers.IO) { saveClip(file, output, names.nextStem(requireNotNull(file.parentFile), defaults, clip = true)) }
+	withContext(Dispatchers.Main.immediate) { registerGenerated(edited, artist); refresh() }
+	return edited
 }
 
 @Composable
@@ -202,8 +209,7 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 				scope.launch {
 					try {
 						val output = if (step == 0) listOf(ClipSpan(start, end)) else spans
-						withContext(Dispatchers.IO) { saveClip(file, output) }
-						library.refresh()
+						library.saveEditedClip(file, output)
 						open = false
 					} catch (e: CancellationException) {
 						throw e

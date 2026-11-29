@@ -1,0 +1,17 @@
+<resources>
+	<string name="naming_settings">ファイル名とアーティスト</string>
+	<string name="naming_record">録音ファイル名の接頭辞</string>
+	<string name="naming_clip">編集した音声の接頭辞</string>
+	<string name="naming_count">連番</string>
+	<string name="naming_date">日時</string>
+	<string name="naming_artist">既定のアーティスト</string>
+	<string name="naming_artist_value">アーティスト · %1$s</string>
+	<string name="naming_tag_failed">アーティストは Studio に保存されました。音声タグを書き込めませんでした。</string>
+	<string name="naming_invalid">パス区切りや予約文字を含まない接頭辞を指定してください（UTF-8 で最大 64 バイト）。</string>
+	<string name="drive_folder_current">バックアップ先 · %1$s</string>
+	<string name="drive_root">マイドライブ（最上位）</string>
+	<string name="drive_folder_title">Drive のバックアップ先</string>
+	<string name="drive_pick_folder">既存の Drive フォルダを選択</string>
+	<string name="drive_folder_error">Drive のフォルダを確認して再試行</string>
+	<string name="drive_picker_error">書き込み可能なフォルダを選べません。Studio の Google Picker API 設定を確認してください。</string>
+</resources>

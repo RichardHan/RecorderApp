@@ -88,6 +88,8 @@ class StudioCaptureTest {
 		val activity = instrumentation.startActivitySync(Intent(app, StudioActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 		val previous = library.format
 		val quality = library.quality
+		val beforeNames = library.names.defaults()
+		library.names.save(FileDefaults("Session", "Excerpt", "Studio artist", true))
 		try {
 			val formats = supportedCaptureFormats()
 			assertTrue(CaptureFormat.AAC in formats)
@@ -101,6 +103,13 @@ class StudioCaptureTest {
 				val saved = (library.files - before).single()
 				try {
 					assertEquals(format.ext, saved.extension)
+					assertTrue(saved.nameWithoutExtension.matches(Regex("Session-[0-9]{4,}")))
+					assertEquals(saved.nameWithoutExtension, library.catalog.title(saved))
+					assertEquals("Studio artist", library.catalog.value(saved, "artist"))
+					if (format == CaptureFormat.AAC || format == CaptureFormat.OPUS) {
+						kotlinx.coroutines.runBlocking { applyArtistTag(app, saved) }
+						assertEquals(format.name, "done", library.catalog.value(saved, "artistTag"))
+					}
 					val media = android.media.MediaMetadataRetriever()
 					try {
 						media.setDataSource(saved.path)
@@ -112,6 +121,7 @@ class StudioCaptureTest {
 				}
 			}
 		} finally {
+			library.names.save(beforeNames)
 			instrumentation.runOnMainSync { library.configure(previous, quality); activity.finish(); app.stopService(Intent(app, CaptureService::class.java)) }
 		}
 	}

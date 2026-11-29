@@ -23,7 +23,7 @@ import java.text.DateFormat
 import java.util.Date
 
 internal fun LibraryCatalog.title(file: File) = value(file, "title").ifBlank {
-	DateFormat.getDateTimeInstance().format(Date(file.lastModified()))
+	if (value(file, "generated") == "1") file.nameWithoutExtension else DateFormat.getDateTimeInstance().format(Date(file.lastModified()))
 }
 
 @Composable
@@ -93,6 +93,8 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 	val markers = catalog.markers(file)
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(catalog.title(file)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
+			catalog.value(file, "artist").takeIf(String::isNotBlank)?.let { Text(stringResource(R.string.naming_artist_value, it)) }
+			if (catalog.value(file, "artistTag") == "failed") Text(stringResource(R.string.naming_tag_failed))
 			val free = catalog.value(file, "freeMiB").toLongOrNull()
 			catalog.value(file, "network").takeIf(String::isNotBlank)?.let { Text(it) }
 			val battery = catalog.value(file, "battery").toIntOrNull()
@@ -128,17 +130,21 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 				if (markers.isNotEmpty()) TextButton(onClick = { csv.launch(file.nameWithoutExtension + "-bookmarks.csv") }) { Text(stringResource(R.string.export_markers)) }
 			}
 			TextButton(onClick = {
-				try {
-					val send = Intent(Intent.ACTION_SEND)
-					if (file.extension == "youtube") send.setType("text/plain").putExtra(Intent.EXTRA_TEXT, file.readText())
-					else {
-						val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
-						send.setType(audioTypes.getValue(file.extension)).putExtra(Intent.EXTRA_STREAM, uri)
-						send.clipData = ClipData.newRawUri(file.name, uri)
-						send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-					}
-					context.startActivity(Intent.createChooser(send, null))
-				} catch (_: Exception) { library.message = R.string.document_error }
+				scope.launch {
+					try {
+						val send = Intent(Intent.ACTION_SEND)
+						if (file.extension == "youtube") send.setType("text/plain").putExtra(Intent.EXTRA_TEXT, file.readText())
+						else {
+							applyArtistTag(context, file)
+							val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
+							send.setType(audioTypes.getValue(file.extension)).putExtra(Intent.EXTRA_STREAM, uri)
+							send.clipData = ClipData.newRawUri(file.name, uri)
+							send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+						}
+						context.startActivity(Intent.createChooser(send, null))
+					} catch (e: kotlinx.coroutines.CancellationException) { throw e }
+					catch (_: Exception) { library.message = R.string.document_error }
+				}
 			}) { Text(stringResource(R.string.share_recording)) }
 			if (catalog.value(file, "auto") == "failed") TextButton(onClick = { context.queueTranscription(file) }) { Text(stringResource(R.string.auto_retry)) }
 			DriveAction(library, file)

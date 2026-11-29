@@ -9,6 +9,9 @@ import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Tasks
 import kotlinx.coroutines.*
 import org.json.JSONObject
+import org.json.JSONArray
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.io.IOException
 import java.net.URL
@@ -16,8 +19,15 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.HttpsURLConnection
 
 internal const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file"
-internal fun driveRequest(email: String? = null) = AuthorizationRequest.builder().apply {
+internal fun driveRequest(email: String? = null, pickFolder: Boolean = false) = AuthorizationRequest.builder().apply {
 	setRequestedScopes(listOf(Scope(DRIVE_SCOPE)))
+	if (pickFolder) {
+		setOptOutIncludingGrantedScopes(true)
+		setPrompt(AuthorizationRequest.Prompt.CONSENT)
+		addResourceParameter(AuthorizationRequest.ResourceParameter.PICKER_OAUTH_TRIGGER, "true")
+		addResourceParameter(AuthorizationRequest.ResourceParameter.PICKER_ALLOW_FOLDER_SELECTION, "true")
+		addResourceParameter(AuthorizationRequest.ResourceParameter.PICKER_MIMETYPES, folderMime)
+	}
 	if (email != null) setAccount(Account(email, "com.google"))
 }.build()
 
@@ -46,14 +56,69 @@ internal fun driveEmail(token: String): String = JSONObject(driveCall("https://w
 
 internal fun Context.drivePrefs() = getSharedPreferences("drive_backup", Context.MODE_PRIVATE)
 
+internal const val defaultDriveFolder = "RecorderApp Uploads"
+private const val folderMime = "application/vnd.google-apps.folder"
+private const val driveApi = "https://www.googleapis.com/drive/v3"
+private val folderLock = Mutex()
+internal class DriveFolderUnavailable : Exception()
+
+internal fun driveFolderInfo(id: String, token: String, open: HttpsOpen = ::openHttps): JSONObject {
+	require(id.matches(Regex("[A-Za-z0-9_-]+")))
+	val data = JSONObject(driveCall("$driveApi/files/$id?fields=id,name,mimeType,trashed,capabilities(canAddChildren)&supportsAllDrives=true", token, open = open).first)
+	if (data.getString("mimeType") != folderMime || data.optBoolean("trashed") ||
+		data.optJSONObject("capabilities")?.optBoolean("canAddChildren") != true) throw DriveFolderUnavailable()
+	return data
+}
+
+private suspend fun defaultFolderId(context: Context, account: String, token: String, open: HttpsOpen): String = folderLock.withLock {
+	val prefs = context.drivePrefs()
+	val key = "defaultFolder/$account"
+	val saved = prefs.getString(key, null)
+	if (saved != null) {
+		try {
+			driveFolderInfo(saved, token, open)
+			return@withLock saved
+		} catch (e: DriveFailure) { if (e.status != 404) throw e }
+		catch (_: DriveFolderUnavailable) { /* Look for a writable replacement. */ }
+	}
+	val query = android.net.Uri.encode("trashed = false and 'root' in parents and mimeType = '$folderMime' and name = '$defaultDriveFolder'")
+	val result = JSONObject(driveCall("$driveApi/files?q=$query&pageSize=2&fields=files(id),nextPageToken", token, open = open).first)
+	val matches = result.getJSONArray("files")
+	if (matches.length() > 1 || result.optString("nextPageToken").isNotEmpty()) throw DriveFolderUnavailable()
+	val pendingKey = "newFolder/$account"
+	val id = if (matches.length() == 1) {
+		val found = matches.getJSONObject(0).getString("id")
+		driveFolderInfo(found, token, open)
+		found
+	} else {
+		val reserved = prefs.getString(pendingKey, null) ?: JSONObject(driveCall("$driveApi/files/generateIds?count=1", token, open = open).first)
+			.getJSONArray("ids").getString(0).also { check(prefs.edit().putString(pendingKey, it).commit()) }
+		val data = JSONObject().put("id", reserved).put("name", defaultDriveFolder).put("mimeType", folderMime)
+		try {
+			driveCall("$driveApi/files?fields=id", token, "POST", open) {
+				it.doOutput = true
+				it.setRequestProperty("Content-Type", "application/json")
+				it.outputStream.use { out -> out.write(data.toString().toByteArray()) }
+			}
+		} catch (e: DriveFailure) {
+			if (e.status != 409) throw e
+			driveFolderInfo(reserved, token, open)
+		}
+		reserved
+	}
+	check(prefs.edit().putString(key, id).remove(pendingKey).commit())
+	id
+}
+
 internal fun Context.queueDrive(file: File, automatic: Boolean) {
 	val prefs = drivePrefs()
 	val account = prefs.getString("account", null) ?: return
 	if (automatic && !prefs.getBoolean("auto", false)) return
 	val constraints = Constraints.Builder().setRequiredNetworkType(if (prefs.getBoolean("wifi", false)) NetworkType.UNMETERED else NetworkType.CONNECTED).build()
-	val work = OneTimeWorkRequestBuilder<DriveWorker>().setInputData(workDataOf("file" to file.name, "account" to account, "auto" to automatic))
+	val destination = prefs.getString("folder/$account", "").orEmpty()
+	val work = OneTimeWorkRequestBuilder<DriveWorker>().setInputData(workDataOf("file" to file.name, "account" to account, "auto" to automatic, "folder" to destination))
 		.setConstraints(constraints).addTag("drive-backup").build()
-	WorkManager.getInstance(this).enqueueUniqueWork("drive:$account:${file.name}", ExistingWorkPolicy.KEEP, work)
+	WorkManager.getInstance(this).enqueueUniqueWork("drive:$account:$destination:${file.name}", ExistingWorkPolicy.KEEP, work)
 }
 
 class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -70,18 +135,27 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 		val file = File(File(context.filesDir, "audio"), name)
 		if (file.name != name || !file.isFile || file.extension !in audioTypes) return@withContext Result.failure()
 		val library = (context as StudioApplication).library
-		fun enabled() = prefs.getString("account", null) == account && (!inputData.getBoolean("auto", false) || prefs.getBoolean("auto", false))
+		// Queued work from 0.3.1 retains its original root destination and idempotency key.
+		val selected = inputData.getString("folder")
+		fun enabled() = (selected == null || selected == prefs.getString("folder/$account", "").orEmpty()) && prefs.getString("account", null) == account && (!inputData.getBoolean("auto", false) || prefs.getBoolean("auto", false))
 		suspend fun status(value: String) = withContext(Dispatchers.Main) { library.catalog.update(file, "drive" to value) }
 		if (!enabled() || withContext(Dispatchers.Main) { file !in library.files }) return@withContext Result.success()
 		try {
 			val token = tokenFor(account)
 			if (token.isNullOrEmpty()) { status("auth"); return@withContext Result.failure() }
 			val root = "https://www.googleapis.com/drive/v3"
-			val key = "id/$account/$name"
+			applyArtistTag(context, file)
+			if (!enabled()) return@withContext Result.success()
+			val parent = when (selected) {
+				null, "root" -> "root"
+				"" -> defaultFolderId(context, account, token, open)
+				else -> driveFolderInfo(selected, token, open).getString("id")
+			}
+			val key = if (parent == "root") "id/$account/$name" else "fileId/$account/$parent/$name"
 			val id = prefs.getString(key, null) ?: JSONObject(driveCall("$root/files/generateIds?count=1", token, open = open).first)
 				.getJSONArray("ids").getString(0).also { check(prefs.edit().putString(key, it).commit()) }
 			// A previous upload can have succeeded even if its final response was lost.
-			val existing = try { JSONObject(driveCall("$root/files/$id?fields=id,size,trashed", token, open = open).first) }
+			val existing = try { JSONObject(driveCall("$root/files/$id?fields=id,size,trashed&supportsAllDrives=true", token, open = open).first) }
 				catch (e: DriveFailure) { if (e.status == 404) null else throw e }
 			if (existing != null && !existing.optBoolean("trashed") && existing.optLong("size") == file.length()) {
 				status("done"); return@withContext Result.success()
@@ -90,7 +164,9 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 			val mime = audioTypes.getValue(file.extension)
 			val title = withContext(Dispatchers.Main) { library.catalog.value(file, "title") }.ifBlank { file.nameWithoutExtension }
 			val data = JSONObject().put("id", id).put("name", "$title.${file.extension}").put("mimeType", mime)
-			val (_, upload) = driveCall("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable", token, "POST", open) {
+			if (parent != "root") data.put("parents", JSONArray().put(parent))
+			if (!enabled()) return@withContext Result.success()
+			val (_, upload) = driveCall("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true", token, "POST", open) {
 				it.doOutput = true
 				it.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
 				it.setRequestProperty("X-Upload-Content-Type", mime)
@@ -116,7 +192,11 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 			status("done")
 			Result.success()
 		} catch (e: CancellationException) { throw e }
+		catch (_: DriveFolderUnavailable) { status("folder"); Result.failure() }
 		catch (e: Exception) {
+			if (!selected.isNullOrEmpty() && e is DriveFailure && e.status in listOf(403, 404)) {
+				status("folder"); return@withContext Result.failure()
+			}
 			val retry = runAttemptCount < 4 && (e !is DriveFailure || e.status in listOf(408, 409, 429) || e.status >= 500)
 			status(if (e is DriveFailure && e.status == 401) "auth" else if (retry) "pending" else "failed")
 			if (retry) Result.retry() else Result.failure()

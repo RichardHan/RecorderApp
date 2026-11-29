@@ -1,0 +1,17 @@
+<resources>
+	<string name="naming_settings">檔名與作者</string>
+	<string name="naming_record">錄音檔名前綴</string>
+	<string name="naming_clip">剪輯檔名前綴</string>
+	<string name="naming_count">流水號</string>
+	<string name="naming_date">日期時間</string>
+	<string name="naming_artist">預設作者</string>
+	<string name="naming_artist_value">作者 · %1$s</string>
+	<string name="naming_tag_failed">作者已存於 Studio，無法寫入音檔標籤。</string>
+	<string name="naming_invalid">請使用不含路徑分隔符號或保留字元的前綴，最多 64 個 UTF-8 位元組。</string>
+	<string name="drive_folder_current">備份資料夾 · %1$s</string>
+	<string name="drive_root">我的雲端硬碟（最上層）</string>
+	<string name="drive_folder_title">Drive 備份資料夾</string>
+	<string name="drive_pick_folder">選擇現有的 Drive 資料夾</string>
+	<string name="drive_folder_error">請檢查 Drive 備份資料夾後重試</string>
+	<string name="drive_picker_error">無法選擇可寫入的資料夾，請確認 Studio 的 Google Picker API 已啟用。</string>
+</resources>

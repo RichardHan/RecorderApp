@@ -1,0 +1,17 @@
+<resources>
+	<string name="naming_settings">文件名与作者</string>
+	<string name="naming_record">录音文件名前缀</string>
+	<string name="naming_clip">剪辑文件名前缀</string>
+	<string name="naming_count">流水号</string>
+	<string name="naming_date">日期时间</string>
+	<string name="naming_artist">默认作者</string>
+	<string name="naming_artist_value">作者 · %1$s</string>
+	<string name="naming_tag_failed">作者已存于 Studio，无法写入音频标签。</string>
+	<string name="naming_invalid">请输入不含路径分隔符或保留字符的前缀，最多 64 个 UTF-8 字节。</string>
+	<string name="drive_folder_current">备份文件夹 · %1$s</string>
+	<string name="drive_root">我的云端硬盘（顶层）</string>
+	<string name="drive_folder_title">Drive 备份文件夹</string>
+	<string name="drive_pick_folder">选择现有的 Drive 文件夹</string>
+	<string name="drive_folder_error">请检查 Drive 备份文件夹后重试</string>
+	<string name="drive_picker_error">无法选择可写入的文件夹，请确认 Studio 的 Google Picker API 已启用。</string>
+</resources>

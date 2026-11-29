@@ -74,6 +74,54 @@ class LocalServiceTest {
 		} finally { prefs.edit().remove("account").remove("id/$account/${audio.name}").apply() }
 	}
 
+	@Test fun driveCreatesDedicatedFolderAndReusesItAfterLostUploadResponse() = runBlocking {
+		val account = "folder-test@example.invalid"
+		val prefs = app.drivePrefs()
+		prefs.edit().putString("account", account).apply()
+		val info = """{"id":"folder-one","name":"RecorderApp Uploads","mimeType":"application/vnd.google-apps.folder","capabilities":{"canAddChildren":true}}"""
+		try {
+			val worker = TestListenableWorkerBuilder<DriveWorker>(app, inputData = workDataOf("account" to account, "file" to audio.name, "folder" to "")).build()
+			reply(200, """{"files":[]}"""); reply(200, """{"ids":["folder-one"]}"""); reply(200, """{"id":"folder-one"}""")
+			reply(200, """{"ids":["audio-id"]}"""); reply(404)
+			server.enqueue(MockResponse().setResponseCode(200).setHeader("Location", "https://www.googleapis.com/upload/session")); reply(503)
+			assertEquals(Result.retry(), worker.upload(open) { "local" })
+			assertTrue(nextRequest().path!!.contains("files?q=")); nextRequest()
+			val created = JSONObject(nextRequest().body.readUtf8())
+			assertEquals(defaultDriveFolder, created.getString("name"))
+			assertEquals("folder-one", created.getString("id"))
+			nextRequest(); nextRequest()
+			val upload = JSONObject(nextRequest().body.readUtf8())
+			assertEquals("folder-one", upload.getJSONArray("parents").getString(0)); nextRequest()
+			reply(200, info); reply(200, """{"id":"audio-id","size":"${audio.length()}"}""")
+			assertEquals(Result.success(), worker.upload(open) { "local" })
+			assertTrue(nextRequest().path!!.contains("/folder-one?")); assertTrue(nextRequest().path!!.contains("/audio-id?"))
+			assertEquals(9, server.requestCount)
+		} finally { prefs.edit().remove("account").remove("defaultFolder/$account").remove("fileId/$account/folder-one/${audio.name}").apply() }
+	}
+
+	@Test fun driveUsesSelectedFolderOnlyWhileWritableAndSelected() = runBlocking {
+		val account = "picker-test@example.invalid"
+		val prefs = app.drivePrefs()
+		prefs.edit().putString("account", account).putString("folder/$account", "meeting-folder").apply()
+		val worker = TestListenableWorkerBuilder<DriveWorker>(app, inputData = workDataOf("account" to account, "file" to audio.name, "folder" to "meeting-folder")).build()
+		try {
+			val info = """{"id":"meeting-folder","name":"Meetings","mimeType":"application/vnd.google-apps.folder","capabilities":{"canAddChildren":false}}"""
+			reply(200, info)
+			assertEquals(Result.failure(), worker.upload(open) { "local" })
+			assertTrue(nextRequest().path!!.contains("/meeting-folder?"))
+			assertEquals("folder", app.library.catalog.value(audio, "drive"))
+			reply(200, info.replace("false", "true")); reply(200, """{"ids":["picked-audio"]}"""); reply(404)
+			server.enqueue(MockResponse().setResponseCode(200).setHeader("Location", "https://www.googleapis.com/upload/picked")); reply(200)
+			assertEquals(Result.success(), worker.upload(open) { "local" })
+			nextRequest(); nextRequest(); nextRequest()
+			assertEquals("meeting-folder", JSONObject(nextRequest().body.readUtf8()).getJSONArray("parents").getString(0))
+			assertEquals(audio.readText(), nextRequest().body.readUtf8())
+			prefs.edit().remove("folder/$account").apply()
+			assertEquals(Result.success(), worker.upload(open) { fail("Folder changed"); null })
+			assertEquals(6, server.requestCount)
+		} finally { prefs.edit().remove("account").remove("folder/$account").remove("fileId/$account/meeting-folder/${audio.name}").apply() }
+	}
+
 	@Test fun slackResumesAfterRateLimitAndShowsUnconfirmedErrors() = runBlocking {
 		val generation = UUID.randomUUID().toString()
 		val prefs = app.slackPrefs()

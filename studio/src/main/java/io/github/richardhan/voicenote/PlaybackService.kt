@@ -76,6 +76,7 @@ class PlaybackService : Service() {
 					stopSelf(startId)
 				} else {
 					session.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, library.catalog.title(file))
+						.putString(MediaMetadata.METADATA_KEY_ARTIST, library.catalog.value(file, "artist"))
 						.putLong(MediaMetadata.METADATA_KEY_DURATION, library.playbackDuration.toLong()).build())
 					session.setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP)
 						.setState(if (library.playbackPaused) PlaybackState.STATE_PAUSED else PlaybackState.STATE_PLAYING, library.playbackPosition(), if (library.playbackPaused) 0f else library.playbackSpeed).build())

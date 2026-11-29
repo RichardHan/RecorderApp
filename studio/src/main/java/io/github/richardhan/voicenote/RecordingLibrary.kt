@@ -18,6 +18,8 @@ internal data class BatchImportResult(val total: Int, val failures: List<FailedI
 
 class RecordingLibrary(private val app: Application) {
 	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+	internal val names = StudioFileNames(app)
+	private var captureArtist = ""
 	private val settings = app.getSharedPreferences("capture_settings", 0)
 	internal var format by mutableStateOf(CaptureFormat.entries.firstOrNull { it.name == settings.getString("format", "") } ?: CaptureFormat.AAC)
 		private set
@@ -262,7 +264,7 @@ class RecordingLibrary(private val app: Application) {
 	catch (_: IllegalStateException) { 0L }
 	var message by mutableIntStateOf(0)
 	private fun savedFiles() = directory.listFiles().orEmpty()
-		.filter { it.extension in audioTypes || it.extension == "youtube" }.sortedByDescending { it.name }
+		.filter { it.extension in audioTypes || it.extension == "youtube" }.sortedWith(compareByDescending<File> { it.lastModified() }.thenByDescending { it.name })
 
 	internal fun refresh() {
 		allFiles = savedFiles()
@@ -330,7 +332,9 @@ class RecordingLibrary(private val app: Application) {
 			this.localOnly = localOnly
 			startBattery = battery()?.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
 			startCharging = battery()?.isCharging == true
-			captureTarget = File(directory, "${System.currentTimeMillis()}-${java.util.UUID.randomUUID()}.${format.ext}")
+			val defaults = names.defaults()
+			captureArtist = defaults.artist
+			captureTarget = File(directory, names.nextStem(directory, defaults) + "." + format.ext)
 			liveSlackGeneration = slackGeneration?.takeIf { !localOnly && it == app.slackPrefs().getString("generation", null) && app.slackPrefs().getBoolean("live", false) }
 			val models = (app as StudioApplication).offline
 			localCaption = ""; liveText = ""
@@ -438,6 +442,11 @@ class RecordingLibrary(private val app: Application) {
 		release()
 	}
 
+	internal fun registerGenerated(file: File, artist: String) {
+		catalog.update(file, "generated" to "1", "artist" to artist)
+		if (artist.isNotBlank() && file.extension in artistTagFormats) enqueueArtistTag(app, file)
+	}
+
 	fun finish() {
 		val session = recorder
 		val live = liveCapture
@@ -459,6 +468,7 @@ class RecordingLibrary(private val app: Application) {
 				network.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
 				else -> "connected"
 			}
+			registerGenerated(saved, captureArtist)
 			catalog.update(saved, "startBattery" to startBattery?.toString().orEmpty(), "charged" to (startCharging || this.battery()?.isCharging == true).toString(), "network" to transport, "device" to listOf(Build.MANUFACTURER, Build.MODEL).joinToString(" "),
 				"battery" to battery?.takeIf { it in 0..100 }?.toString().orEmpty(),
 				"freeMiB" to (directory.usableSpace / 1048576).toString())

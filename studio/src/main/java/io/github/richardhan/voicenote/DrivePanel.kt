@@ -59,6 +59,7 @@ internal fun DrivePanel() {
 	}) { Text(stringResource(R.string.connect_drive)) }
 	else {
 		Text("Google Drive · $account")
+		key(account) { DriveFolderPanel(account) }
 		var auto by remember(account) { mutableStateOf(prefs.getBoolean("auto", false)) }
 		var wifi by remember(account) { mutableStateOf(prefs.getBoolean("wifi", false)) }
 		FlowRow {
@@ -84,7 +85,64 @@ internal fun DriveAction(library: RecordingLibrary, file: File) {
 			"done" -> R.string.drive_done
 			"failed" -> R.string.drive_retry
 			"auth" -> R.string.drive_auth_error
+			"folder" -> R.string.drive_folder_error
 			else -> R.string.drive_upload
 		}))
 	}
+}
+
+@Composable
+private fun DriveFolderPanel(account: String) {
+	val context = LocalContext.current
+	val prefs = context.drivePrefs()
+	val scope = rememberCoroutineScope()
+	val client = remember(context) { Identity.getAuthorizationClient(context) }
+	var dest by remember { mutableStateOf(prefs.getString("folder/$account", "").orEmpty()) }
+	var name by remember { mutableStateOf(prefs.getString("folderName/$account", "").orEmpty()) }
+	var busy by remember { mutableStateOf(false) }
+	var error by remember { mutableStateOf(false) }
+	var open by remember { mutableStateOf(false) }
+	fun save(id: String, label: String) {
+		if (prefs.getString("account", null) != account) return
+		prefs.edit().putString("folder/$account", id).putString("folderName/$account", label).apply()
+		dest = id; name = label; open = false; error = false
+	}
+	fun picked(result: com.google.android.gms.auth.api.identity.AuthorizationResult) {
+		val id = result.tokenResponseParams?.getString("picked_file_ids")?.takeIf { it.matches(Regex("[A-Za-z0-9_-]+")) }
+		val token = result.accessToken
+		if (id == null || token == null) { busy = false; error = true; return }
+		scope.launch {
+			try {
+				val label = withContext(Dispatchers.IO) {
+					require(driveEmail(token).equals(account, ignoreCase = true))
+					driveFolderInfo(id, token).getString("name")
+				}
+				save(id, label)
+			} catch (e: CancellationException) { throw e }
+			catch (_: Exception) { error = true }
+			finally { busy = false }
+		}
+	}
+	val picker = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { answer ->
+		if (answer.resultCode == Activity.RESULT_OK) try { picked(client.getAuthorizationResultFromIntent(answer.data)) }
+		catch (_: Exception) { error = true; busy = false } else busy = false
+	}
+	val label = when (dest) { "" -> defaultDriveFolder; "root" -> stringResource(R.string.drive_root); else -> name }
+	TextButton(onClick = { open = true }) { Text(stringResource(R.string.drive_folder_current, label)) }
+	if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.drive_folder_title)) }, text = {
+		Column {
+			TextButton(enabled = !busy, onClick = { save("", "") }) { Text(defaultDriveFolder) }
+			TextButton(enabled = !busy, onClick = { save("root", "") }) { Text(stringResource(R.string.drive_root)) }
+			TextButton(enabled = !busy, onClick = {
+				busy = true; error = false
+				client.authorize(driveRequest(account, pickFolder = true)).addOnSuccessListener { result ->
+					val pending = result.pendingIntent
+					if (result.hasResolution() && pending != null) picker.launch(IntentSenderRequest.Builder(pending).build())
+					else picked(result)
+				}.addOnFailureListener { busy = false; error = true }
+			}) { Text(stringResource(R.string.drive_pick_folder)) }
+			if (busy) LinearProgressIndicator()
+			if (error) Text(stringResource(R.string.drive_picker_error))
+		}
+	}, confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.done)) } })
 }
