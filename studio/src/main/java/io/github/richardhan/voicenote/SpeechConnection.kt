@@ -25,8 +25,9 @@ internal class HttpFailure(val code: Int) : Exception()
 class SpeechConnection internal constructor(
 	app: Application,
 	private val open: HttpsOpen,
-	private val vault: ConnectionVault = ConnectionVault(app, "studio-speech"),
+	private val vault: ConnectionVault,
 ) : AndroidViewModel(app) {
+	internal constructor(app: Application, open: HttpsOpen) : this(app, open, ConnectionVault(app, "studio-speech"))
 	constructor(app: Application) : this(app, ::openHttps)
 	var custom by mutableStateOf(false)
 		private set
