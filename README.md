@@ -14,7 +14,7 @@ Application ID 為 `io.github.richardhan.voicenote`。這個 repo 現在只保�
 - 匯入音檔與 YouTube 連結（也可從其他 App 分享 `audio/*` 或連結進來）。
 - 剪輯可保留或刪除區段、預覽、復原與重做。AAC 音軌可直接另存為 M4A，其他格式剪輯後輸出為 16 kHz 單聲道 WAV。
 - 錄音或播放中可拍照、選取照片、加說明並跳回該時間。照片保存在 App 私有目錄。
-- Drive 可授權後手動或自動上傳錄音。預設備份至「RecorderApp Uploads」，也可在 Drive 設定選擇既有可寫資料夾或「我的雲端硬碟」最上層。已上傳的檔案不會自動搬移。選取舊版資料夾只指定後續備份位置。Google Cloud 專案需啟用 Drive API（選擇既有資料夾另需 Google Picker API），並登記 Studio 的套件名稱及安裝版簽章 SHA-1。Slack 支援手動分享逐字稿，也可設定錄音時的進度通知，每次錄音單獨確認。
+- Studio 會在 Drive 驗證成功後顯示「已連線」、帳戶及驗證時間。可在設定按「驗證連線」，或手動或自動上傳錄音。預設備份至「RecorderApp Uploads」，也可在 Drive 設定選擇既有可寫資料夾或「我的雲端硬碟」最上層。已上傳的檔案不會自動搬移。選取舊版資料夾只指定後續備份位置。Google Cloud 專案需啟用 Drive API（選擇既有資料夾另需 Google Picker API），並登記 Studio 的套件名稱及安裝版簽章 SHA-1。Slack 支援手動分享逐字稿，也可在 Slack 設定開啟錄音更新，之後按下開始錄音便會依設定傳送。
 - 雲端轉錄支援 Audio API、Chat Completions 及 Gemini 原生格式。分段模式可重用已完成的結果。使用者可單獨啟用錄音後自動轉錄、摘要及標題。
 - 本機離線摘要（LiteRT-LM，模型下載到 App 私有空間）。
 - 離線全文搜尋已存的逐字稿（中英日，不呼叫任何 API）。

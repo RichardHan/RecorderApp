@@ -91,7 +91,7 @@ internal fun verifyDriveConnection(prefs: SharedPreferences, token: String?, ope
 }
 
 @Composable
-internal fun rememberDriveAuthorization(drive: DriveConnection): () -> Unit {
+internal fun DriveAuthorizationResult(drive: DriveConnection) {
 	val context = LocalContext.current
 	val client = remember(context) { Identity.getAuthorizationClient(context) }
 	val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -105,11 +105,10 @@ internal fun rememberDriveAuthorization(drive: DriveConnection): () -> Unit {
 		try { consent.launch(IntentSenderRequest.Builder(request).build()); drive.launched() }
 		catch (_: Exception) { drive.finish(R.string.drive_check_failed) }
 	}
-	return drive::authorize
 }
 
 @Composable
-internal fun DrivePanel(drive: DriveConnection, connect: () -> Unit) {
+internal fun DrivePanel(drive: DriveConnection) {
 	val context = LocalContext.current
 	val prefs = context.drivePrefs()
 	val account = driveAccount(prefs)
@@ -131,7 +130,7 @@ internal fun DrivePanel(drive: DriveConnection, connect: () -> Unit) {
 	}
 	if (drive.busy) LinearProgressIndicator()
 	if (drive.notice == R.string.drive_check_cancelled) Text(stringResource(drive.notice))
-	TextButton(enabled = !drive.busy, onClick = connect) {
+	TextButton(enabled = !drive.busy, onClick = drive::authorize) {
 		Text(stringResource(if (account == null || needsAuth) R.string.connect_drive else R.string.drive_check))
 	}
 	if (account != null) {

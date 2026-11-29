@@ -81,7 +81,6 @@ class StudioActivity : ComponentActivity() {
 					Column {
 						if (useCloud) Text(stringResource(R.string.live_cloud_confirm, speech.base, speech.model))
 						if (useCloud && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
-
 					}
 				},
 					confirmButton = { TextButton(onClick = { approveCloud = false; begin(cloud = speech.savedProfile.takeIf { useCloud }) }) { Text(stringResource(R.string.slack_allow)) } },
@@ -156,7 +155,7 @@ private fun Studio(
 	var tab by rememberSaveable { mutableStateOf(StudioTab.Recorder) }
 	val context = androidx.compose.ui.platform.LocalContext.current
 	val addPhoto = rememberPhotoIntake(library)
-	val connectDrive = rememberDriveAuthorization(drive)
+	DriveAuthorizationResult(drive)
 	val guides = remember(context) { context.getSharedPreferences("studio_guide", 0) }
 	var guide by rememberSaveable { mutableStateOf(!guides.getBoolean("seen", false)) }
 	fun closeGuide() { guides.edit().putBoolean("seen", true).apply(); guide = false }
@@ -204,7 +203,7 @@ private fun Studio(
 					StudioTab.Library -> StudioLibrary(library, speech, speakers, filesList, ::meeting, addPhoto)
 					StudioTab.Settings -> LazyColumn(state = settingsList, contentPadding = PaddingValues(20.dp),
 						verticalArrangement = Arrangement.spacedBy(16.dp)) {
-						item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); DrivePanel(drive, connectDrive); SlackPanel() } }
+						item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); DrivePanel(drive); SlackPanel() } }
 						item { StudioSection(R.string.nav_offline_models) {
 							OfflineModelPanel(offline, speech.busy || library.recognizing.isNotEmpty())
 							SummaryModelPanel(local)
