@@ -16,14 +16,18 @@ import java.net.URI
 import java.util.UUID
 import javax.net.ssl.HttpsURLConnection
 
+private const val DEFAULT_SEGMENT_SECONDS = 60
 private const val OPEN_ROUTER = "https://openrouter.ai/api/v1"
 private data class SpeechResponse(val body: JSONObject, val gatewayCost: String?)
 private fun JSONObject.costUsd() = reportedCostUsd(optJSONObject("usage")?.optString("cost"))
 internal class HttpFailure(val code: Int) : Exception()
 
-class SpeechConnection internal constructor(app: Application, private val open: HttpsOpen) : AndroidViewModel(app) {
+class SpeechConnection internal constructor(
+	app: Application,
+	private val open: HttpsOpen,
+	private val vault: ConnectionVault = ConnectionVault(app, "studio-speech"),
+) : AndroidViewModel(app) {
 	constructor(app: Application) : this(app, ::openHttps)
-	private val vault = ConnectionVault(app, "studio-speech")
 	var custom by mutableStateOf(false)
 		private set
 	var base by mutableStateOf(OPEN_ROUTER)
@@ -105,7 +109,7 @@ class SpeechConnection internal constructor(app: Application, private val open: 
 	}
 	internal var protocol by mutableStateOf(SpeechProtocol.Multipart)
 	var vocabulary by mutableStateOf("")
-	var segmentSeconds by mutableIntStateOf(20)
+	var segmentSeconds by mutableIntStateOf(DEFAULT_SEGMENT_SECONDS)
 	var concurrentRequests by mutableIntStateOf(1)
 	var skipSilence by mutableStateOf(false)
 	internal var liveSeconds by mutableIntStateOf(60)
@@ -152,7 +156,7 @@ class SpeechConnection internal constructor(app: Application, private val open: 
 				speakerLabels = it.optBoolean("speakerLabels")
 				protocol = SpeechProtocol.entries.firstOrNull { mode -> mode.name == it.optString("protocol") } ?: SpeechProtocol.Multipart
 				vocabulary = it.optString("vocabulary")
-				segmentSeconds = it.optInt("seconds", 20).coerceIn(cloudSegmentSeconds)
+				segmentSeconds = it.optInt("seconds", DEFAULT_SEGMENT_SECONDS).coerceIn(cloudSegmentSeconds)
 				concurrentRequests = it.optInt("concurrent", 1).coerceIn(1, 6)
 				skipSilence = it.optBoolean("skipSilence")
 				liveSeconds = it.optInt("liveSeconds", 60).coerceIn(15,600)

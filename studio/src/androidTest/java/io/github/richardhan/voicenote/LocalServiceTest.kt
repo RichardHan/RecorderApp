@@ -358,6 +358,19 @@ class LocalServiceTest {
 		assertFalse(speech.canAnalyze())
 	}
 
+	@Test fun cloudSegmentsDefaultTo60SecondsAndPreserveSavedChoices() {
+		val vault = ConnectionVault(app, "studio-test-segments-" + UUID.randomUUID())
+		try {
+			fun configuredSeconds() = SpeechConnection(app, open, vault).segmentSeconds
+			assertEquals(60, configuredSeconds())
+			val profile = JSONObject().put("custom", true).put("base", "https://example.invalid/v1").put("key", "synthetic").put("model", "test")
+			vault.save(profile)
+			assertEquals(60, configuredSeconds())
+			vault.save(profile.put("seconds", 20))
+			assertEquals(20, configuredSeconds())
+		} finally { vault.remove() }
+	}
+
 	@Test fun mp3SegmentRetriesTransientFailureAndPreservesFilteredTime() = runBlocking {
 		val pcm = FloatArray(32000) { kotlin.math.sin(it / 10.0).toFloat() * 0.4f }
 		val mp3 = File.createTempFile("encoded-", ".mp3", app.cacheDir)
