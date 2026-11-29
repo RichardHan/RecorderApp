@@ -504,6 +504,7 @@ class LocalServiceTest {
 			speech.key = "synthetic-gemini"
 			speech.protocol = SpeechProtocol.Gemini
 			speech.model = "test-gemini"
+			speech.segmentSeconds = 20
 			val first = """{"candidates":[{"content":{"parts":[{"text":"First chunk"}]}}]}"""
 			val second = first.replace("First chunk", "Final chunk")
 			reply(200, first); reply(503)
