@@ -18,12 +18,25 @@ import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-internal fun exportTranscripts(out: OutputStream, recordings: List<File>) {
+internal fun exportTranscripts(out: OutputStream, recordings: List<File>, titles: Map<File, String> = emptyMap()) {
 	ZipOutputStream(out.buffered()).use { zip ->
 		val index = StringBuilder()
+		val csv = StringBuilder("\uFEFFrecording_id,title,recorded_at,duration_seconds,has_transcript,has_summary\r\n")
+		fun csvRow(file: File, transcript: Boolean, summary: Boolean) {
+			val duration = runCatching {
+				val media = android.media.MediaMetadataRetriever()
+				try {
+					media.setDataSource(file.path)
+					media.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.div(1000)
+				} finally { media.release() }
+			}.getOrNull()
+			val cells = listOf(file.name, titles[file] ?: file.nameWithoutExtension, java.time.Instant.ofEpochMilli(file.lastModified()).toString(),
+				duration?.toString().orEmpty(), transcript.toString(), summary.toString())
+			csv.append(cells.joinToString(",") { "\"" + it.replace("\"", "\"\"") + "\"" }).append("\r\n")
+		}
 		for (file in recordings.distinct()) {
 			val text = transcriptFile(file)
-			if (!text.exists()) continue
+			if (!text.isFile) { csvRow(file, false, false); continue }
 			zip.putNextEntry(ZipEntry(file.name + ".txt"))
 			text.inputStream().use { it.copyTo(zip) }
 			zip.closeEntry()
@@ -37,7 +50,17 @@ internal fun exportTranscripts(out: OutputStream, recordings: List<File>) {
 				zip.closeEntry()
 			}
 			val generated = notes.read(MeetingTool.Summary)?.points?.joinToString("\n") { it.text }
-			document("summary", generated ?: summaryFile(file, transcript).takeIf(File::isFile)?.readText().orEmpty())
+			val summary = generated ?: summaryFile(file, transcript).takeIf(File::isFile)?.readText().orEmpty()
+			csvRow(file, transcript.isNotBlank(), summary.isNotBlank())
+			document("summary", summary)
+			for (chat in recordingChats(file)) {
+				val messages = readMessages(chat)
+				val textLog = (0 until messages.length()).joinToString("\n\n") { i ->
+					val row = messages.getJSONObject(i)
+					row.getString("question") + "\n" + row.getString("answer")
+				}
+				document(chat.name.removePrefix(file.name + "."), textLog)
+			}
 			for (tool in listOf(MeetingTool.Decisions, MeetingTool.Chapters, MeetingTool.Outline, MeetingTool.Cleanup)) {
 				notes.read(tool)?.let { document(tool.name.lowercase(), it.points.joinToString("\n") { point -> point.text }) }
 			}
@@ -47,6 +70,9 @@ internal fun exportTranscripts(out: OutputStream, recordings: List<File>) {
 			notes.draft()?.let { document("follow-up", it.first) }
 			document("tasks", notes.tasks().joinToString("\n") { (if (it.done) "[x] " else "[ ] ") + it.text })
 		}
+		zip.putNextEntry(ZipEntry("index.csv"))
+		zip.write(csv.toString().toByteArray(Charsets.UTF_8))
+		zip.closeEntry()
 		zip.putNextEntry(ZipEntry("index.txt"))
 		zip.write(index.toString().toByteArray(Charsets.UTF_8))
 		zip.closeEntry()
@@ -77,8 +103,9 @@ internal fun LibraryReview(library: RecordingLibrary, speech: SpeechConnection, 
 	val archive = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
 		if (uri != null) {
 			val files = (candidates ?: library.files).filter { it in library.files && it.name in selection }
+			val titles = files.associateWith { library.catalog.title(it) }
 			scope.launch {
-				try { withContext(Dispatchers.IO) { exportTranscripts(requireNotNull(context.contentResolver.openOutputStream(uri, "wt")), files) } }
+				try { withContext(Dispatchers.IO) { exportTranscripts(requireNotNull(context.contentResolver.openOutputStream(uri, "wt")), files, titles) } }
 				catch (e: CancellationException) { throw e }
 				catch (_: Exception) { failed = true }
 			}
@@ -112,13 +139,14 @@ internal fun LibraryReview(library: RecordingLibrary, speech: SpeechConnection, 
 		Column(Modifier.verticalScroll(rememberScrollState())) {
 			FlowRow { for (n in listOf(0,7,30)) FilterChip(selected = days == n, onClick = { days = n; combined = ""; selection = arrayListOf() }, label = { Text(if (n == 0) stringResource(R.string.ai_all_dates) else stringResource(R.string.ai_days, n)) }) }
 			Text(stats)
+			if (candidates == null) CollectionChatsPanel(collectionFile)
 			val recap = reviews.entries.joinToString("\n\n") { (file, data) ->
 				listOf(library.catalog.title(file), data.first, data.second.joinToString("\n") { "☐ " + it.text }).filter(String::isNotBlank).joinToString("\n")
 			}
 			TextButton(enabled = recap.isNotBlank(), onClick = { context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("", recap)) }) { Text(stringResource(R.string.ai_copy_review)) }
 			if (known.isNotEmpty()) Text(stringResource(R.string.reported_total, known.sumOf { it }.toPlainString(), known.size))
 			if (battery != null && battery in 0..100) Text(stringResource(R.string.device_stats, context.filesDir.usableSpace / 1048576, battery))
-			TextButton(enabled = receipts.isNotEmpty(), onClick = { selection = ArrayList(receipts.keys.map { it.name }); archive.launch("studio-transcripts.zip") }) { Text(stringResource(R.string.ai_export_all)) }
+			TextButton(enabled = files.isNotEmpty(), onClick = { selection = ArrayList(files.map { it.name }); archive.launch("studio-transcripts.zip") }) { Text(stringResource(R.string.ai_export_all)) }
 			for ((file, saved) in receipts) {
 				val checked = file.name in selection
 				FilterChip(selected = checked, onClick = {

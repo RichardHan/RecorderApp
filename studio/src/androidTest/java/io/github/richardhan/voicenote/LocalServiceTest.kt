@@ -124,6 +124,44 @@ class LocalServiceTest {
 		} finally { prefs.edit().remove("account").remove("folder/$account").remove("fileId/$account/meeting-folder/${audio.name}").apply() }
 	}
 
+	@Test fun driveAiBackupRequiresOptInAndUpdatesAnExistingBackupAfterEdits() = runBlocking {
+		val account = "ai-backup@example.invalid"
+		val prefs = app.drivePrefs()
+		prefs.edit().putString("account", account).putString("folder/$account", "root").apply()
+		val worker = TestListenableWorkerBuilder<DriveWorker>(app, inputData = workDataOf("account" to account, "file" to audio.name, "folder" to "root", "ai" to true)).build()
+		try {
+			assertEquals(Result.success(), worker.upload(open) { error("Opt-in required") })
+			assertEquals(0, server.requestCount)
+			prefs.edit().putBoolean("ai/$account", true).apply()
+			saveTranscription(audio, "Version A", null)
+			reply(200, """{"ids":["snapshot-id"]}"""); reply(404)
+			fun uploadReply() = server.enqueue(MockResponse().setResponseCode(200).setHeader("Location", "https://www.googleapis.com/upload/snapshot"))
+			uploadReply(); reply(200)
+			assertEquals(Result.success(), worker.upload(open) { "local" })
+			nextRequest(); nextRequest()
+			val create = nextRequest()
+			assertEquals("POST", create.method)
+			assertTrue(JSONObject(create.body.readUtf8()).getString("name").endsWith(".studio-ai.json"))
+			val bytes = nextRequest().body.readByteArray()
+			assertEquals("Version A", JSONObject(bytes.decodeToString()).getJSONObject("documents").getString("transcript"))
+			val remote = JSONObject().put("size", bytes.size).put("md5Checksum", java.security.MessageDigest.getInstance("MD5").digest(bytes).toHexString()).toString()
+			reply(200, remote)
+			assertEquals(Result.success(), worker.upload(open) { "local" })
+			assertEquals("GET", nextRequest().method)
+			transcriptFile(audio).writeText("Version B")
+			reply(200, remote); uploadReply(); reply(200)
+			assertEquals(Result.success(), worker.upload(open) { "local" })
+			nextRequest()
+			val update = nextRequest()
+			assertEquals("PATCH", update.method)
+			assertTrue(update.path!!.contains("/snapshot-id?"))
+			assertEquals("Version B", JSONObject(nextRequest().body.readUtf8()).getJSONObject("documents").getString("transcript"))
+			assertEquals(8, server.requestCount)
+		} finally {
+			prefs.edit().remove("account").remove("folder/$account").remove("ai/$account").remove("aiFileId/$account/root/${audio.name}").apply()
+		}
+	}
+
 	@Test fun slackResumesAfterRateLimitAndShowsUnconfirmedErrors() = runBlocking {
 		val generation = UUID.randomUUID().toString()
 		val prefs = app.slackPrefs()

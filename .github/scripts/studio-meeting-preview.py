@@ -79,6 +79,18 @@ find("Edited clip filename prefix")
 find("Default artist")
 screenshot("file-names.png")
 tap("Cancel")
+battery_labels = ("Battery optimization for background recording", "Battery settings · currently unrestricted")
+for _ in range(6):
+    visible = {node.get("text") for node in nodes()}
+    battery_label = next((label for label in battery_labels if label in visible), None)
+    if battery_label:
+        break
+    adb("shell", "input", "swipe", "490", "1530", "490", "580", "450")
+assert battery_label, "Battery settings entry missing"
+tap(battery_label)
+assert any(node.get("package") == "com.android.settings" for node in nodes()), "Android settings did not open"
+screenshot("battery-settings.png")
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
 adb("shell", "am", "force-stop", PACKAGE)
 launch()
 tap("AI meeting tools")

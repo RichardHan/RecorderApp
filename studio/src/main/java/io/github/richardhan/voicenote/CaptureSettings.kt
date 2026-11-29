@@ -56,4 +56,5 @@ internal fun CaptureSettings(library: RecordingLibrary, modelInstalled: Boolean)
 	}
 	RecordingContextOptions(library)
 	FileDefaultsPanel(library.names)
+	BatterySettings()
 }

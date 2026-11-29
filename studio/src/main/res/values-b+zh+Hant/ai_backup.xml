@@ -1,0 +1,16 @@
+<resources>
+	<string name="battery_settings">背景錄音的電池最佳化設定</string>
+	<string name="battery_unrestricted">電池設定 · 目前未受限制</string>
+	<string name="battery_settings_failed">無法開啟 Android 電池設定。</string>
+	<string name="ai_export_backup">匯出這段錄音的 AI 備份</string>
+	<string name="ai_restore_backup">還原 AI 備份到這段錄音</string>
+	<string name="ai_restore_done">已還原 AI 成果。</string>
+	<string name="ai_export_done">已儲存 AI 備份。</string>
+	<string name="ai_restore_wrong">這份備份屬於不同音檔，請先匯入原音檔。</string>
+	<string name="ai_restore_conflict">這段錄音已有不同的成果。請再匯入一份原音檔，將備份還原到新副本。</string>
+	<string name="ai_drive_include">Drive 同時備份 AI 成果與單筆問答（每六小時更新）</string>
+	<string name="ai_drive_done">AI 成果已存入 Google Drive</string>
+	<string name="ai_drive_failed">AI 備份需要處理，請重試 Drive 備份。</string>
+	<string name="collection_backup">匯出跨錄音問答</string>
+	<string name="collection_restore">還原跨錄音問答</string>
+</resources>

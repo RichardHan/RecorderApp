@@ -1,0 +1,16 @@
+<resources>
+	<string name="battery_settings">Battery optimization for background recording</string>
+	<string name="battery_unrestricted">Battery settings · currently unrestricted</string>
+	<string name="battery_settings_failed">Could not open Android battery settings.</string>
+	<string name="ai_export_backup">Export recording AI backup</string>
+	<string name="ai_restore_backup">Restore AI backup to this recording</string>
+	<string name="ai_restore_done">AI results restored.</string>
+	<string name="ai_export_done">AI backup saved.</string>
+	<string name="ai_restore_wrong">This backup belongs to different audio. Import the original audio first.</string>
+	<string name="ai_restore_conflict">This recording already has different results. Import a fresh copy of the audio to restore this backup.</string>
+	<string name="ai_drive_include">Include AI results and recording Q&amp;A with Drive backups (refresh every 6 hours)</string>
+	<string name="ai_drive_done">AI results saved in Google Drive</string>
+	<string name="ai_drive_failed">AI backup needs attention. Retry the Drive backup.</string>
+	<string name="collection_backup">Export multi-recording Q&amp;A</string>
+	<string name="collection_restore">Restore multi-recording Q&amp;A</string>
+</resources>

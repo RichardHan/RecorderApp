@@ -64,12 +64,18 @@ internal fun DrivePanel() {
 		Text("Google Drive · $account")
 		key(account) { DriveFolderPanel(account) }
 		var auto by remember(account) { mutableStateOf(prefs.getBoolean("auto", false)) }
+		var ai by remember(account) { mutableStateOf(prefs.getBoolean("ai/$account", false)) }
 		var wifi by remember(account) { mutableStateOf(prefs.getBoolean("wifi", false)) }
 		FlowRow {
 			FilterChip(selected = auto, onClick = { auto = !auto; prefs.edit().putBoolean("auto", auto).apply() }, label = { Text(stringResource(R.string.drive_auto)) })
+			FilterChip(selected = ai, onClick = {
+				ai = !ai
+				prefs.edit().putBoolean("ai/$account", ai).apply()
+				if (!ai) WorkManager.getInstance(context).cancelAllWorkByTag("ai/$account")
+			}, label = { Text(stringResource(R.string.ai_drive_include)) })
 			FilterChip(selected = wifi, onClick = { wifi = !wifi; prefs.edit().putBoolean("wifi", wifi).apply() }, label = { Text(stringResource(R.string.wifi_only)) })
 			TextButton(onClick = {
-				prefs.edit().remove("account").remove("auto").apply()
+				prefs.edit().remove("account").remove("auto").remove("ai/$account").apply()
 				WorkManager.getInstance(context).cancelAllWorkByTag("drive-backup")
 			}) { Text(stringResource(R.string.disconnect_drive)) }
 		}
@@ -86,6 +92,7 @@ internal fun DriveAction(library: RecordingLibrary, file: File) {
 	val destination = drivePreference(prefs, "folder/$account").orEmpty()
 	val field = driveStatusField(account, destination)
 	val status = library.catalog.value(file, field)
+	val aiStatus = library.catalog.value(file, "$field/ai")
 	TextButton(onClick = { library.catalog.update(file, field to "pending"); context.queueDrive(file, false) }) {
 		Text(stringResource(when (status) {
 			"pending" -> R.string.drive_pending
@@ -96,6 +103,9 @@ internal fun DriveAction(library: RecordingLibrary, file: File) {
 			else -> R.string.drive_upload
 		}))
 	}
+	if (context.drivePrefs().getBoolean("ai/$account", false) && aiStatus.isNotEmpty()) Text(stringResource(
+		when (aiStatus) { "done" -> R.string.ai_drive_done; "pending" -> R.string.drive_pending; else -> R.string.ai_drive_failed }
+	))
 }
 
 @Composable

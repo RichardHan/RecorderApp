@@ -147,6 +147,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 				}
 			}) { Text(stringResource(R.string.share_recording)) }
 			if (catalog.value(file, "auto") == "failed") TextButton(onClick = { context.queueTranscription(file) }) { Text(stringResource(R.string.auto_retry)) }
+			AiBackupActions(library, file)
 			DriveAction(library, file)
 			TextButton(onClick = { open = false; library.trash(file) }) { Text(stringResource(R.string.move_trash)) }
 		}
