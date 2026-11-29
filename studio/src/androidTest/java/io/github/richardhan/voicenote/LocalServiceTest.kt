@@ -70,7 +70,7 @@ class LocalServiceTest {
 			assertEquals(Result.success(), worker.upload(open) { "local-test-token" })
 			assertEquals("GET", nextRequest().method)
 			assertEquals(5, server.requestCount)
-			assertEquals("done", app.library.catalog.value(audio, "drive"))
+			assertEquals("done", app.library.catalog.value(audio, driveStatusField(account, "root")))
 		} finally { prefs.edit().remove("account").remove("id/$account/${audio.name}").apply() }
 	}
 
@@ -109,7 +109,7 @@ class LocalServiceTest {
 			reply(200, info)
 			assertEquals(Result.failure(), worker.upload(open) { "local" })
 			assertTrue(nextRequest().path!!.contains("/meeting-folder?"))
-			assertEquals("folder", app.library.catalog.value(audio, "drive"))
+			assertEquals("folder", app.library.catalog.value(audio, driveStatusField(account, "meeting-folder")))
 			reply(200, info.replace("false", "true")); reply(200, """{"ids":["picked-audio"]}"""); reply(404)
 			server.enqueue(MockResponse().setResponseCode(200).setHeader("Location", "https://www.googleapis.com/upload/picked")); reply(200)
 			assertEquals(Result.success(), worker.upload(open) { "local" })
@@ -117,6 +117,8 @@ class LocalServiceTest {
 			assertEquals("meeting-folder", JSONObject(nextRequest().body.readUtf8()).getJSONArray("parents").getString(0))
 			assertEquals(audio.readText(), nextRequest().body.readUtf8())
 			prefs.edit().remove("folder/$account").apply()
+			assertEquals("", app.library.catalog.value(audio, driveStatusField(account, "")))
+			assertEquals("done", app.library.catalog.value(audio, driveStatusField(account, "meeting-folder")))
 			assertEquals(Result.success(), worker.upload(open) { fail("Folder changed"); null })
 			assertEquals(6, server.requestCount)
 		} finally { prefs.edit().remove("account").remove("folder/$account").remove("fileId/$account/meeting-folder/${audio.name}").apply() }

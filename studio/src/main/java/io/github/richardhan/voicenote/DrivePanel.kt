@@ -16,14 +16,17 @@ import kotlinx.coroutines.*
 import java.io.File
 
 @Composable
-internal fun driveAccount(prefs: SharedPreferences): String? {
-	var account by remember { mutableStateOf(prefs.getString("account", null)) }
-	DisposableEffect(prefs) {
-		val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> if (key == "account") account = prefs.getString("account", null) }
+internal fun driveAccount(prefs: SharedPreferences): String? = drivePreference(prefs, "account")
+
+@Composable
+private fun drivePreference(prefs: SharedPreferences, key: String): String? {
+	var value by remember(prefs, key) { mutableStateOf(prefs.getString(key, null)) }
+	DisposableEffect(prefs, key) {
+		val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed -> if (changed == key) value = prefs.getString(key, null) }
 		prefs.registerOnSharedPreferenceChangeListener(listener)
 		onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
 	}
-	return account
+	return value
 }
 
 @Composable
@@ -77,9 +80,13 @@ internal fun DrivePanel() {
 @Composable
 internal fun DriveAction(library: RecordingLibrary, file: File) {
 	val context = LocalContext.current
-	if (file.extension !in audioTypes || driveAccount(context.drivePrefs()) == null) return
-	val status = library.catalog.value(file, "drive")
-	TextButton(onClick = { library.catalog.update(file, "drive" to "pending"); context.queueDrive(file, false) }) {
+	if (file.extension !in audioTypes) return
+	val prefs = context.drivePrefs()
+	val account = driveAccount(prefs) ?: return
+	val destination = drivePreference(prefs, "folder/$account").orEmpty()
+	val field = driveStatusField(account, destination)
+	val status = library.catalog.value(file, field)
+	TextButton(onClick = { library.catalog.update(file, field to "pending"); context.queueDrive(file, false) }) {
 		Text(stringResource(when (status) {
 			"pending" -> R.string.drive_pending
 			"done" -> R.string.drive_done

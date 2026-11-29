@@ -110,6 +110,8 @@ private suspend fun defaultFolderId(context: Context, account: String, token: St
 	id
 }
 
+internal fun driveStatusField(account: String, destination: String) = "drive/$account/$destination"
+
 internal fun Context.queueDrive(file: File, automatic: Boolean) {
 	val prefs = drivePrefs()
 	val account = prefs.getString("account", null) ?: return
@@ -138,7 +140,7 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 		// Queued work from 0.3.1 retains its original root destination and idempotency key.
 		val selected = inputData.getString("folder")
 		fun enabled() = (selected == null || selected == prefs.getString("folder/$account", "").orEmpty()) && prefs.getString("account", null) == account && (!inputData.getBoolean("auto", false) || prefs.getBoolean("auto", false))
-		suspend fun status(value: String) = withContext(Dispatchers.Main) { library.catalog.update(file, "drive" to value) }
+		suspend fun status(value: String) = withContext(Dispatchers.Main) { library.catalog.update(file, driveStatusField(account, selected ?: "root") to value) }
 		if (!enabled() || withContext(Dispatchers.Main) { file !in library.files }) return@withContext Result.success()
 		try {
 			val token = tokenFor(account)
