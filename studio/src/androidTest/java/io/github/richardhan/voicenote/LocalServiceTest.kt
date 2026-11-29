@@ -318,6 +318,7 @@ class LocalServiceTest {
 		if (InstrumentationRegistry.getArguments().getString("previewFixture") == "true") {
 			val fixture = File(audio.parentFile, "Review.wav")
 			fixture.writeBytes(pcmWave(FloatArray(9 * 16000)))
+			withContext(Dispatchers.Main) { app.library.catalog.update(fixture, "title" to "產品週會") }
 			val source = "Plan agreed.\nSend the draft."
 			saveTranscription(fixture, source, null, segments)
 			val bilingual = """[{"text":"已同意計畫。","source":1,"quote":"Plan agreed."},{"text":"寄出草稿。","source":2,"quote":"Send the draft."}]"""
