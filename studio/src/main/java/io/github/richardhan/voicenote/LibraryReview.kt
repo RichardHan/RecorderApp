@@ -53,6 +53,17 @@ internal fun exportTranscripts(out: OutputStream, recordings: List<File>) {
 	}
 }
 
+internal const val collectionTextLimit = 48_000
+
+internal fun collectionExcerpt(sources: List<Pair<String, String>>, limit: Int = collectionTextLimit): String {
+	val quota = limit / sources.size.coerceAtLeast(1)
+	return sources.mapIndexed { index, (name, words) ->
+		val prefix = "#${index + 1} $name"
+		val material = words.take(quota)
+		transcriptPassages(material).joinToString("\n") { "$prefix · $it" } + if (words.length > quota) "\n[…]" else ""
+	}.joinToString("\n\n")
+}
+
 @Composable
 internal fun LibraryReview(library: RecordingLibrary, speech: SpeechConnection, revision: Int, candidates: List<File>? = null) {
 	val context = LocalContext.current
@@ -60,6 +71,8 @@ internal fun LibraryReview(library: RecordingLibrary, speech: SpeechConnection, 
 	var open by rememberSaveable { mutableStateOf(false) }
 	var selection by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
 	var combined by remember { mutableStateOf("") }
+	var previous by remember { mutableStateOf("") }
+	val collectionFile = remember(context) { File(context.noBackupFilesDir, "library-chats/collection") }
 	var failed by remember { mutableStateOf(false) }
 	val archive = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
 		if (uri != null) {
@@ -125,21 +138,21 @@ internal fun LibraryReview(library: RecordingLibrary, speech: SpeechConnection, 
 				TextButton(onClick = {
 					val sources = selected.keys.associateWith { library.catalog.title(it) }
 					scope.launch {
-						combined = withContext(Dispatchers.IO) {
-							val quota = 30000 / sources.size.coerceAtLeast(1)
-							sources.entries.mapIndexed { index, (file, name) ->
-								val words = readTranscript(file)
-								val prefix = "#${index + 1} $name"
-								val material = words.take(quota)
-								transcriptPassages(material).joinToString("\n") { "$prefix · $it" } + if (words.length > quota) "\n[…]" else ""
-							}.joinToString("\n\n")
+						val (current, archived) = withContext(Dispatchers.IO) {
+							val texts = sources.map { (file, name) -> name to readTranscript(file) }
+							val current = collectionExcerpt(texts)
+							val legacy = collectionExcerpt(texts, 30_000)
+							current to legacy.takeIf { it != current && chatFile(collectionFile, it).isFile }.orEmpty()
 						}
+						combined = current
+						previous = archived
 					}
 				}) { Text(stringResource(R.string.ask_selected)) }
 			}
 			if (combined.isNotEmpty()) {
-				val folder = File(context.noBackupFilesDir, "library-chats").apply { mkdirs() }
-				TranscriptChat(File(folder, "collection"), combined, speech)
+				collectionFile.parentFile?.mkdirs()
+				TranscriptChat(collectionFile, combined, speech, sourceLimit = combined.length)
+				if (previous.isNotEmpty()) TranscriptChat(collectionFile, previous, speech, buttonLabel = R.string.ai_previous_chat)
 			}
 			if (failed) Text(stringResource(R.string.document_error))
 		}

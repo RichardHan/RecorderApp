@@ -5,7 +5,11 @@ import de.sciss.jump3r.mpg.MPGLib
 import java.io.ByteArrayOutputStream
 import kotlin.math.roundToInt
 
-internal fun cloudMp3(samples: FloatArray): ByteArray {
+internal fun cloudMp3(samples: FloatArray): ByteArray = encodeCloudMp3(samples.size) { offset, pcm, count ->
+	for (i in 0 until count) pcm[i] = (samples[offset + i].coerceIn(-1f, 1f) * 32767).roundToInt() shl 16
+}
+
+internal fun encodeCloudMp3(sampleCount: Int, fill: (Int, IntArray, Int) -> Unit): ByteArray {
 	val engine = Lame()
 	val gain = GainAnalysis()
 	val bits = BitStream()
@@ -42,9 +46,9 @@ internal fun cloudMp3(samples: FloatArray): ByteArray {
 		val buffer = ByteArray(16384)
 		val pcm = IntArray(4096)
 		var offset = 0
-		while (offset < samples.size) {
-			val n = minOf(samples.size - offset, pcm.size)
-			for (i in 0 until n) pcm[i] = (samples[offset + i].coerceIn(-1f, 1f) * 32767).roundToInt() shl 16
+		while (offset < sampleCount) {
+			val n = minOf(sampleCount - offset, pcm.size)
+			fill(offset, pcm, n)
 			val bytes = engine.lame_encode_buffer_int(flags, pcm, pcm, n, buffer, 0, buffer.size)
 			check(bytes >= 0)
 			out.write(buffer, 0, bytes)

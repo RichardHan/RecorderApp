@@ -8,7 +8,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 
 @Composable
-private fun SecondsField(label: Int, value: Int, range: IntRange, update: (Int) -> Unit) {
+internal fun SecondsField(label: Int, value: Int, range: IntRange, update: (Int) -> Unit) {
 	var draft by remember { mutableStateOf(value.toString()) }
 	OutlinedTextField(draft, { draft = it; it.toIntOrNull()?.takeIf(range::contains)?.let(update) },
 		label = { Text(stringResource(label) + " (${range.first}–${range.last} s)") }, singleLine = true,

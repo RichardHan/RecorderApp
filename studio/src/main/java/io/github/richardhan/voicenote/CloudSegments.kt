@@ -13,18 +13,30 @@ import kotlin.math.roundToInt
 
 internal enum class SpeechProtocol(val label: String) { Multipart("Audio API"), Chat("Chat Completions"), Gemini("Gemini") }
 
-internal fun pcmWave(samples: FloatArray): ByteArray {
-	val size = samples.size * 2
-	val data = ByteBuffer.allocate(44 + size).order(ByteOrder.LITTLE_ENDIAN)
+internal val cloudSegmentSeconds = 10..900
+
+internal fun waveHeader(size: Int): ByteArray {
+	val data = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
 	data.put("RIFF".toByteArray()).putInt(size + 36).put("WAVEfmt ".toByteArray()).putInt(16)
 	data.putShort(1).putShort(1).putInt(16000).putInt(32000).putShort(2).putShort(16)
 	data.put("data".toByteArray()).putInt(size)
+	return data.array()
+}
+
+internal fun pcmBytes(samples: FloatArray): ByteArray {
+	val data = ByteBuffer.allocate(samples.size * 2).order(ByteOrder.LITTLE_ENDIAN)
 	for (sample in samples) data.putShort((sample * 32768).roundToInt().coerceIn(-32768, 32767).toShort())
 	return data.array()
 }
 
+internal fun pcmWave(samples: FloatArray): ByteArray = waveHeader(samples.size * 2) + pcmBytes(samples)
+
 internal fun audioPayload(protocol: SpeechProtocol, model: String, samples: FloatArray, vocabulary: String, mp3: Boolean = false): JSONObject {
-	val data = Base64.encodeToString(if (mp3) cloudMp3(samples) else pcmWave(samples), Base64.NO_WRAP)
+	val bytes = if (mp3) cloudMp3(samples) else pcmWave(samples)
+	return audioEnvelope(protocol, model, Base64.encodeToString(bytes, Base64.NO_WRAP), vocabulary, mp3)
+}
+
+internal fun audioEnvelope(protocol: SpeechProtocol, model: String, data: String, vocabulary: String, mp3: Boolean): JSONObject {
 	val prompt = "Transcribe this audio in its original language. Return only the spoken words." +
 		if (vocabulary.isBlank()) "" else "\nPreferred names and spellings:\n$vocabulary"
 	return when (protocol) {
@@ -50,12 +62,12 @@ internal fun generatedText(protocol: SpeechProtocol, body: JSONObject): String {
 }
 
 internal suspend fun segmentedTranscript(file: File, endpoint: String, model: String, protocol: SpeechProtocol, vocabulary: String,
-	seconds: Int, concurrent: Int, skipSilence: Boolean, effort: String?, mp3: Boolean = false, retry: Boolean = false, warn: Boolean = true, request: (JSONObject) -> JSONObject) = supervisorScope {
-	require(seconds in 10..300 && concurrent in 1..6)
+	seconds: Int, concurrent: Int, skipSilence: Boolean, effort: String?, mp3: Boolean = false, retry: Boolean = false, warn: Boolean = true, request: (JSONObject, CloudAudioUpload) -> JSONObject) = supervisorScope {
+	require(seconds in cloudSegmentSeconds && concurrent in 1..6)
 	val identity = (listOf(endpoint, model, protocol.name, vocabulary, seconds, skipSilence, file.length(), file.lastModified()) + listOfNotNull(effort, "mp3".takeIf { mp3 })).joinToString("\u0000")
 	val checkpoint = File(file.parentFile, file.name + "." + transcriptDigest(identity).toHexString() + ".checkpoint")
 	val completed = if (checkpoint.exists()) JSONArray(checkpoint.readText()) else JSONArray()
-	// Each in-flight request holds PCM, a WAV copy and base64 JSON until the HTTP write completes.
+	// Include queued PCM and MP3 encoder buffers in the parallel request budget.
 	val bytesPerRequest = seconds * 16000L * 24
 	val heapLimit = (Runtime.getRuntime().maxMemory() / 2 / bytesPerRequest).toInt().coerceAtLeast(1)
 	val slots = Semaphore(minOf(concurrent, heapLimit))
@@ -64,7 +76,7 @@ internal suspend fun segmentedTranscript(file: File, endpoint: String, model: St
 	var index = 0
 	var offset = 0L
 	val began = android.os.SystemClock.elapsedRealtime()
-	suspend fun segment(samples: FloatArray) {
+	suspend fun segment(samples: CloudPcm) {
 		currentCoroutineContext().ensureActive()
 		val part = index++
 		val start = offset / 16000.0
@@ -77,7 +89,7 @@ internal suspend fun segmentedTranscript(file: File, endpoint: String, model: St
 		tasks.add(launch(Dispatchers.IO) {
 			try {
 				val row = JSONObject().put("start", start).put("end", end)
-				if (skipSilence && samples.all { kotlin.math.abs(it) < 0.001f }) {
+				if (skipSilence && samples.silent) {
 					row.put("text", "[silence]").put("cost", "0").put("tokens", 0).put("requests", 0)
 				} else {
 					val response = transcribeSegment(samples, start, model, protocol, vocabulary, mp3, retry, request)
@@ -92,7 +104,21 @@ internal suspend fun segmentedTranscript(file: File, endpoint: String, model: St
 			finally { slots.release() }
 		})
 	}
-	try { segment(decodeForSpeakers(file, ::segment, seconds)) }
+	try {
+		var blocks = ArrayList<ByteArray>()
+		var silent = true
+		suspend fun collect(chunk: FloatArray) {
+			blocks.add(pcmBytes(chunk))
+			if (silent && skipSilence) silent = chunk.all { kotlin.math.abs(it) < 0.001f }
+			if (blocks.size == seconds || chunk.size < 16_000) {
+				segment(CloudPcm(blocks, silent))
+				blocks = ArrayList()
+				silent = true
+			}
+		}
+		collect(decodeForSpeakers(file, ::collect, 1))
+		if (blocks.isNotEmpty()) segment(CloudPcm(blocks, silent))
+	}
 	catch (e: CancellationException) { throw e }
 	catch (e: Exception) { failure.compareAndSet(null, e) }
 	tasks.joinAll()
@@ -121,18 +147,19 @@ private fun filtered(body: JSONObject): Boolean {
 		body.optJSONObject("promptFeedback")?.optString("blockReason").orEmpty().isNotEmpty()
 }
 
-internal suspend fun transcribeSegment(samples: FloatArray, start: Double, model: String, mode: SpeechProtocol, vocabulary: String, mp3: Boolean,
-	retry: Boolean, send: (JSONObject) -> JSONObject): JSONObject {
+internal suspend fun transcribeSegment(samples: CloudPcm, start: Double, model: String, mode: SpeechProtocol, vocabulary: String, mp3: Boolean,
+	retry: Boolean, send: (JSONObject, CloudAudioUpload) -> JSONObject): JSONObject {
 	var requests = 0
 	var tokens: Long? = 0L
 	var cost: java.math.BigDecimal? = java.math.BigDecimal.ZERO
-	suspend fun attempt(audio: FloatArray, max: Int): JSONObject {
-		val body = audioPayload(mode, model, audio, vocabulary, mp3)
+	suspend fun attempt(from: Int, to: Int, max: Int): JSONObject {
+		val upload = samples.upload(from, to, mp3)
+		val body = audioEnvelope(mode, model, upload.marker, vocabulary, mp3)
 		for (n in 1..max) {
 			currentCoroutineContext().ensureActive()
 			requests++
 			try {
-				val reply = send(body)
+				val reply = send(body, upload)
 				val usage = reply.optJSONObject("usage") ?: reply.optJSONObject("usageMetadata")
 				val count = usage?.optLong("total_tokens", usage.optLong("totalTokenCount", -1)) ?: -1
 				val amount = reportedCostUsd(usage?.optString("cost"))?.toBigDecimalOrNull()
@@ -148,7 +175,7 @@ internal suspend fun transcribeSegment(samples: FloatArray, start: Double, model
 		}
 		error("Empty attempt budget")
 	}
-	val response = attempt(samples, if (retry) 4 else 1)
+	val response = attempt(0, samples.size, if (retry) 4 else 1)
 	val result = JSONObject()
 	val text = if (!filtered(response)) generatedText(mode, response) else {
 		val parts = JSONArray()
@@ -156,7 +183,7 @@ internal suspend fun transcribeSegment(samples: FloatArray, start: Double, model
 		for (i in 0 until count) {
 			val from = samples.size * i / count
 			val to = samples.size * (i + 1) / count
-			val reply = if (count == 1) response else attempt(samples.copyOfRange(from, to), 1)
+			val reply = if (count == 1) response else attempt(from, to, 1)
 			val words = if (filtered(reply)) "[${formatClipTime(((start + from / 16000.0) * 1000).toInt())}–${formatClipTime(((start + to / 16000.0) * 1000).toInt())} · filtered]" else generatedText(mode, reply)
 			parts.put(JSONObject().put("start", start + from / 16000.0).put("end", start + to / 16000.0).put("text", words))
 		}

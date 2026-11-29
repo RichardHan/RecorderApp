@@ -70,4 +70,9 @@
 	<string name="ai_channel_label">频道显示名称</string>
 	<string name="ai_save_label">保存频道名称</string>
 	<string name="ai_last_sync">上次发送 · %1$s</string>
+	<string name="ai_both_texts">双语对照</string>
+	<string name="ai_source_only">只看原文</string>
+	<string name="ai_translation_only">只看译文</string>
+	<string name="ai_segment_seconds">云端转录分段长度</string>
+	<string name="ai_previous_chat">打开以前的对话</string>
 </resources>

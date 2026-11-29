@@ -70,4 +70,9 @@
 	<string name="ai_channel_label">Channel display name</string>
 	<string name="ai_save_label">Save channel name</string>
 	<string name="ai_last_sync">Last delivery · %1$s</string>
+	<string name="ai_both_texts">Both languages</string>
+	<string name="ai_source_only">Original only</string>
+	<string name="ai_translation_only">Translation only</string>
+	<string name="ai_segment_seconds">Cloud transcription segment</string>
+	<string name="ai_previous_chat">Open earlier conversation</string>
 </resources>

@@ -49,8 +49,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 					label = { Text(stringResource(R.string.key)) })
 				OutlinedTextField(speech.model, { speech.model = it }, singleLine = true, label = { Text(stringResource(R.string.model_id)) })
 				if (speech.protocol != SpeechProtocol.Multipart) {
-					Text(stringResource(R.string.segment_length, speech.segmentSeconds))
-					FlowRow { for (seconds in listOf(20, 60, 120, 300)) TextButton(onClick = { speech.segmentSeconds = seconds }) { Text("${seconds}s") } }
+					SecondsField(R.string.ai_segment_seconds, speech.segmentSeconds, cloudSegmentSeconds) { speech.segmentSeconds = it }
 					Text(stringResource(R.string.parallel_requests, speech.concurrentRequests))
 					FlowRow { for (count in 1..6) TextButton(onClick = { speech.concurrentRequests = count }) { Text(count.toString()) } }
 					FilterChip(selected = speech.skipSilence, onClick = { speech.skipSilence = !speech.skipSilence }, label = { Text(stringResource(R.string.skip_silence)) })

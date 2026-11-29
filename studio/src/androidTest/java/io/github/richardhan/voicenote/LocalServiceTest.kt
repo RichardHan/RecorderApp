@@ -282,7 +282,8 @@ class LocalServiceTest {
 				assertEquals("audio/mpeg", decoder.getTrackFormat(0).getString(android.media.MediaFormat.KEY_MIME))
 			} finally { decoder.release() }
 			var count = 0
-			val result = transcribeSegment(pcm, 42.0, "mock", SpeechProtocol.Chat, "", true, true) { payload ->
+			val blocks = listOf(pcmBytes(pcm.copyOfRange(0, 16000)), pcmBytes(pcm.copyOfRange(16000, 32000)))
+			val result = transcribeSegment(CloudPcm(blocks, false), 42.0, "mock", SpeechProtocol.Chat, "", true, true) { payload, _ ->
 				val audio = payload.getJSONArray("messages").getJSONObject(0).getJSONArray("content").getJSONObject(1).getJSONObject("input_audio")
 				assertEquals("mp3", audio.getString("format"))
 				count++
@@ -335,6 +336,55 @@ class LocalServiceTest {
 			live.recognize(live.reader(), app.offline, true, audio, {}, { fail("Disabled recognition") })
 			assertEquals(1, server.requestCount)
 		} finally { live.abort(); pcm.delete(); inst.runOnMainSync { activity.finish() } }
+	}
+
+	@Test fun collectionChatSendsTailOfEachSourceBeyondSingleRecordingLimit() = runBlocking {
+		val left = "a".repeat(23992) + "LEFT_END"
+		val right = "b".repeat(23991) + "RIGHT_END"
+		val combined = collectionExcerpt(listOf("Meeting A" to left + "OMITTED_A", "Meeting B" to right + "OMITTED_B"))
+		assertTrue(combined.length > collectionTextLimit)
+		val speech = SpeechConnection(app, open).apply { key = "synthetic"; chatModel = "mock-chat" }
+		reply(200, """{"choices":[{"message":{"content":"Reply [1]"}}]}""")
+		try {
+			withContext(Dispatchers.Main) { speech.ask(audio, combined, "Question", sourceLimit = combined.length) }
+			withTimeout(12000) { while (withContext(Dispatchers.Main) { speech.busy }) delay(25) }
+			val sent = nextRequest().body.readUtf8()
+			assertTrue(sent.contains("LEFT_END"))
+			assertTrue(sent.contains("RIGHT_END"))
+			assertFalse(sent.contains("OMITTED"))
+			assertEquals(combined.length, readMessages(chatFile(audio, combined)).getJSONObject(0).getInt("sourceLength"))
+			assertEquals(32000, chatExcerpt(combined).length)
+		} finally { chatFile(audio, combined).delete() }
+	}
+
+	@Test fun longWaveSendsOneFull900SecondRequestAndOneSecondTail() = runBlocking {
+		val wave = File(audio.parentFile, audio.name + ".wav")
+		try {
+			val second = pcmBytes(FloatArray(16000) { 0.25f })
+			wave.outputStream().buffered().use { out ->
+				out.write(waveHeader(901 * second.size))
+				repeat(901) { out.write(second) }
+			}
+			// Keep only the prefix in the mock server while counting the entire HTTP body.
+			server.bodyLimit = 4096L
+			val speech = SpeechConnection(app, open).apply {
+				protocol = SpeechProtocol.Chat; model = "mock-speech"; key = "synthetic"; segmentSeconds = 900
+			}
+			reply(200, """{"choices":[{"message":{"content":"First"}}]}""")
+			reply(200, """{"choices":[{"message":{"content":"Tail"}}]}""")
+			speech.transcribeNow(wave, false)
+			fun checkRequest(seconds: Int) {
+				val request = nextRequest()
+				val encodedSize = ((44 + seconds * 32000L + 2) / 3) * 4
+				assertEquals(request.bodySize, request.getHeader("Content-Length")!!.toLong())
+				assertTrue(request.bodySize in encodedSize until encodedSize + 2000L)
+				assertTrue(request.body.readUtf8().contains("UklGR"))
+			}
+			checkRequest(900)
+			checkRequest(1)
+			assertEquals("First\nTail", readTranscript(wave))
+			assertEquals(listOf(0.0, 900.0), readTiming(wave).map { it.start })
+		} finally { wave.delete(); transcriptFile(wave).delete(); timingFile(wave).delete() }
 	}
 
 	@Test fun geminiRetrySendsOnlyUnfinishedAudioAndUsesTheConfiguredKey() = runBlocking {

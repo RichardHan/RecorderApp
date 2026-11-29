@@ -88,6 +88,7 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 	val notes = remember(file, transcript) { MeetingNotes(file, transcript) }
 	var tool by rememberSaveable { mutableStateOf(MeetingTool.Summary) }
 	var translation by rememberSaveable { mutableStateOf("English") }
+	var translationView by rememberSaveable { mutableStateOf(R.string.ai_both_texts) }
 	var style by rememberSaveable { mutableIntStateOf(0) }
 	var level by rememberSaveable { mutableIntStateOf(0) }
 	var mask by rememberSaveable { mutableStateOf(false) }
@@ -117,6 +118,10 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 		if (tool == MeetingTool.Translation) FlowRow {
 			for (lang in listOf("English", "繁體中文", "简体中文", "日本語")) FilterChip(selected = lang == translation,
 				onClick = { translation = lang }, label = { Text(lang) })
+		}
+		if (tool == MeetingTool.Translation && result != null) FlowRow {
+			for (view in listOf(R.string.ai_source_only, R.string.ai_translation_only, R.string.ai_both_texts)) FilterChip(
+				selected = translationView == view, onClick = { translationView = view }, label = { Text(stringResource(view)) })
 		}
 		if (tool == MeetingTool.Summary || tool == MeetingTool.Cleanup) FlowRow {
 			val summary = tool == MeetingTool.Summary
@@ -170,8 +175,8 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 				if (group.isNotEmpty()) TextButton(onClick = { expanded = !expanded }) { Text(group) }
 				if (expanded) for (point in points) {
 					val source = point.source?.let(passages::getOrNull)
-					if (tool == MeetingTool.Translation && source != null) Text(source.text, style = MaterialTheme.typography.bodySmall)
-					SelectionContainer { Text(point.text) }
+					if (tool == MeetingTool.Translation && translationView != R.string.ai_translation_only && source != null) SelectionContainer { Text(source.text) }
+					if (tool != MeetingTool.Translation || translationView != R.string.ai_source_only) SelectionContainer { Text(point.text) }
 					if (tool == MeetingTool.Decisions || tool == MeetingTool.Chapters) {
 						var editing by remember(point) { mutableStateOf(false) }
 						if (editing) {

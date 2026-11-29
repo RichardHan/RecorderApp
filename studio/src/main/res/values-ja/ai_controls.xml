@@ -70,4 +70,9 @@
 	<string name="ai_channel_label">チャンネルの表示名</string>
 	<string name="ai_save_label">チャンネル名を保存</string>
 	<string name="ai_last_sync">最終送信 · %1$s</string>
+	<string name="ai_both_texts">対訳</string>
+	<string name="ai_source_only">原文のみ</string>
+	<string name="ai_translation_only">訳文のみ</string>
+	<string name="ai_segment_seconds">クラウド文字起こしの区間長</string>
+	<string name="ai_previous_chat">以前の会話を開く</string>
 </resources>

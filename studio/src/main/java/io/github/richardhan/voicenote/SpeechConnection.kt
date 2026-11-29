@@ -152,7 +152,7 @@ class SpeechConnection internal constructor(app: Application, private val open: 
 				speakerLabels = it.optBoolean("speakerLabels")
 				protocol = SpeechProtocol.entries.firstOrNull { mode -> mode.name == it.optString("protocol") } ?: SpeechProtocol.Multipart
 				vocabulary = it.optString("vocabulary")
-				segmentSeconds = it.optInt("seconds", 20).coerceIn(10, 300)
+				segmentSeconds = it.optInt("seconds", 20).coerceIn(cloudSegmentSeconds)
 				concurrentRequests = it.optInt("concurrent", 1).coerceIn(1, 6)
 				skipSilence = it.optBoolean("skipSilence")
 				liveSeconds = it.optInt("liveSeconds", 60).coerceIn(15,600)
@@ -231,7 +231,7 @@ class SpeechConnection internal constructor(app: Application, private val open: 
 		revision++
 	}
 
-	internal fun ask(file: File, transcript: String, question: String, mask: Boolean = false, summary: String = "") {
+	internal fun ask(file: File, transcript: String, question: String, mask: Boolean = false, summary: String = "", sourceLimit: Int = chatTextLimit) {
 		val server = endpoint(textDestination)
 		if (server == null || textSecret.isBlank() || chatModel.isBlank()) { error = R.string.invalid; return }
 		val modelId = chatModel.trim()
@@ -243,7 +243,7 @@ class SpeechConnection internal constructor(app: Application, private val open: 
 			withContext(Dispatchers.IO) {
 				val target = chatFile(file, transcript)
 				val history = readMessages(target)
-				val payload = chatPayload(modelId, transcript, history, question, mask, summary)
+				val payload = chatPayload(modelId, transcript, history, question, mask, summary, sourceLimit)
 				val response = if (gemini) {
 					val messages = payload.getJSONArray("messages")
 					val content = org.json.JSONArray()
@@ -260,7 +260,7 @@ class SpeechConnection internal constructor(app: Application, private val open: 
 				val answer = generatedText(if (gemini) SpeechProtocol.Gemini else SpeechProtocol.Chat, response)
 				require(answer.isNotBlank())
 				kotlinx.coroutines.currentCoroutineContext().ensureActive()
-				history.put(JSONObject().put("question", question).put("answer", answer).put("model", modelId).put("sourceLength", chatExcerpt(transcript).length))
+				history.put(JSONObject().put("question", question).put("answer", answer).put("model", modelId).put("sourceLength", chatExcerpt(transcript, sourceLimit).length))
 				writeSidecar(target, history.toString())
 			}
 			revision++
@@ -445,8 +445,8 @@ class SpeechConnection internal constructor(app: Application, private val open: 
 			val target = if (gemini) "$server/models/${android.net.Uri.encode(chosen)}:generateContent" else "$server/chat/completions"
 			val reasoning = effectiveEffort(chosen, transcription = true)
 			val hint = if (speakerLabels) spelling + "\nLabel audible speaker changes with neutral speaker numbers. Never guess personal names." else spelling
-			segmentedTranscript(file, server.toString(), chosen, mode, hint, segmentSeconds, concurrentRequests, skipSilence, reasoning, compressAudio, retrySegments, warnLength) { json ->
-				jsonRequest(target, token, applyEffort(json, reasoning), gemini)
+			segmentedTranscript(file, server.toString(), chosen, mode, hint, segmentSeconds, concurrentRequests, skipSilence, reasoning, compressAudio, retrySegments, warnLength) { json, audio ->
+				jsonRequest(target, token, applyEffort(json, reasoning), gemini, audio)
 			}
 			return
 		}
@@ -514,7 +514,7 @@ class SpeechConnection internal constructor(app: Application, private val open: 
 		}
 	}
 
-	private fun jsonRequest(url: String, token: String, body: JSONObject, gemini: Boolean = false): JSONObject =
+	private fun jsonRequest(url: String, token: String, body: JSONObject, gemini: Boolean = false, audio: CloudAudioUpload? = null): JSONObject =
 		exchange(url, if (gemini) "" else token,
 			if (gemini) android.net.Uri.decode(url.substringAfterLast("/models/").substringBefore(":generateContent")) else body.optString("model"),
 			if (gemini) url.substringBeforeLast("/models/") else url.removeSuffix("/chat/completions")) { conn ->
@@ -522,7 +522,7 @@ class SpeechConnection internal constructor(app: Application, private val open: 
 			conn.requestMethod = "POST"
 			conn.doOutput = true
 			conn.setRequestProperty("Content-Type", "application/json")
-			conn.outputStream.use { it.write(body.toString().toByteArray()) }
+			if (audio != null) audio.send(conn, body) else conn.outputStream.use { it.write(body.toString().toByteArray()) }
 		}.body
 
 
