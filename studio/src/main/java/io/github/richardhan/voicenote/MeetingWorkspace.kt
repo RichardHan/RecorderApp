@@ -164,7 +164,7 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 	var mask by rememberSaveable { mutableStateOf(false) }
 	var confirm by rememberSaveable { mutableStateOf(false) }
 	val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].toLanguageTag()
-	val styles = listOf(R.string.meeting_brief, R.string.meeting_minutes, R.string.meeting_bullets, R.string.ai_decision_format, R.string.ai_open_questions, R.string.custom)
+	val styles = listOf(R.string.meeting_brief, R.string.meeting_minutes, R.string.meeting_bullets, R.string.ai_decision_format, R.string.ai_open_questions, R.string.ai_custom_summary)
 	var custom by rememberSaveable { mutableStateOf(speech.defaultSummary) }
 	val summary by produceState("", notes, speech.revision, library.transcriptRevision) { value = withContext(Dispatchers.IO) {
 		notes.read(MeetingTool.Summary)?.points?.joinToString("\n") { it.text } ?: summaryFile(file, transcript).takeIf(File::isFile)?.readText().orEmpty()
@@ -201,11 +201,20 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 			for (view in listOf(R.string.ai_source_only, R.string.ai_translation_only, R.string.ai_both_texts)) FilterChip(
 				selected = translationView == view, onClick = { translationView = view }, label = { Text(stringResource(view)) })
 		}
-		if (tool == MeetingTool.Summary || tool == MeetingTool.Cleanup) FlowRow {
-			val summary = tool == MeetingTool.Summary
-			for ((i, label) in (if (summary) styles else levels).withIndex()) FilterChip(
-				selected = i == if (summary) style else level, onClick = { if (summary) style = i else level = i },
-				label = { Text(stringResource(label)) })
+		if (tool == MeetingTool.Summary) Box {
+			var formats by remember { mutableStateOf(false) }
+			TextButton(onClick = { formats = true }) {
+				Text(stringResource(R.string.meeting_format) + " · " + stringResource(styles[style]))
+				Icon(painterResource(R.drawable.ic_down), null, Modifier.size(16.dp))
+			}
+			DropdownMenu(formats, { formats = false }) {
+				for ((index, label) in styles.withIndex()) DropdownMenuItem(text = { Text(stringResource(label)) },
+					onClick = { style = index; formats = false })
+			}
+		}
+		if (tool == MeetingTool.Cleanup) FlowRow {
+			for ((index, label) in levels.withIndex()) FilterChip(selected = level == index,
+				onClick = { level = index }, label = { Text(stringResource(label)) })
 		}
 		if (tool == MeetingTool.Summary) FilterChip(selected = showTimes, onClick = { showTimes = !showTimes }, label = { Text(stringResource(R.string.ai_summary_timestamps)) })
 		if (tool == MeetingTool.Summary && style == styles.lastIndex) OutlinedTextField(custom, { custom = it }, label = { Text(stringResource(R.string.ai_custom_summary)) })
