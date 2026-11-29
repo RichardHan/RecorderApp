@@ -31,9 +31,8 @@ internal fun pcmBytes(samples: FloatArray): ByteArray {
 
 internal fun pcmWave(samples: FloatArray): ByteArray = waveHeader(samples.size * 2) + pcmBytes(samples)
 
-internal fun audioPayload(protocol: SpeechProtocol, model: String, samples: FloatArray, vocabulary: String, mp3: Boolean = false): JSONObject {
-	val bytes = if (mp3) cloudMp3(samples) else pcmWave(samples)
-	return audioEnvelope(protocol, model, Base64.encodeToString(bytes, Base64.NO_WRAP), vocabulary, mp3)
+internal fun audioPayload(protocol: SpeechProtocol, model: String, samples: FloatArray, vocabulary: String): JSONObject {
+	return audioEnvelope(protocol, model, Base64.encodeToString(pcmWave(samples), Base64.NO_WRAP), vocabulary, false)
 }
 
 internal fun audioEnvelope(protocol: SpeechProtocol, model: String, data: String, vocabulary: String, mp3: Boolean): JSONObject {

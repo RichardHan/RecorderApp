@@ -273,27 +273,33 @@ class LocalServiceTest {
 	@Test fun mp3SegmentRetriesTransientFailureAndPreservesFilteredTime() = runBlocking {
 		val pcm = FloatArray(32000) { kotlin.math.sin(it / 10.0).toFloat() * 0.4f }
 		val mp3 = File.createTempFile("encoded-", ".mp3", app.cacheDir)
+		val wave = File(audio.parentFile, audio.name + ".wav")
 		try {
-			mp3.writeBytes(cloudMp3(pcm))
+			wave.writeBytes(pcmWave(pcm))
+			val speech = SpeechConnection(app, open).apply {
+				protocol = SpeechProtocol.Chat; model = "mock-speech"; key = "synthetic"
+				compressAudio = true; retrySegments = true
+			}
+			reply(503)
+			reply(200, """{"choices":[{"finish_reason":"content_filter"}]}""")
+			speech.transcribeNow(wave, false)
+			val first = nextRequest().body.readUtf8()
+			assertEquals(first, nextRequest().body.readUtf8())
+			val submitted = JSONObject(first).getJSONArray("messages").getJSONObject(0)
+				.getJSONArray("content").getJSONObject(1).getJSONObject("input_audio")
+			assertEquals("mp3", submitted.getString("format"))
+			mp3.writeBytes(android.util.Base64.decode(submitted.getString("data"), android.util.Base64.DEFAULT))
 			assertTrue(mp3.length() in 1000L until pcm.size * 2L)
 			val decoder = android.media.MediaExtractor()
 			try {
 				decoder.setDataSource(mp3.path)
 				assertEquals("audio/mpeg", decoder.getTrackFormat(0).getString(android.media.MediaFormat.KEY_MIME))
 			} finally { decoder.release() }
-			var count = 0
-			val blocks = listOf(pcmBytes(pcm.copyOfRange(0, 16000)), pcmBytes(pcm.copyOfRange(16000, 32000)))
-			val result = transcribeSegment(CloudPcm(blocks, false), 42.0, "mock", SpeechProtocol.Chat, "", true, true) { payload, _ ->
-				val audio = payload.getJSONArray("messages").getJSONObject(0).getJSONArray("content").getJSONObject(1).getJSONObject("input_audio")
-				assertEquals("mp3", audio.getString("format"))
-				count++
-				if (count == 1) throw HttpFailure(503)
-				JSONObject("""{"choices":[{"finish_reason":"content_filter"}]}""")
-			}
-			assertEquals(2, result.getInt("requests"))
-			assertEquals(42.0, result.getJSONArray("parts").getJSONObject(0).getDouble("start"), 0.0)
-			assertTrue(result.getString("text").contains("filtered"))
-		} finally { mp3.delete() }
+			val timing = readTiming(wave).single()
+			assertEquals(0.0, timing.start, 0.0)
+			assertEquals(2.0, timing.end, 0.001)
+			assertTrue(readTranscript(wave).contains("filtered"))
+		} finally { mp3.delete(); wave.delete(); transcriptFile(wave).delete(); timingFile(wave).delete() }
 	}
 
 	@Test fun liveOverlapAndTimedCorrectionsPreserveAudioReferences() = runBlocking {

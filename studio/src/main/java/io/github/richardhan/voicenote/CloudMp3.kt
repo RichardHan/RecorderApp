@@ -3,11 +3,6 @@ package io.github.richardhan.voicenote
 import de.sciss.jump3r.mp3.*
 import de.sciss.jump3r.mpg.MPGLib
 import java.io.ByteArrayOutputStream
-import kotlin.math.roundToInt
-
-internal fun cloudMp3(samples: FloatArray): ByteArray = encodeCloudMp3(samples.size) { offset, pcm, count ->
-	for (i in 0 until count) pcm[i] = (samples[offset + i].coerceIn(-1f, 1f) * 32767).roundToInt() shl 16
-}
 
 internal fun encodeCloudMp3(sampleCount: Int, fill: (Int, IntArray, Int) -> Unit): ByteArray {
 	val engine = Lame()
