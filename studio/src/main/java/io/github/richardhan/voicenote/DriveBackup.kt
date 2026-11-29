@@ -51,7 +51,7 @@ private fun driveCall(url: String, token: String, method: String = "GET", open: 
 	} finally { connection.disconnect() }
 }
 
-internal fun driveEmail(token: String): String = JSONObject(driveCall("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)", token).first)
+internal fun driveEmail(token: String, open: HttpsOpen = ::openHttps): String = JSONObject(driveCall("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)", token, open = open).first)
 	.getJSONObject("user").getString("emailAddress").also { require(it.isNotBlank()) }
 
 internal fun Context.drivePrefs() = getSharedPreferences("drive_backup", Context.MODE_PRIVATE)
@@ -180,7 +180,7 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 		var temporary: File? = null
 		try {
 			val token = tokenFor(account)
-			if (token.isNullOrEmpty()) { status("auth"); return@withContext Result.failure() }
+			if (token.isNullOrEmpty()) { prefs.edit().putBoolean("authNeeded/$account", true).apply(); status("auth"); return@withContext Result.failure() }
 			val root = "https://www.googleapis.com/drive/v3"
 			if (!ai) applyArtistTag(context, file)
 			if (!enabled()) return@withContext Result.success()
@@ -244,6 +244,7 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 		} catch (e: CancellationException) { throw e }
 		catch (_: DriveFolderUnavailable) { status("folder"); Result.failure() }
 		catch (e: Exception) {
+			if (e is DriveFailure && e.status == 401) prefs.edit().putBoolean("authNeeded/$account", true).apply()
 			if (!selected.isNullOrEmpty() && e is DriveFailure && e.status in listOf(403, 404)) {
 				status("folder"); return@withContext Result.failure()
 			}

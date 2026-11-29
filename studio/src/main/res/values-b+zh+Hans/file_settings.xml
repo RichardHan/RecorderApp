@@ -14,4 +14,11 @@
 	<string name="drive_pick_folder">选择现有的 Drive 文件夹</string>
 	<string name="drive_folder_error">请检查 Drive 备份文件夹后重试</string>
 	<string name="drive_picker_error">无法选择可写入的文件夹，请确认 Studio 的 Google Picker API 已启用。</string>
+	<string name="drive_disconnected">Google Drive · 未连接</string>
+	<string name="drive_checking">正在验证 Google Drive 连接…</string>
+	<string name="drive_connected">Google Drive · 已连接</string>
+	<string name="drive_check">验证连接</string>
+	<string name="drive_check_failed">无法验证 Google Drive 连接。请检查网络后重试。</string>
+	<string name="drive_check_cancelled">已取消 Google Drive 授权。</string>
+	<string name="drive_last_verified">上次验证 · %1$s</string>
 </resources>

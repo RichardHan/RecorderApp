@@ -14,4 +14,11 @@
 	<string name="drive_pick_folder">Vorhandenen Drive-Ordner auswählen</string>
 	<string name="drive_folder_error">Drive-Sicherungsordner prüfen und erneut versuchen.</string>
 	<string name="drive_picker_error">Kein beschreibbarer Ordner ausgewählt. Prüfe, ob die Google Picker API für Studio aktiviert ist.</string>
+	<string name="drive_disconnected">Google Drive · Nicht verbunden</string>
+	<string name="drive_checking">Verbindung zu Google Drive wird geprüft…</string>
+	<string name="drive_connected">Google Drive · Verbunden</string>
+	<string name="drive_check">Verbindung prüfen</string>
+	<string name="drive_check_failed">Die Verbindung zu Google Drive konnte nicht geprüft werden. Bitte das Netzwerk prüfen und erneut versuchen.</string>
+	<string name="drive_check_cancelled">Google-Drive-Autorisierung abgebrochen.</string>
+	<string name="drive_last_verified">Zuletzt geprüft · %1$s</string>
 </resources>

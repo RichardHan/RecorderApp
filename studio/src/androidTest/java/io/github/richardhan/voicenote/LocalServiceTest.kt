@@ -49,6 +49,38 @@ class LocalServiceTest {
 		app.library.refresh()
 	}
 
+	@Test fun driveConnectionIsSavedOnlyAfterDriveConfirmsTheAccount() {
+		val prefs = app.drivePrefs()
+		val account = "studio-preview@example.invalid"
+		val fixture = InstrumentationRegistry.getArguments().getString("previewConnections") == "true"
+		try {
+			assertTrue(runCatching { verifyDriveConnection(prefs, null, open) }.isFailure)
+			reply(401)
+			assertTrue(runCatching { verifyDriveConnection(prefs, "expired", open) }.isFailure)
+			assertNull(prefs.getString("account", null))
+			nextRequest()
+			reply(200, JSONObject().put("user", JSONObject().put("emailAddress", account)).toString())
+			verifyDriveConnection(prefs, "synthetic", open)
+			val request = nextRequest()
+			assertEquals("GET", request.method)
+			assertTrue(request.path!!.startsWith("/drive/v3/about?"))
+			assertEquals(account, prefs.getString("account", null))
+			val verified = prefs.getString("verified/$account", null)
+			assertNotNull(verified)
+			reply(200, """{"user":{"emailAddress":"other@example.invalid"}}""")
+			assertTrue(runCatching { verifyDriveConnection(prefs, "other", open) }.isFailure)
+			assertEquals(account, prefs.getString("account", null))
+			assertEquals(verified, prefs.getString("verified/$account", null))
+			if (fixture) {
+				// Test the recording entry point with sharing enabled but no webhook or outbound events.
+				app.slackPrefs().edit().putString("generation", "preview").putBoolean("live", true)
+					.putBoolean("start", false).putBoolean("final", false).putBoolean("highlights", false).commit()
+			}
+		} finally {
+			if (!fixture) prefs.edit().remove("account").remove("verified/$account").apply()
+		}
+	}
+
 	@Test fun driveRetryReusesIdAndChecksCompletedUpload() = runBlocking {
 		val prefs = app.drivePrefs()
 		val account = "studio-test@example.invalid"

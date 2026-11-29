@@ -32,6 +32,7 @@ import java.util.Locale
 
 class StudioActivity : ComponentActivity() {
 	private val library get() = (application as StudioApplication).library
+	private val drive: DriveConnection by viewModels()
 	private val speakers: SpeakerAnalysis by viewModels()
 	private val local: LocalSummary by viewModels()
 	private val offline get() = (application as StudioApplication).offline
@@ -47,7 +48,7 @@ class StudioActivity : ComponentActivity() {
 		} else if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) receiveShare(intent)
 		setContent {
 			StudioTheme { appearance, dark, choose ->
-				var approveSharing by rememberSaveable { mutableStateOf(false) }
+				var approveCloud by rememberSaveable { mutableStateOf(false) }
 				var liveCloud by rememberSaveable(speech.defaultCloud) { mutableStateOf(speech.defaultCloud) }
 				var localOnly by rememberSaveable { mutableStateOf(false) }
 				var approvedCloud by rememberSaveable { mutableStateOf<String?>(null) }
@@ -59,7 +60,9 @@ class StudioActivity : ComponentActivity() {
 					else library.message = R.string.permission
 					slackSession = null
 				}
-				fun begin(generation: String?, cloud: String? = null, onlyOnDevice: Boolean = false) {
+				fun begin(cloud: String? = null, onlyOnDevice: Boolean = false) {
+					val prefs = slackPrefs()
+					val generation = if (!onlyOnDevice && prefs.getBoolean("live", false)) prefs.getString("generation", null) else null
 					localOnly = onlyOnDevice
 					approvedCloud = cloud
 					slackSession = generation
@@ -74,21 +77,17 @@ class StudioActivity : ComponentActivity() {
 					if (needed.isEmpty()) { controlCapture(CaptureAction.START, generation, cloud, onlyOnDevice); slackSession = null }
 					else permission.launch(needed.toTypedArray())
 				}
-				if (approveSharing) AlertDialog(onDismissRequest = { approveSharing = false }, text = {
+				if (approveCloud) AlertDialog(onDismissRequest = { approveCloud = false }, text = {
 					Column {
 						if (useCloud) Text(stringResource(R.string.live_cloud_confirm, speech.base, speech.model))
 						if (useCloud && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
-						if (slackPrefs().getBoolean("live", false)) {
-							Text(stringResource(R.string.slack_session))
-							slackPrefs().getString("channelLabel", null)?.takeIf(String::isNotBlank)?.let { Text(it) }
-						}
+
 					}
 				},
-					confirmButton = { TextButton(onClick = { approveSharing = false; begin(slackPrefs().getString("generation", null).takeIf { slackPrefs().getBoolean("live", false) }, speech.savedProfile.takeIf { useCloud }) }) { Text(stringResource(R.string.slack_allow)) } },
-					dismissButton = { TextButton(onClick = { approveSharing = false; begin(null, onlyOnDevice = true) }) { Text(stringResource(R.string.record_local)) } })
+					confirmButton = { TextButton(onClick = { approveCloud = false; begin(cloud = speech.savedProfile.takeIf { useCloud }) }) { Text(stringResource(R.string.slack_allow)) } },
+					dismissButton = { TextButton(onClick = { approveCloud = false; begin(onlyOnDevice = true) }) { Text(stringResource(R.string.record_local)) } })
 				fun startSession() {
-					if (useCloud || (slackPrefs().getBoolean("live", false) && slackPrefs().contains("generation"))) approveSharing = true
-					else begin(null)
+					if (useCloud) approveCloud = true else begin()
 				}
 				val app = application as StudioApplication
 				LaunchedEffect(app.requestWidgetCapture) {
@@ -98,7 +97,7 @@ class StudioActivity : ComponentActivity() {
 					}
 				}
 				if (sharedSources.isNotEmpty()) key(sharedSources) { SharedImportDialog(sharedSources, library) { sharedSources = emptyList() } }
-				Studio(library, speech, local, speakers, offline, dark, if (canLiveCloud) ({
+				Studio(library, speech, local, speakers, offline, drive, dark, if (canLiveCloud) ({
 					FilterChip(selected = liveCloud, onClick = { liveCloud = !liveCloud }, label = { Text(stringResource(R.string.live_cloud)) })
 				}) else null, destination, { destination = null }, heading = { StudioHeading(appearance, choose) }) {
 					if (library.started != 0L) controlCapture(CaptureAction.FINISH) else startSession()
@@ -144,6 +143,7 @@ private fun Studio(
 	local: LocalSummary,
 	speakers: SpeakerAnalysis,
 	offline: OfflineSpeechModels,
+	drive: DriveConnection,
 	dark: Boolean,
 	liveCloudOption: (@Composable () -> Unit)?,
 	destination: String?,
@@ -156,6 +156,7 @@ private fun Studio(
 	var tab by rememberSaveable { mutableStateOf(StudioTab.Recorder) }
 	val context = androidx.compose.ui.platform.LocalContext.current
 	val addPhoto = rememberPhotoIntake(library)
+	val connectDrive = rememberDriveAuthorization(drive)
 	val guides = remember(context) { context.getSharedPreferences("studio_guide", 0) }
 	var guide by rememberSaveable { mutableStateOf(!guides.getBoolean("seen", false)) }
 	fun closeGuide() { guides.edit().putBoolean("seen", true).apply(); guide = false }
@@ -203,7 +204,7 @@ private fun Studio(
 					StudioTab.Library -> StudioLibrary(library, speech, speakers, filesList, ::meeting, addPhoto)
 					StudioTab.Settings -> LazyColumn(state = settingsList, contentPadding = PaddingValues(20.dp),
 						verticalArrangement = Arrangement.spacedBy(16.dp)) {
-						item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); DrivePanel(); SlackPanel() } }
+						item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); DrivePanel(drive, connectDrive); SlackPanel() } }
 						item { StudioSection(R.string.nav_offline_models) {
 							OfflineModelPanel(offline, speech.busy || library.recognizing.isNotEmpty())
 							SummaryModelPanel(local)

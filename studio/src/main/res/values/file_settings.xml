@@ -14,4 +14,11 @@
 	<string name="drive_pick_folder">Choose an existing Drive folder</string>
 	<string name="drive_folder_error">Check the Drive backup folder, then retry</string>
 	<string name="drive_picker_error">Could not select a writable folder. Check that Google Picker API is enabled for Studio.</string>
+	<string name="drive_disconnected">Google Drive · Not connected</string>
+	<string name="drive_checking">Connecting to Google Drive…</string>
+	<string name="drive_connected">Google Drive · Connected</string>
+	<string name="drive_check">Verify connection</string>
+	<string name="drive_check_failed">Could not verify the Google Drive connection. Check your network and try again.</string>
+	<string name="drive_check_cancelled">Google Drive authorization cancelled.</string>
+	<string name="drive_last_verified">Last verified · %1$s</string>
 </resources>

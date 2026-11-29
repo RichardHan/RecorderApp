@@ -14,4 +14,11 @@
 	<string name="drive_pick_folder">既存の Drive フォルダを選択</string>
 	<string name="drive_folder_error">Drive のフォルダを確認して再試行</string>
 	<string name="drive_picker_error">書き込み可能なフォルダを選べません。Studio の Google Picker API 設定を確認してください。</string>
+	<string name="drive_disconnected">Google Drive · 未接続</string>
+	<string name="drive_checking">Google Drive への接続を確認中…</string>
+	<string name="drive_connected">Google Drive · 接続済み</string>
+	<string name="drive_check">接続を確認</string>
+	<string name="drive_check_failed">Google Drive への接続を確認できません。ネットワークを確認して再試行してください。</string>
+	<string name="drive_check_cancelled">Google Drive の認証をキャンセルしました。</string>
+	<string name="drive_last_verified">前回の確認 · %1$s</string>
 </resources>

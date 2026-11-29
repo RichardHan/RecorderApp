@@ -14,4 +14,11 @@
 	<string name="drive_pick_folder">मौजूदा Drive फ़ोल्डर चुनें</string>
 	<string name="drive_folder_error">Drive बैकअप फ़ोल्डर जाँचकर फिर प्रयास करें।</string>
 	<string name="drive_picker_error">लिखने योग्य फ़ोल्डर नहीं चुना जा सका। जाँचें कि Studio के लिए Google Picker API चालू है।</string>
+	<string name="drive_disconnected">Google Drive · कनेक्ट नहीं है</string>
+	<string name="drive_checking">Google Drive कनेक्शन की जाँच हो रही है…</string>
+	<string name="drive_connected">Google Drive · कनेक्ट है</string>
+	<string name="drive_check">कनेक्शन जाँचें</string>
+	<string name="drive_check_failed">Google Drive कनेक्शन की पुष्टि नहीं हुई। नेटवर्क जाँचें और फिर कोशिश करें।</string>
+	<string name="drive_check_cancelled">Google Drive की अनुमति रद्द की गई।</string>
+	<string name="drive_last_verified">पिछली जाँच · %1$s</string>
 </resources>

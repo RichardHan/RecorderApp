@@ -14,4 +14,11 @@
 	<string name="drive_pick_folder">Elegir una carpeta existente de Drive</string>
 	<string name="drive_folder_error">Comprueba la carpeta de copia de Drive y vuelve a intentarlo.</string>
 	<string name="drive_picker_error">No se pudo seleccionar una carpeta con permiso de escritura. Comprueba que Google Picker API esté habilitada para Studio.</string>
+	<string name="drive_disconnected">Google Drive · Sin conexión</string>
+	<string name="drive_checking">Verificando la conexión con Google Drive…</string>
+	<string name="drive_connected">Google Drive · Conectado</string>
+	<string name="drive_check">Verificar conexión</string>
+	<string name="drive_check_failed">No se pudo verificar la conexión con Google Drive. Comprueba la red e inténtalo de nuevo.</string>
+	<string name="drive_check_cancelled">Se canceló la autorización de Google Drive.</string>
+	<string name="drive_last_verified">Última verificación · %1$s</string>
 </resources>

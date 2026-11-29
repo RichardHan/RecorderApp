@@ -1,5 +1,9 @@
 package io.github.richardhan.voicenote
 
+import android.app.Application
+import android.app.PendingIntent
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import android.app.Activity
 import android.content.SharedPreferences
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,9 +34,8 @@ private fun drivePreference(prefs: SharedPreferences, key: String): String? {
 }
 
 @Composable
-private fun includeAiPreference(prefs: SharedPreferences, account: String): Boolean {
-	val key = "ai/$account"
-	var enabled by remember(account) { mutableStateOf(prefs.getBoolean(key, false)) }
+private fun booleanPreference(prefs: SharedPreferences, key: String): Boolean {
+	var enabled by remember(prefs, key) { mutableStateOf(prefs.getBoolean(key, false)) }
 	DisposableEffect(prefs, key) {
 		val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed -> if (changed == key) enabled = prefs.getBoolean(key, false) }
 		prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -41,42 +44,100 @@ private fun includeAiPreference(prefs: SharedPreferences, account: String): Bool
 	return enabled
 }
 
+internal class DriveConnection(app: Application) : AndroidViewModel(app) {
+	private val prefs = app.drivePrefs()
+	private val client = Identity.getAuthorizationClient(app)
+	var busy by mutableStateOf(false)
+		private set
+	var notice by mutableIntStateOf(0)
+		private set
+	var pending by mutableStateOf<PendingIntent?>(null)
+		private set
+
+	fun authorize() {
+		if (busy) return
+		busy = true
+		notice = 0
+		client.authorize(driveRequest(prefs.getString("account", null))).addOnSuccessListener { result ->
+			if (result.hasResolution() && result.pendingIntent != null) pending = result.pendingIntent
+			else verify(result.accessToken)
+		}.addOnFailureListener { finish(R.string.drive_check_failed) }
+	}
+
+	fun launched() { pending = null }
+
+	fun verify(token: String?) {
+		busy = true
+		viewModelScope.launch {
+			try {
+				withContext(Dispatchers.IO) { verifyDriveConnection(prefs, token) }
+				finish(0)
+			} catch (e: CancellationException) { throw e }
+			catch (_: Exception) { finish(R.string.drive_check_failed) }
+		}
+	}
+
+	fun finish(message: Int) { pending = null; busy = false; notice = message }
+}
+
+internal fun verifyDriveConnection(prefs: SharedPreferences, token: String?, open: HttpsOpen = ::openHttps) {
+	require(!token.isNullOrBlank())
+	val email = driveEmail(token, open)
+	val account = prefs.getString("account", null)
+	require(account == null || account.equals(email, ignoreCase = true))
+	val confirmed = account ?: email
+	prefs.edit().putString("account", confirmed).remove("authNeeded/$confirmed")
+		.putString("verified/$confirmed", System.currentTimeMillis().toString()).apply()
+}
+
 @Composable
-internal fun DrivePanel() {
+internal fun rememberDriveAuthorization(drive: DriveConnection): () -> Unit {
+	val context = LocalContext.current
+	val client = remember(context) { Identity.getAuthorizationClient(context) }
+	val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+		if (result.resultCode == Activity.RESULT_CANCELED) drive.finish(R.string.drive_check_cancelled)
+		else if (result.resultCode == Activity.RESULT_OK) try { drive.verify(client.getAuthorizationResultFromIntent(result.data).accessToken) }
+		catch (_: Exception) { drive.finish(R.string.drive_check_failed) }
+		else drive.finish(R.string.drive_check_failed)
+	}
+	LaunchedEffect(drive.pending) {
+		val request = drive.pending ?: return@LaunchedEffect
+		try { consent.launch(IntentSenderRequest.Builder(request).build()); drive.launched() }
+		catch (_: Exception) { drive.finish(R.string.drive_check_failed) }
+	}
+	return drive::authorize
+}
+
+@Composable
+internal fun DrivePanel(drive: DriveConnection, connect: () -> Unit) {
 	val context = LocalContext.current
 	val prefs = context.drivePrefs()
 	val account = driveAccount(prefs)
-	val scope = rememberCoroutineScope()
-	var failed by remember { mutableStateOf(false) }
-	var busy by remember { mutableStateOf(false) }
-	val client = remember(context) { Identity.getAuthorizationClient(context) }
-	fun finish(token: String?) {
-		scope.launch {
-			try {
-				val email = withContext(Dispatchers.IO) { driveEmail(requireNotNull(token)) }
-				prefs.edit().putString("account", email).apply()
-			} catch (e: CancellationException) { throw e }
-			catch (_: Exception) { failed = true }
-			finally { busy = false }
+	val needsAuth = account != null && booleanPreference(prefs, "authNeeded/$account")
+	val status = when {
+		drive.busy -> R.string.drive_checking
+		drive.notice == R.string.drive_check_failed -> drive.notice
+		needsAuth -> R.string.drive_auth_error
+		account == null -> R.string.drive_disconnected
+		else -> R.string.drive_connected
+	}
+	Text(stringResource(status), style = MaterialTheme.typography.titleMedium)
+	if (account != null) {
+		Text(account)
+		drivePreference(prefs, "verified/$account")?.toLongOrNull()?.let {
+			Text(stringResource(R.string.drive_last_verified, java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it))),
+				style = MaterialTheme.typography.bodySmall)
 		}
 	}
-	val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-		if (result.resultCode == Activity.RESULT_OK) try { finish(client.getAuthorizationResultFromIntent(result.data).accessToken) }
-		catch (_: Exception) { failed = true; busy = false } else busy = false
+	if (drive.busy) LinearProgressIndicator()
+	if (drive.notice == R.string.drive_check_cancelled) Text(stringResource(drive.notice))
+	TextButton(enabled = !drive.busy, onClick = connect) {
+		Text(stringResource(if (account == null || needsAuth) R.string.connect_drive else R.string.drive_check))
 	}
-	if (account == null) TextButton(enabled = !busy, onClick = {
-		busy = true
-		failed = false
-		client.authorize(driveRequest()).addOnSuccessListener { result ->
-			val pending = result.pendingIntent
-			if (result.hasResolution() && pending != null) consent.launch(IntentSenderRequest.Builder(pending).build()) else finish(result.accessToken)
-		}.addOnFailureListener { failed = true; busy = false }
-	}) { Text(stringResource(R.string.connect_drive)) }
-	else {
-		Text("Google Drive · $account")
+	if (account != null) {
 		key(account) { DriveFolderPanel(account) }
 		var auto by remember(account) { mutableStateOf(prefs.getBoolean("auto", false)) }
-		val ai = includeAiPreference(prefs, account)
+		val ai = booleanPreference(prefs, "ai/$account")
 		var wifi by remember(account) { mutableStateOf(prefs.getBoolean("wifi", false)) }
 		FlowRow {
 			FilterChip(selected = auto, onClick = { auto = !auto; prefs.edit().putBoolean("auto", auto).apply() }, label = { Text(stringResource(R.string.drive_auto)) })
@@ -86,13 +147,13 @@ internal fun DrivePanel() {
 				if (enable) context.includeSavedAiBackups(account) else WorkManager.getInstance(context).cancelAllWorkByTag("ai/$account")
 			}, label = { Text(stringResource(R.string.ai_drive_include)) })
 			FilterChip(selected = wifi, onClick = { wifi = !wifi; prefs.edit().putBoolean("wifi", wifi).apply() }, label = { Text(stringResource(R.string.wifi_only)) })
-			TextButton(onClick = {
-				prefs.edit().remove("account").remove("auto").remove("ai/$account").apply()
+			TextButton(enabled = !drive.busy, onClick = {
+				drive.finish(0)
+				prefs.edit().remove("verified/$account").remove("authNeeded/$account").remove("account").remove("auto").remove("ai/$account").apply()
 				WorkManager.getInstance(context).cancelAllWorkByTag("drive-backup")
 			}) { Text(stringResource(R.string.disconnect_drive)) }
 		}
 	}
-	if (failed) Text(stringResource(R.string.drive_auth_error))
 }
 
 @Composable
@@ -115,7 +176,7 @@ internal fun DriveAction(library: RecordingLibrary, file: File) {
 			else -> R.string.drive_upload
 		}))
 	}
-	if (includeAiPreference(prefs, account) && aiStatus.isNotEmpty()) Text(stringResource(
+	if (booleanPreference(prefs, "ai/$account") && aiStatus.isNotEmpty()) Text(stringResource(
 		when (aiStatus) { "done" -> R.string.ai_drive_done; "pending" -> R.string.drive_pending; else -> R.string.ai_drive_failed }
 	))
 }

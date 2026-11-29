@@ -14,4 +14,11 @@
 	<string name="drive_pick_folder">Var olan bir Drive klasörünü seç</string>
 	<string name="drive_folder_error">Drive yedekleme klasörünü kontrol edip yeniden deneyin.</string>
 	<string name="drive_picker_error">Yazılabilir bir klasör seçilemedi. Studio için Google Picker API’nin etkin olduğunu kontrol edin.</string>
+	<string name="drive_disconnected">Google Drive · Bağlı değil</string>
+	<string name="drive_checking">Google Drive bağlantısı doğrulanıyor…</string>
+	<string name="drive_connected">Google Drive · Bağlı</string>
+	<string name="drive_check">Bağlantıyı doğrula</string>
+	<string name="drive_check_failed">Google Drive bağlantısı doğrulanamadı. Ağınızı kontrol edip tekrar deneyin.</string>
+	<string name="drive_check_cancelled">Google Drive yetkilendirmesi iptal edildi.</string>
+	<string name="drive_last_verified">Son doğrulama · %1$s</string>
 </resources>
