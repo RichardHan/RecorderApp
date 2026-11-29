@@ -37,7 +37,7 @@ internal suspend fun waveform(file: File, duration: Int, cache: File): ByteArray
 }
 
 @Composable
-internal fun PlaybackWaveform(file: File, duration: Int, position: Long) {
+internal fun PlaybackWaveform(file: File, duration: Int, position: Long, selectionStart: Long = 0) {
 	if (duration <= 0) return
 	val cache = LocalContext.current.cacheDir
 	val peaks by produceState<ByteArray?>(null, file, duration) {
@@ -54,7 +54,7 @@ internal fun PlaybackWaveform(file: File, duration: Int, position: Long) {
 		for ((i, amplitude) in values.withIndex()) {
 			val x = step * (i + 0.5f)
 			val h = maxOf(1f, mid * amplitude / 127f)
-			drawLine(if (i * duration.toLong() <= position * values.size) accent else remaining,
+			drawLine(if (i * duration.toLong() in selectionStart * values.size..position * values.size) accent else remaining,
 				Offset(x, mid - h), Offset(x, mid + h), step * 0.65f)
 		}
 	}

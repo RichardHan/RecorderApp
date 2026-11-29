@@ -1,7 +1,6 @@
 <resources>
 	<string name="battery_settings">バックグラウンド録音の電池最適化設定</string>
 	<string name="battery_unrestricted">電池設定 · 現在は制限なし</string>
-	<string name="battery_settings_failed">Android の電池設定を開けませんでした。</string>
 	<string name="ai_export_backup">録音の AI バックアップを書き出す</string>
 	<string name="ai_restore_backup">この録音に AI バックアップを復元</string>
 	<string name="ai_restore_done">AI の結果を復元しました。</string>
@@ -13,4 +12,10 @@
 	<string name="ai_drive_failed">AI バックアップを確認し、Drive バックアップを再試行してください。</string>
 	<string name="collection_backup">複数録音の質問履歴を書き出す</string>
 	<string name="collection_restore">複数録音の質問履歴を復元</string>
+	<string name="app_language">アプリの言語</string>
+	<string name="android_settings_failed">Android の設定を開けませんでした。</string>
+	<string name="recent_recordings_widget">最近の録音</string>
+	<string name="previous_page">前のページ</string>
+	<string name="next_page">次のページ</string>
+	<string name="refresh_recordings">更新</string>
 </resources>

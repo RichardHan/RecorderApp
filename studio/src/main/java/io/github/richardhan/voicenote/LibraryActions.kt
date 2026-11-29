@@ -114,7 +114,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 			}
 			OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.notes)) })
 			val favorite = catalog.value(file, "favorite").isNotEmpty()
-			FilterChip(selected = favorite, onClick = { catalog.update(file, "favorite" to if (favorite) "" else "1") }, label = { Text(stringResource(R.string.favorites)) })
+			FilterChip(selected = favorite, onClick = { catalog.update(file, "favorite" to if (favorite) "" else "1"); context.refreshWidgets() }, label = { Text(stringResource(R.string.favorites)) })
 			if (file.extension in audioTypes) {
 				OutlinedTextField(label, { label = it }, singleLine = true, label = { Text(stringResource(R.string.bookmark_name)) })
 				TextButton(enabled = library.playingFile == file, onClick = {

@@ -162,6 +162,7 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 		fun enabled() = (!ai || prefs.getBoolean("ai/$account", false)) && (selected == null || selected == prefs.getString("folder/$account", "").orEmpty()) && prefs.getString("account", null) == account && (!inputData.getBoolean("auto", false) || prefs.getBoolean("auto", false))
 		suspend fun status(value: String) = withContext(Dispatchers.Main) { library.catalog.update(file, (driveStatusField(account, selected ?: "root") + if (ai) "/ai" else "") to value) }
 		if (!enabled() || withContext(Dispatchers.Main) { file !in library.files }) return@withContext Result.success()
+		if (prefs.getBoolean("wifi", false) && context.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered) return@withContext Result.retry()
 		suspend fun completed(): Result {
 			status("done")
 			if (!ai && selected != null && enabled()) context.scheduleAiBackup(file, account, selected, inputData.getBoolean("auto", false))

@@ -15,7 +15,7 @@ import kotlinx.coroutines.*
 import java.io.File
 
 @Composable
-internal fun BatterySettings() {
+internal fun AndroidRecordingSettings() {
 	val context = LocalContext.current
 	val manager = context.getSystemService(PowerManager::class.java)
 	var exempt by remember { mutableStateOf(manager.isIgnoringBatteryOptimizations(context.packageName)) }
@@ -34,7 +34,14 @@ internal fun BatterySettings() {
 			catch (_: ActivityNotFoundException) { failed = true }
 		}
 	}) { Text(stringResource(if (exempt) R.string.battery_unrestricted else R.string.battery_settings)) }
-	if (failed) Text(stringResource(R.string.battery_settings_failed))
+	TextButton(onClick = {
+		val system = Intent(Settings.ACTION_LOCALE_SETTINGS)
+		val intent = if (android.os.Build.VERSION.SDK_INT >= 33) Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)) else system
+		try { context.startActivity(intent) } catch (_: ActivityNotFoundException) {
+			try { context.startActivity(system) } catch (_: ActivityNotFoundException) { failed = true }
+		}
+	}) { Text(stringResource(R.string.app_language)) }
+	if (failed) Text(stringResource(R.string.android_settings_failed))
 }
 
 @Composable

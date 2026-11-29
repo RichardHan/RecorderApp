@@ -18,18 +18,20 @@ import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
+internal fun recordingDurationMs(file: File): Long? {
+	val media = android.media.MediaMetadataRetriever()
+	return try {
+		media.setDataSource(file.path)
+		media.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+	} catch (_: RuntimeException) { null } finally { media.release() }
+}
+
 internal fun exportTranscripts(out: OutputStream, recordings: List<File>, titles: Map<File, String> = emptyMap()) {
 	ZipOutputStream(out.buffered()).use { zip ->
 		val index = StringBuilder()
 		val csv = StringBuilder("\uFEFFrecording_id,title,recorded_at,duration_seconds,has_transcript,has_summary\r\n")
 		fun csvRow(file: File, transcript: Boolean, summary: Boolean) {
-			val duration = runCatching {
-				val media = android.media.MediaMetadataRetriever()
-				try {
-					media.setDataSource(file.path)
-					media.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.div(1000)
-				} finally { media.release() }
-			}.getOrNull()
+			val duration = recordingDurationMs(file)?.div(1000)
 			val cells = listOf(file.name, titles[file] ?: file.nameWithoutExtension, java.time.Instant.ofEpochMilli(file.lastModified()).toString(),
 				duration?.toString().orEmpty(), transcript.toString(), summary.toString())
 			csv.append(cells.joinToString(",") { "\"" + it.replace("\"", "\"\"") + "\"" }).append("\r\n")

@@ -111,11 +111,7 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 	LaunchedEffect(file) {
 		try {
 			val durationUs = withContext(Dispatchers.IO) {
-				val meta = MediaMetadataRetriever()
-				try {
-					meta.setDataSource(file.path)
-					meta.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.times(1000L)
-				} finally { meta.release() }
+				recordingDurationMs(file)?.times(1000L)
 			}
 			when {
 				durationUs == null -> error = R.string.clip_error
@@ -161,6 +157,7 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 		title = { Text(stringResource(R.string.trim)) },
 		text = {
 			Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+				PlaybackWaveform(file, duration, sliderEnd.toLong(), sliderStart.toLong())
 				RangeSlider(
 					value = sliderStart.toFloat()..sliderEnd.toFloat(),
 					valueRange = 0f..duration.coerceAtLeast(1).toFloat(),

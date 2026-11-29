@@ -30,6 +30,9 @@ class StudioWidget : AppWidgetProvider() {
 			PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 		val record = PendingIntent.getActivity(context, 0, Intent(context, WidgetRecordEntry::class.java), PendingIntent.FLAG_IMMUTABLE)
 		views.setTextViewText(R.id.open_recorder, context.getString(if (library.started != 0L) R.string.active else R.string.record))
+		views.setChronometer(R.id.capture_time, android.os.SystemClock.elapsedRealtime() - library.recordedDurationMs(), null, library.started != 0L && !library.isPaused)
+		views.setViewVisibility(R.id.capture_time, if (library.started == 0L) android.view.View.GONE else android.view.View.VISIBLE)
+		if (library.isPaused) views.setTextViewText(R.id.open_recorder, context.getString(R.string.recording_paused))
 		views.setOnClickPendingIntent(R.id.open_recorder, record)
 		views.setOnClickPendingIntent(R.id.open_library, open(OPEN_LIBRARY))
 		views.setTextViewText(R.id.open_library, recent?.let { library.catalog.title(it) } ?: context.getString(R.string.library))
@@ -41,4 +44,6 @@ internal fun Context.refreshWidgets() {
 	val manager = AppWidgetManager.getInstance(this)
 	val ids = manager.getAppWidgetIds(ComponentName(this, StudioWidget::class.java))
 	if (ids.isNotEmpty()) StudioWidget().onUpdate(this, manager, ids)
+	val recent = ComponentName(this, RecentRecordingsWidget::class.java)
+	if (manager.getAppWidgetIds(recent).isNotEmpty()) sendBroadcast(Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).setComponent(recent))
 }

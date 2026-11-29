@@ -165,7 +165,7 @@ private fun restoreDocuments(file: File, parts: JSONObject, chatsOnly: Boolean) 
 	require(parts.length() <= 8192)
 	val staged = Files.createTempDirectory(file.parentFile!!.toPath(), ".restore-").toFile()
 	val destinations = linkedMapOf<File, File>()
-	val installed = mutableListOf<Pair<File, File>>()
+	val installed = mutableListOf<Pair<File, android.system.StructStat>>()
 	try {
 		for (key in parts.keys()) {
 			if (chatsOnly) require(chatKey.matches(key))
@@ -179,11 +179,15 @@ private fun restoreDocuments(file: File, parts: JSONObject, chatsOnly: Boolean) 
 		for ((target, temp) in destinations) {
 			val parent = requireNotNull(target.parentFile)
 			check(parent.isDirectory || parent.mkdirs())
-			Files.createLink(target.toPath(), temp.toPath())
-			installed.add(target to temp)
+			val stat = android.system.Os.stat(temp.path)
+			Files.move(temp.toPath(), target.toPath())
+			installed.add(target to stat)
 		}
 	} catch (e: Exception) {
-		for ((target, temp) in installed.asReversed()) if (target.exists() && Files.isSameFile(target.toPath(), temp.toPath())) target.delete()
+		for ((target, created) in installed.asReversed()) {
+			val current = runCatching { android.system.Os.stat(target.path) }.getOrNull()
+			if (current != null && current.st_dev == created.st_dev && current.st_ino == created.st_ino) target.delete()
+		}
 		throw e
 	} finally { staged.deleteRecursively() }
 }
