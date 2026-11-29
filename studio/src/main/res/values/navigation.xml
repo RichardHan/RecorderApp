@@ -1,0 +1,12 @@
+<resources>
+	<string name="nav_record">Record</string>
+	<string name="nav_settings">Settings</string>
+	<string name="nav_connections">Connections</string>
+	<string name="nav_offline_models">Offline models</string>
+	<string name="nav_capture_settings">Recording preferences</string>
+	<string name="nav_settings_after_recording">Recording preferences are available when the recording ends.</string>
+	<string name="nav_filter_manage">Filters and tools</string>
+	<string name="nav_more">More</string>
+	<string name="nav_less">Show less</string>
+	<string name="nav_back">Back</string>
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+	<string name="nav_record">রেকর্ড</string>
+	<string name="nav_settings">সেটিংস</string>
+	<string name="nav_connections">সংযোগ</string>
+	<string name="nav_offline_models">অফলাইন মডেল</string>
+	<string name="nav_capture_settings">রেকর্ডিং পছন্দ</string>
+	<string name="nav_settings_after_recording">রেকর্ডিং শেষ হলে পছন্দ পরিবর্তন করা যাবে।</string>
+	<string name="nav_filter_manage">ফিল্টার ও সরঞ্জাম</string>
+	<string name="nav_more">আরও</string>
+	<string name="nav_less">কম দেখান</string>
+	<string name="nav_back">ফিরুন</string>
+</resources>

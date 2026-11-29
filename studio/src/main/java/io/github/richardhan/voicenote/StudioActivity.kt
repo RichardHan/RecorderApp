@@ -6,6 +6,7 @@ import android.os.BadParcelableException
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -13,6 +14,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -129,6 +132,11 @@ class StudioActivity : ComponentActivity() {
 
 }
 
+private enum class StudioTab(val label: Int) {
+	Recorder(R.string.nav_record), Library(R.string.library), Settings(R.string.nav_settings)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Studio(
 	library: RecordingLibrary,
@@ -145,7 +153,7 @@ private fun Studio(
 ) {
 	var aiOpen by rememberSaveable { mutableStateOf(false) }
 	var aiRecording by rememberSaveable { mutableStateOf<String?>(null) }
-	var input by rememberSaveable { mutableStateOf("") }
+	var tab by rememberSaveable { mutableStateOf(StudioTab.Recorder) }
 	val context = androidx.compose.ui.platform.LocalContext.current
 	val addPhoto = rememberPhotoIntake(library)
 	val guides = remember(context) { context.getSharedPreferences("studio_guide", 0) }
@@ -154,10 +162,139 @@ private fun Studio(
 	if (guide) AlertDialog(onDismissRequest = ::closeGuide, title = { Text(stringResource(R.string.studio)) },
 		text = { Text(stringResource(R.string.get_started)) },
 		confirmButton = { TextButton(onClick = ::closeGuide) { Text(stringResource(R.string.done)) } })
+	val recorderList = rememberLazyListState()
+	val filesList = rememberLazyListState()
+	val settingsList = rememberLazyListState()
+	val pageState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+	LaunchedEffect(destination) {
+		when (destination) {
+			OPEN_RECORDER -> { tab = StudioTab.Recorder; recorderList.scrollToItem(0) }
+			OPEN_LIBRARY -> { tab = StudioTab.Library; filesList.scrollToItem(0) }
+			else -> return@LaunchedEffect
+		}
+		aiOpen = false
+		onNavigated()
+	}
 	if (aiOpen && destination == null) {
 		MeetingWorkspace(library, speech, offline, local, aiRecording) { aiOpen = false }
 		return
 	}
+	BackHandler(enabled = tab != StudioTab.Recorder) { tab = StudioTab.Recorder }
+	fun meeting(name: String?) { aiRecording = name; aiOpen = true }
+	Surface(Modifier.fillMaxSize()) {
+		Column(Modifier.safeDrawingPadding()) {
+			Box(Modifier.padding(horizontal = 20.dp)) { heading() }
+			PrimaryTabRow(selectedTabIndex = tab.ordinal) {
+				for (page in StudioTab.entries) Tab(selected = tab == page, onClick = { tab = page },
+					text = { Text(stringResource(page.label)) })
+			}
+			if (library.message != 0) Text(stringResource(library.message), Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.error)
+			if (speech.busy) Row(verticalAlignment = Alignment.CenterVertically) {
+				LinearProgressIndicator(Modifier.weight(1f))
+				TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) }
+			}
+			pageState.SaveableStateProvider(tab.name) {
+				when (tab) {
+					StudioTab.Recorder -> LazyColumn(state = recorderList, contentPadding = PaddingValues(20.dp),
+						verticalArrangement = Arrangement.spacedBy(16.dp)) {
+						item { RecordingCard(library, speech, dark, liveCloudOption, addPhoto, toggle) }
+						item { FilledTonalButton(onClick = { meeting(null) }) { Text(stringResource(R.string.meeting_workspace)) } }
+					}
+					StudioTab.Library -> StudioLibrary(library, speech, speakers, filesList, ::meeting, addPhoto)
+					StudioTab.Settings -> LazyColumn(state = settingsList, contentPadding = PaddingValues(20.dp),
+						verticalArrangement = Arrangement.spacedBy(16.dp)) {
+						item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); DrivePanel(); SlackPanel() } }
+						item { StudioSection(R.string.nav_offline_models) {
+							OfflineModelPanel(offline, speech.busy || library.recognizing.isNotEmpty())
+							SummaryModelPanel(local)
+						} }
+						item { StudioSection(R.string.nav_capture_settings) {
+							if (library.started == 0L) CaptureSettings(library, offline.installed)
+							else Text(stringResource(R.string.nav_settings_after_recording))
+						} }
+					}
+				}
+			}
+		}
+	}
+}
+
+@Composable
+internal fun StudioSection(label: Int, content: @Composable ColumnScope.() -> Unit) {
+	Card(Modifier.fillMaxWidth()) {
+		Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+			Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+			content()
+		}
+	}
+}
+
+@Composable
+private fun RecordingCard(library: RecordingLibrary, speech: SpeechConnection, dark: Boolean,
+	liveCloudOption: (@Composable () -> Unit)?, addPhoto: AddPhoto, toggle: () -> Unit) {
+	val context = androidx.compose.ui.platform.LocalContext.current
+	val active = library.started != 0L
+	var discard by remember { mutableStateOf(false) }
+	if (discard && active) AlertDialog(onDismissRequest = { discard = false }, text = { Text(stringResource(R.string.discard_session)) },
+		confirmButton = { TextButton(onClick = { discard = false; context.controlCapture(CaptureAction.DISCARD) }) { Text(stringResource(R.string.discard_capture)) } },
+		dismissButton = { TextButton(onClick = { discard = false }) { Text(stringResource(R.string.cancel)) } })
+	val paused = library.isPaused
+	val elapsed by produceState(0L, library.started, paused) {
+		value = library.recordedDurationMs() / 1000
+		while (active && !paused) {
+			delay(250)
+			value = library.recordedDurationMs() / 1000
+		}
+	}
+	val panel = if (dark) MaterialTheme.colorScheme.surfaceContainer else Color(0xFF30213F)
+	val accent = if (dark) MaterialTheme.colorScheme.primary else Color(0xFFD1F4A1)
+	// The recording card has a dark surface in both appearance modes.
+	MaterialTheme(colorScheme = studioDarkColors) {
+		Surface(color = panel, contentColor = Color.White, shape = RoundedCornerShape(24.dp)) {
+			Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+				Text(stringResource(when {
+					paused -> R.string.recording_paused
+					active -> R.string.active
+					else -> R.string.ready
+				}))
+				Text(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
+					style = MaterialTheme.typography.displayMedium, fontFamily = FontFamily.Monospace)
+				LiveWaveform(library, accent)
+				FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+					Button(onClick = toggle, colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF201917))) {
+						Text(stringResource(if (active) R.string.stop else R.string.record))
+					}
+					if (active) {
+						TextButton(onClick = { discard = true }, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
+							Text(stringResource(R.string.discard_capture))
+						}
+						TextButton(onClick = library::captureBookmark, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
+							Text(stringResource(R.string.bookmark) + " (" + library.bookmarkCount + ")")
+						}
+						TextButton(onClick = { context.controlCapture(if (paused) CaptureAction.RESUME else CaptureAction.PAUSE) },
+							colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
+							Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording))
+						}
+					}
+				}
+				if (active && library.liveText.isNotBlank()) Text(library.liveText)
+				if (!active) liveCloudOption?.invoke()
+				LiveMeeting(library, speech)
+				library.captureTarget?.let { PhotoActions(library, it, addPhoto) }
+				Text(stringResource(R.string.foreground), style = MaterialTheme.typography.bodySmall)
+			}
+		}
+	}
+}
+
+@Composable
+private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, speakers: SpeakerAnalysis,
+	list: LazyListState, meeting: (String) -> Unit, addPhoto: AddPhoto) {
+	val context = androidx.compose.ui.platform.LocalContext.current
+	var input by rememberSaveable { mutableStateOf("") }
+	var imports by rememberSaveable { mutableStateOf(false) }
+	var filters by rememberSaveable { mutableStateOf(false) }
+	var expanded by rememberSaveable { mutableStateOf<String?>(null) }
 	val revision = speech.revision + library.transcriptRevision
 	val query = input.trim()
 	var category by rememberSaveable { mutableStateOf("") }
@@ -173,132 +310,68 @@ private fun Studio(
 			MatchedTranscript(file, query, revision) { selectedName = null }
 		}
 	}
-	val active = library.started != 0L
-	var discard by remember { mutableStateOf(false) }
-	if (discard && active) AlertDialog(onDismissRequest = { discard = false }, text = { Text(stringResource(R.string.discard_session)) },
-		confirmButton = { TextButton(onClick = { discard = false; context.controlCapture(CaptureAction.DISCARD) }) { Text(stringResource(R.string.discard_capture)) } },
-		dismissButton = { TextButton(onClick = { discard = false }) { Text(stringResource(R.string.cancel)) } })
-	val paused = library.isPaused
-	val elapsed by produceState(0L, library.started, paused) {
-		value = library.recordedDurationMs() / 1000
-		while (active && !paused) {
-			delay(250)
-			value = library.recordedDurationMs() / 1000
-		}
-	}
-	val list = androidx.compose.foundation.lazy.rememberLazyListState()
-	LaunchedEffect(destination) {
-		when (destination) {
-			OPEN_RECORDER -> list.scrollToItem(0)
-			OPEN_LIBRARY -> list.scrollToItem(6 + (if (library.message != 0) 1 else 0) + (if (speech.busy) 1 else 0))
-			else -> return@LaunchedEffect
-		}
-		aiOpen = false
-		onNavigated()
-	}
-	Surface(Modifier.fillMaxSize()) {
-		LazyColumn(
-			state = list,
-			modifier = Modifier.safeDrawingPadding(),
-			contentPadding = PaddingValues(20.dp),
-			verticalArrangement = Arrangement.spacedBy(14.dp)
-		) {
-			item {
-				heading()
-				FilledTonalButton(onClick = { aiRecording = null; aiOpen = true }) { Text(stringResource(R.string.meeting_workspace)) }
+	LazyColumn(state = list, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+		item {
+			FlowRow {
+				OutlinedButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
+				TextButton(onClick = { filters = !filters }) { Text(stringResource(R.string.nav_filter_manage)) }
 			}
-			item {
-				val panel = if (dark) MaterialTheme.colorScheme.surfaceContainer else Color(0xFF30213F)
-				val accent = if (dark) MaterialTheme.colorScheme.primary else Color(0xFFD1F4A1)
-				// The recording card has a dark surface in both appearance modes.
-				MaterialTheme(colorScheme = studioDarkColors) {
-					Surface(color = panel, contentColor = Color.White, shape = RoundedCornerShape(24.dp)) {
-						Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-							Text(stringResource(when {
-								paused -> R.string.recording_paused
-								active -> R.string.active
-								else -> R.string.ready
-							}))
-							Text(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
-								style = MaterialTheme.typography.displayMedium, fontFamily = FontFamily.Monospace)
-							LiveWaveform(library, accent)
-							if (!active) { CaptureSettings(library, offline.installed); liveCloudOption?.invoke() }
-							FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-								Button(onClick = toggle, colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF201917))) {
-									Text(stringResource(if (active) R.string.stop else R.string.record))
+			if (imports || library.importing) { ImportActions(library); DeviceRecordings(library) }
+			if (filters) {
+				LibraryFilters(library, category, { category = it }, favorites) { favorites = !favorites }
+				LibraryReview(library, speech, revision)
+			}
+		}
+		item {
+			OutlinedTextField(
+				value = input,
+				onValueChange = {
+					if (library.playingFile != null && it.isNotBlank()) library.stopPlayback()
+					input = it
+				},
+				modifier = Modifier.fillMaxWidth(), singleLine = true,
+				label = { Text(stringResource(R.string.search_transcripts)) },
+				trailingIcon = if (input.isEmpty()) null else ({
+					TextButton(onClick = { input = "" }) { Text(stringResource(R.string.clear_query)) }
+				})
+			)
+		}
+		when {
+			query.isEmpty() -> {
+				if (visibleFiles.isEmpty()) item { Text(stringResource(R.string.empty)) }
+				items(visibleFiles, key = { it.name }) { file ->
+					val recordedAt = library.catalog.title(file)
+					Card(Modifier.fillMaxWidth()) {
+						Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+							Text(recordedAt, style = MaterialTheme.typography.titleMedium)
+							AiRecordingStatus(file, revision)
+							FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+								if (file.extension in audioTypes) FilledTonalButton(onClick = { context.playRecording(file) }, enabled = library.started == 0L) {
+									Text(stringResource(if (library.playingFile == file) R.string.stop_playback else R.string.play))
 								}
-								if (active) {
-									TextButton(onClick = { discard = true }, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-										Text(stringResource(R.string.discard_capture))
-									}
-									TextButton(onClick = library::captureBookmark, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-										Text(stringResource(R.string.bookmark) + " (" + library.bookmarkCount + ")")
-									}
-									TextButton(onClick = { context.controlCapture(if (paused) CaptureAction.RESUME else CaptureAction.PAUSE) },
-										colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-										Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording))
-									}
+								OutlinedButton(onClick = { meeting(file.name) }) { Text(stringResource(R.string.meeting_workspace)) }
+								TextButton(onClick = { expanded = if (expanded == file.name) null else file.name }) {
+									Text(stringResource(if (expanded == file.name) R.string.nav_less else R.string.nav_more))
 								}
 							}
-							if (active && library.liveText.isNotBlank()) Text(library.liveText)
-							LiveMeeting(library, speech)
-							library.captureTarget?.let { PhotoActions(library, it, addPhoto) }
-							Text(stringResource(R.string.foreground), style = MaterialTheme.typography.bodySmall)
+							if (library.playingFile == file) PlaybackControls(library)
+							if (file in library.recognizing) LinearProgressIndicator()
+							if (expanded == file.name) {
+								HorizontalDivider()
+								RecordingActions(file, library)
+								if (file.extension in audioTypes) PhotoActions(library, file, addPhoto)
+								TrimAction(file, library)
+								SpeakerAction(file, speakers, revision, library)
+							}
 						}
 					}
 				}
 			}
-			if (library.message != 0) item { Text(stringResource(library.message), color = MaterialTheme.colorScheme.error) }
-			item { ConnectionPanel(speech) }
-			item { SummaryModelPanel(local) }
-			item { OfflineModelPanel(offline, speech.busy || library.recognizing.isNotEmpty()) }
-			item { DrivePanel(); SlackPanel() }
-			if (speech.busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()); TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) } }
-			item { Text(stringResource(R.string.library), style = MaterialTheme.typography.titleLarge) }
-			item { ImportActions(library); DeviceRecordings(library); LibraryReview(library, speech, revision) }
-			item { LibraryFilters(library, category, { category = it }, favorites) { favorites = !favorites } }
-			item {
-				OutlinedTextField(
-					value = input,
-					onValueChange = {
-						if (library.playingFile != null && it.isNotBlank()) library.stopPlayback()
-						input = it
-					},
-					modifier = Modifier.fillMaxWidth(), singleLine = true,
-					label = { Text(stringResource(R.string.search_transcripts)) },
-					trailingIcon = if (input.isEmpty()) null else ({
-						TextButton(onClick = { input = "" }) { Text(stringResource(R.string.clear_query)) }
-					})
-				)
-			}
-			when {
-				query.isEmpty() -> {
-					if (visibleFiles.isEmpty()) item { Text(stringResource(R.string.empty)) }
-					items(visibleFiles, key = { it.name }) { file ->
-						val recordedAt = library.catalog.title(file)
-						Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-							Text(recordedAt, Modifier.weight(1f))
-							if (file.extension in audioTypes) TextButton(onClick = { context.playRecording(file) }, enabled = !active) {
-								Text(stringResource(if (library.playingFile == file) R.string.stop_playback else R.string.play))
-							}
-						}
-						TextButton(onClick = { aiRecording = file.name; aiOpen = true }) { Text(stringResource(R.string.meeting_workspace)) }
-						if (library.playingFile == file) PlaybackControls(library)
-						AiRecordingStatus(file, revision)
-						RecordingActions(file, library)
-						if (file.extension in audioTypes) PhotoActions(library, file, addPhoto)
-						TrimAction(file, library)
-						SpeakerAction(file, speakers, revision, library)
-						if (file in library.recognizing) LinearProgressIndicator() else key(library.transcriptRevision) { TranscriptionRow(file, recordedAt, speech, local, offline) }
-						HorizontalDivider()
-					}
-				}
-				hits == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-				hits.isEmpty() -> item { Text(stringResource(R.string.no_matches)) }
-				else -> {
-					item { LibraryReview(library, speech, revision, hits.map { it.recording }) }
-					items(hits, key = { it.recording.name }) { hit -> SearchResult(hit) { selectedName = hit.recording.name } }
-				}
+			hits == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+			hits.isEmpty() -> item { Text(stringResource(R.string.no_matches)) }
+			else -> {
+				item { LibraryReview(library, speech, revision, hits.map { it.recording }) }
+				items(hits, key = { it.recording.name }) { hit -> SearchResult(hit) { selectedName = hit.recording.name } }
 			}
 		}
 	}

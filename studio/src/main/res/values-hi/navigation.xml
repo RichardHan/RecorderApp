@@ -1,0 +1,12 @@
+<resources>
+	<string name="nav_record">रिकॉर्ड करें</string>
+	<string name="nav_settings">सेटिंग</string>
+	<string name="nav_connections">कनेक्शन</string>
+	<string name="nav_offline_models">ऑफ़लाइन मॉडल</string>
+	<string name="nav_capture_settings">रिकॉर्डिंग प्राथमिकताएँ</string>
+	<string name="nav_settings_after_recording">रिकॉर्डिंग समाप्त होने के बाद प्राथमिकताएँ बदली जा सकती हैं।</string>
+	<string name="nav_filter_manage">फ़िल्टर और टूल</string>
+	<string name="nav_more">और विकल्प</string>
+	<string name="nav_less">कम दिखाएँ</string>
+	<string name="nav_back">वापस</string>
+</resources>

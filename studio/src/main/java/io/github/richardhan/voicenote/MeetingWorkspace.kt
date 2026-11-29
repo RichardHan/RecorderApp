@@ -36,42 +36,50 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 	Surface(Modifier.fillMaxSize()) {
 		LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 			item {
-				TextButton(onClick = close) { Text(stringResource(R.string.studio)) }
+				TextButton(onClick = close) { Text(stringResource(R.string.nav_back)) }
 				Text(stringResource(R.string.meeting_workspace), style = MaterialTheme.typography.headlineMedium)
-				Box {
+				if (file != null) Box {
 					OutlinedButton(onClick = { choose = true }, enabled = library.files.isNotEmpty()) {
-						Text(file?.let { library.catalog.title(it) } ?: stringResource(R.string.meeting_choose))
+						Text(library.catalog.title(file))
 					}
 					DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
 						for (entry in library.files) DropdownMenuItem(text = { Text(library.catalog.title(entry)) }, onClick = { name = entry.name; choose = false })
 					}
 				}
 				FlowRow {
-					TextButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
+					if (file != null) TextButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
 					TextButton(onClick = { settings = !settings }) { Text(stringResource(R.string.meeting_setup)) }
 				}
-				if (imports) {
+				if (imports && file != null) {
 					ImportActions(library)
 					DeviceRecordings(library)
-					if (file != null) { AiBackupActions(library, file); LegacyAiImport(file, library) }
+					AiBackupActions(library, file); LegacyAiImport(file, library)
 				}
-				LibraryReview(library, speech, revision)
 				if (settings) { UsagePanel(); ConnectionPanel(speech); OfflineModelPanel(offline, speech.busy); SummaryModelPanel(local) }
 			}
 			if (file == null) item {
-				Text(stringResource(R.string.meeting_empty))
-				for (tool in MeetingTool.entries) Text(stringResource(tool.label), style = MaterialTheme.typography.bodyLarge)
+				StudioSection(R.string.meeting_import) {
+					Text(stringResource(R.string.meeting_empty))
+					ImportActions(library)
+					DeviceRecordings(library)
+				}
 			} else item(key = file.name) {
-				val transcript by produceState("", file, revision) { value = withContext(Dispatchers.IO) { readTranscript(file) } }
+				val loadedTranscript by produceState<String?>(null, file, revision) { value = withContext(Dispatchers.IO) { readTranscript(file) } }
 				library.catalog.value(file, "highlights").takeIf(String::isNotBlank)?.let {
 					Text(stringResource(R.string.meeting_live_highlights), style = MaterialTheme.typography.titleMedium)
 					SelectionContainer { Text(it) }
 				}
-				if (transcript.isBlank()) {
-					Text(stringResource(R.string.meeting_need_transcript))
-					if (!offline.installed) OfflineModelPanel(offline, speech.busy)
-					if (!speech.valid()) ConnectionPanel(speech)
-					TranscriptionRow(file, library.catalog.title(file), speech, local, offline)
+				val transcript = loadedTranscript
+				if (transcript == null) {
+					LinearProgressIndicator()
+				} else if (transcript.isBlank()) {
+					StudioSection(R.string.transcript) {
+						Text(stringResource(R.string.meeting_need_transcript))
+						if (file in library.recognizing || speech.busy) LinearProgressIndicator()
+						if (file !in library.recognizing) TranscriptionRow(file, library.catalog.title(file), speech, local, offline)
+						if (speech.busy) TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) }
+						if (speech.error != 0) Text(if (speech.error == R.string.http_error) stringResource(speech.error, speech.httpStatus) else stringResource(speech.error))
+					}
 				} else key(file, transcript) {
 					MeetingEditor(file, transcript, speech, library)
 					TranscriptChat(file, transcript, speech)

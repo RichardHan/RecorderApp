@@ -1,0 +1,12 @@
+<resources>
+	<string name="nav_record">Grabar</string>
+	<string name="nav_settings">Ajustes</string>
+	<string name="nav_connections">Conexiones</string>
+	<string name="nav_offline_models">Modelos sin conexión</string>
+	<string name="nav_capture_settings">Preferencias de grabación</string>
+	<string name="nav_settings_after_recording">Puedes cambiar estas preferencias al terminar la grabación.</string>
+	<string name="nav_filter_manage">Filtros y herramientas</string>
+	<string name="nav_more">Más</string>
+	<string name="nav_less">Ver menos</string>
+	<string name="nav_back">Volver</string>
+</resources>

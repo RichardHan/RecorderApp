@@ -1,0 +1,12 @@
+<resources>
+	<string name="nav_record">录音</string>
+	<string name="nav_settings">设置</string>
+	<string name="nav_connections">服务连接</string>
+	<string name="nav_offline_models">离线模型</string>
+	<string name="nav_capture_settings">录音偏好</string>
+	<string name="nav_settings_after_recording">录音结束后即可调整录音偏好。</string>
+	<string name="nav_filter_manage">筛选与管理</string>
+	<string name="nav_more">更多操作</string>
+	<string name="nav_less">收起</string>
+	<string name="nav_back">返回</string>
+</resources>

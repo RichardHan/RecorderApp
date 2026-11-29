@@ -1,0 +1,12 @@
+<resources>
+	<string name="nav_record">録音</string>
+	<string name="nav_settings">設定</string>
+	<string name="nav_connections">サービス接続</string>
+	<string name="nav_offline_models">オフラインモデル</string>
+	<string name="nav_capture_settings">録音設定</string>
+	<string name="nav_settings_after_recording">録音が終了すると設定を変更できます。</string>
+	<string name="nav_filter_manage">絞り込みと管理</string>
+	<string name="nav_more">その他の操作</string>
+	<string name="nav_less">閉じる</string>
+	<string name="nav_back">戻る</string>
+</resources>
