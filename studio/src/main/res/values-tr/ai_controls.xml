@@ -67,7 +67,7 @@
 	<string name="ai_summary_timestamps">Kaynak zaman damgalarını ekle</string>
 	<string name="ai_webhook_visible">Webhook URL’sini göster veya gizle</string>
 	<string name="ai_webhook_help">Slack webhook’u nasıl alınır</string>
-	<string name="ai_channel_label">Kanalın görünen adı</string>
+	<string name="ai_channel_label">Kanalın görünen adı (isteğe bağlı)</string>
 	<string name="ai_save_label">Kanal adını kaydet</string>
 	<string name="ai_last_sync">Son teslim · %1$s</string>
 	<string name="ai_both_texts">Her iki dil</string>

@@ -67,7 +67,7 @@
 	<string name="ai_summary_timestamps">Zeitmarken der Quelle einfügen</string>
 	<string name="ai_webhook_visible">Webhook-URL ein- oder ausblenden</string>
 	<string name="ai_webhook_help">So erhältst du einen Slack-Webhook</string>
-	<string name="ai_channel_label">Anzeigename des Kanals</string>
+	<string name="ai_channel_label">Anzeigename des Kanals (optional)</string>
 	<string name="ai_save_label">Kanalnamen speichern</string>
 	<string name="ai_last_sync">Zuletzt gesendet · %1$s</string>
 	<string name="ai_both_texts">Beide Sprachen</string>

@@ -67,7 +67,7 @@
 	<string name="ai_summary_timestamps">स्रोत के टाइमस्टैम्प शामिल करें</string>
 	<string name="ai_webhook_visible">वेबहुक URL दिखाएँ या छिपाएँ</string>
 	<string name="ai_webhook_help">Slack वेबहुक कैसे प्राप्त करें</string>
-	<string name="ai_channel_label">चैनल का प्रदर्शन नाम</string>
+	<string name="ai_channel_label">चैनल का प्रदर्शन नाम (वैकल्पिक)</string>
 	<string name="ai_save_label">चैनल का नाम सहेजें</string>
 	<string name="ai_last_sync">अंतिम डिलीवरी · %1$s</string>
 	<string name="ai_both_texts">दोनों भाषाएँ</string>

@@ -67,7 +67,7 @@
 	<string name="ai_summary_timestamps">包含来源时间戳</string>
 	<string name="ai_webhook_visible">显示或隐藏 Webhook 网址</string>
 	<string name="ai_webhook_help">如何获取 Slack Webhook</string>
-	<string name="ai_channel_label">频道显示名称</string>
+	<string name="ai_channel_label">频道显示名称（选填）</string>
 	<string name="ai_save_label">保存频道名称</string>
 	<string name="ai_last_sync">上次发送 · %1$s</string>
 	<string name="ai_both_texts">双语对照</string>

@@ -67,7 +67,7 @@
 	<string name="ai_summary_timestamps">引用元の時刻を含める</string>
 	<string name="ai_webhook_visible">Webhook URL の表示切替</string>
 	<string name="ai_webhook_help">Slack Webhook の取得方法</string>
-	<string name="ai_channel_label">チャンネルの表示名</string>
+	<string name="ai_channel_label">チャンネルの表示名（任意）</string>
 	<string name="ai_save_label">チャンネル名を保存</string>
 	<string name="ai_last_sync">最終送信 · %1$s</string>
 	<string name="ai_both_texts">対訳</string>
