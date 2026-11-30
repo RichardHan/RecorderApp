@@ -119,7 +119,7 @@ class Gallery:
     def pages(self, tab, anchor):
         name = TAB_NAMES.get(tab, tab)
         click(tab)
-        find(anchor)
+        wait_for("Settings", tab, anchor)
         previous = None
         for number in range(1, 31):
             tree = wait_for("Settings", tab)
@@ -224,13 +224,13 @@ def main():
     gallery.capture("settings-about", "About RecorderApp", "Code", "Author")
     back()
 
-    gallery.pages("Transcription", "Live transcriptions")
+    gallery.pages("Transcription", "Refresh")
     tap(find("Model downloadable", "up")[1])
     gallery.capture("transcribe-download", "Transcribe · model download confirmation",
                     "Download on Wi-Fi only", "Allow mobile data")
     back()
     gallery.pages("Cloud", "Not signed in")
-    gallery.pages("AI", "Connection")
+    gallery.pages("AI", "Defaults for new recordings")
 
     # Start at the top again and capture each disclosure through the real screen.
     find("Defaults for new recordings", "up")
@@ -250,7 +250,7 @@ def main():
                    "Enable Slack sync?", switch=True)
     for header, label, slug in (
         ("Advanced post-recording transcription", "Skip nearly silent segments", "advanced"),
-        ("Usage", "Model prices", "usage"),
+        ("Usage", "Unit price (per million tokens, optional)", "usage"),
     ):
         # Sections are adjacent but Usage can already be visible while scrolling up.
         tap(find(header, "up" if slug == "advanced" else "down")[1])
