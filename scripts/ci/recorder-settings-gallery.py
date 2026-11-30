@@ -97,13 +97,16 @@ def toggle(label, direction="down"):
     while node in parents:
         switches = [
             child for child in node.iter("node")
-            if child.get("class") == "android.widget.Switch" and child.get("enabled") == "true"
+            if child.get("checkable") == "true" and child.get("enabled") == "true"
         ]
         if len(switches) == 1:
             tap(switches[0])
             return
+        if node.get("clickable") == "true" and node.get("enabled") == "true":
+            tap(node)
+            return
         node = parents[node]
-    raise RuntimeError(f"No enabled switch found for {label}")
+    raise RuntimeError(f"No enabled control found for {label}")
 
 
 class Gallery:
@@ -152,7 +155,7 @@ class Gallery:
         else:
             tap(find(control, direction)[1])
         self.capture(slug, title, *labels)
-        back()
+        click("Cancel")
         wait_for("Settings", *TAB_LABELS)
 
     def finish(self):
@@ -214,9 +217,9 @@ def main():
     gallery = Gallery()
     gallery.pages("Audio")
     gallery.dialog("Pause Recorder", "audio-pause-call", "Audio · phone permission",
-                   "Pause Recorder", "Request", switch=True, direction="up")
+                   "Pause Recorder", "Request", direction="up")
     gallery.dialog("Add Location", "audio-location", "Audio · location permission",
-                   "Add Location", "Request", switch=True)
+                   "Add Location", "Request")
     tap(find("App language", "up")[1])
     gallery.capture("audio-app-language", "Audio · Android app language",
                     "App language", package="com.android.settings")
