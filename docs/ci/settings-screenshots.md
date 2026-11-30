@@ -2,7 +2,7 @@
 
 Android Build CI, PR APK and Manual APK build call the same emulator job after a successful APK build. The job checks the original artifact against the build job's SHA-256 and installs it unchanged on the Pixel 7 profile of the API 36 Google APIs emulator. The arm64 APK uses the emulator image's ARM compatibility. Installation fails the job if the image cannot run the exact input APK.
 
-The script launches the installed app via Android's launcher intent, skips onboarding, and opens Settings through the recorder menu. It checks the visible app package, expected labels and selected tab before capturing. Scrolling gives overlapping phone-sized frames. The emulator uses a fresh, light-mode, English profile and denies IPv4 and IPv6 egress before app installation. No app-side fixture, account, key, recording, transcript, model download, or external service is used.
+The script launches the installed app via Android's launcher intent, skips onboarding, and opens Settings through the recorder menu. It checks the visible app package, expected labels and tab-specific content before capturing. Scrolling gives overlapping phone-sized frames. The emulator uses a fresh, light-mode, English profile and denies IPv4 and IPv6 egress before app installation. No app-side fixture, account, key, recording, transcript, model download, or external service is used.
 
 ## Coverage inventory
 

@@ -15,6 +15,13 @@ GALLERY = Path("settings-gallery")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 TAB_LABELS = ("Audio", "Files", "Transcription", "Cloud", "AI")
 TAB_NAMES = {"Transcription": "Transcribe"}
+TAB_ANCHORS = {
+    "Audio": "App language",
+    "Files": "Recordings",
+    "Transcription": "Refresh",
+    "Cloud": "Not signed in",
+    "AI": "Defaults for new recordings",
+}
 
 
 def adb(*args):
@@ -34,7 +41,8 @@ def matches(tree, label, package=PACKAGE):
     return [
         node for node in tree.iter("node")
         if node.get("package") == package
-        and label in (node.get("text"), node.get("content-desc"))
+        and any(label in node.get(attribute, "").splitlines()
+                for attribute in ("text", "content-desc"))
         and (box := bounds(node)) and box[2] > box[0] and box[3] > box[1]
     ]
 
@@ -116,15 +124,17 @@ class Gallery:
         self.entries.append({"title": title, "file": filename})
         print(f"Captured {title}", flush=True)
 
-    def pages(self, tab, anchor):
+    def pages(self, tab):
         name = TAB_NAMES.get(tab, tab)
         click(tab)
-        wait_for("Settings", tab, anchor)
+        # The pager's tab selection is not consistently exposed by UI Automator.
+        # Require the destination's content before the first screenshot.
+        wait_for("Settings", tab, TAB_ANCHORS[tab])
         previous = None
         for number in range(1, 31):
             tree = wait_for("Settings", tab)
-            if not any(node.get("selected") == "true" for node in matches(tree, tab)):
-                raise RuntimeError(f"{tab} tab is not selected")
+            if any(matches(tree, anchor) for other, anchor in TAB_ANCHORS.items() if other != tab):
+                raise RuntimeError(f"Another settings tab became visible while capturing {tab}")
             current = [
                 (node.get("text"), node.get("content-desc"), node.get("bounds"))
                 for node in tree.iter("node") if node.get("package") == PACKAGE
@@ -202,17 +212,17 @@ def main():
     click("Settings")
     wait_for("Settings", *TAB_LABELS)
     gallery = Gallery()
-    gallery.pages("Audio", "App language")
+    gallery.pages("Audio")
     gallery.dialog("Pause Recorder", "audio-pause-call", "Audio · phone permission",
                    "Pause Recorder", "Request", switch=True, direction="up")
     gallery.dialog("Add Location", "audio-location", "Audio · location permission",
                    "Add Location", "Request", switch=True)
     tap(find("App language", "up")[1])
     gallery.capture("audio-app-language", "Audio · Android app language",
-                    "RecorderApp (DEBUG)", package="com.android.settings")
+                    "App language", package="com.android.settings")
     back()
 
-    gallery.pages("Files", "Recordings")
+    gallery.pages("Files")
     gallery.dialog("Export Item Prefix", "files-export-prefix", "Files · export item prefix",
                    "Export Item Prefix", "Prefix", "Cancel", direction="up")
     gallery.dialog("Set Artist name", "files-artist", "Files · artist name",
@@ -225,13 +235,13 @@ def main():
     gallery.capture("settings-about", "About RecorderApp", "Code", "Author")
     back()
 
-    gallery.pages("Transcription", "Refresh")
+    gallery.pages("Transcription")
     tap(find("Model downloadable", "up")[1])
     gallery.capture("transcribe-download", "Transcribe · model download confirmation",
                     "Download on Wi-Fi only", "Allow mobile data")
     back()
-    gallery.pages("Cloud", "Not signed in")
-    gallery.pages("AI", "Defaults for new recordings")
+    gallery.pages("Cloud")
+    gallery.pages("AI")
 
     # Start at the top again and capture each disclosure through the real screen.
     find("Defaults for new recordings", "up")
@@ -255,8 +265,7 @@ def main():
         ("Advanced post-recording transcription", "Skip nearly silent segments", "advanced"),
         ("Usage", "Unit price (per million tokens, optional)", "usage"),
     ):
-        # Sections are adjacent but Usage can already be visible while scrolling up.
-        tap(find(header, "up" if slug == "advanced" else "down")[1])
+        tap(find(header)[1])
         find(label)
         gallery.capture(f"ai-{slug}", f"AI · {header}", "Settings", label)
     gallery.finish()

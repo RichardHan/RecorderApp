@@ -13,6 +13,7 @@ done
 adb shell svc wifi disable
 adb shell svc data disable
 adb shell cmd uimode night no
+adb shell svc power stayon true
 adb shell settings put system font_scale 1.0
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 0
