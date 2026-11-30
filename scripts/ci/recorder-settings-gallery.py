@@ -93,20 +93,24 @@ def find(label, direction="down"):
 
 def toggle(label, direction="down"):
     tree, node = find(label, direction)
-    parents = {child: parent for parent in tree.iter() for child in parent}
-    while node in parents:
-        switches = [
-            child for child in node.iter("node")
-            if child.get("checkable") == "true" and child.get("enabled") == "true"
-        ]
-        if len(switches) == 1:
-            tap(switches[0])
-            return
-        if node.get("clickable") == "true" and node.get("enabled") == "true":
-            tap(node)
-            return
-        node = parents[node]
-    raise RuntimeError(f"No enabled control found for {label}")
+    left, top, _, bottom = bounds(node)
+    label_center = (top + bottom) // 2
+    controls = []
+    # A Compose layout Row has no accessibility node. Locate its trailing
+    # switch by alignment with the visible label in the flattened tree.
+    for candidate in tree.iter("node"):
+        if (candidate.get("package") != PACKAGE or candidate.get("enabled") != "true"
+                or candidate.get("checkable") != "true"):
+            continue
+        switch_left, switch_top, switch_right, switch_bottom = bounds(candidate)
+        switch_center = (switch_top + switch_bottom) // 2
+        distance = abs(switch_center - label_center)
+        if (switch_left > left and switch_right > switch_left
+                and switch_bottom > switch_top and distance <= switch_bottom - switch_top):
+            controls.append((distance, candidate))
+    if not controls:
+        raise RuntimeError(f"No enabled switch aligned with {label}")
+    tap(min(controls, key=lambda control: control[0])[1])
 
 
 class Gallery:
