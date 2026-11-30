@@ -127,7 +127,8 @@ class Gallery:
         if not png.startswith(PNG_SIGNATURE) or not png.endswith(b"IEND\xaeB`\x82"):
             raise RuntimeError(f"Invalid PNG for {slug}")
         filename = f"{slug}.png"
-        (GALLERY / filename).write_bytes(png)
+        with (GALLERY / filename).open("xb") as screenshot:
+            screenshot.write(png)
         self.entries.append({"title": title, "file": filename})
         print(f"Captured {title}", flush=True)
 
@@ -258,8 +259,6 @@ def main():
                    "Enable automatic summaries?", switch=True)
     gallery.dialog("Automatically transcribe saved recordings in the cloud", "ai-auto-transcription",
                    "AI · automatic cloud transcription", "Enable automatic cloud transcription?", switch=True)
-    gallery.dialog("Live cloud", "ai-default-live-consent", "AI · recording defaults live-cloud consent",
-                   "Enable advanced live cloud mode?", switch=True)
     gallery.dialog("Enable live cloud mode", "ai-live-consent", "AI · live-cloud consent",
                    "Enable advanced live cloud mode?", switch=True)
     gallery.dialog("Reuse transcription API key for summaries", "ai-reuse-key", "AI · reuse transcription key",
