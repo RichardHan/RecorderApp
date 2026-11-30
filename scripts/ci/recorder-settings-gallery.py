@@ -195,7 +195,8 @@ figcaption {{ padding: .75rem }}
 def main():
     # Resolve the actual launcher, then use the same onboarding and menu as a user.
     adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN",
-        "-c", "android.intent.category.LAUNCHER", "-p", PACKAGE)
+        "-c", "android.intent.category.LAUNCHER",
+        "-n", f"{PACKAGE}/com.eva.feature_onboarding.OnBoardingActivity")
     click("Skip")
     click("More Options")
     click("Settings")
@@ -246,6 +247,8 @@ def main():
                    "Enable advanced live cloud mode?", switch=True)
     gallery.dialog("Reuse transcription API key for summaries", "ai-reuse-key", "AI · reuse transcription key",
                    "Reuse the transcription key for summaries?", switch=True)
+    gallery.dialog("Test summary settings", "ai-test-summary", "AI · saved summary test confirmation",
+                   "Test saved summary settings?")
     gallery.dialog("Enable Slack sync", "ai-slack-consent", "AI · Slack sync consent",
                    "Enable Slack sync?", switch=True)
     for header, label, slug in (
@@ -260,4 +263,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        print(error.output.decode(errors="replace").strip(), flush=True)
+        raise
