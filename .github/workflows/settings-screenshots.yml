@@ -1,0 +1,67 @@
+name: RecorderApp settings screenshots
+
+on:
+  workflow_call:
+    inputs:
+      apk-artifact:
+        type: string
+        required: true
+      apk-sha256:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SCREENSHOT_API: '36'
+      SCREENSHOT_DEVICE: pixel_7
+      APK_SHA256: ${{ inputs.apk-sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.apk-artifact }}
+          path: apk-input
+      - name: Verify original APK
+        run: |
+          set -euo pipefail
+          mapfile -d '' apks < <(find apk-input -type f -name '*.apk' -print0)
+          test "${#apks[@]}" -eq 1
+          printf '%s  %s\n' "$APK_SHA256" "${apks[0]}" | sha256sum --check
+          echo "SCREENSHOT_APK=${apks[0]}" >> "$GITHUB_ENV"
+      - name: Enable KVM
+        run: sudo chmod a+rw /dev/kvm
+      - name: Launch the APK and capture settings
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: bash scripts/ci/recorder-settings-emulator.sh
+      - name: Upload restricted settings gallery
+        if: github.event.repository.visibility == 'private' || github.event.repository.visibility == 'internal'
+        id: gallery
+        uses: actions/upload-artifact@v4
+        with:
+          name: recorder-settings-${{ github.sha }}-pixel_7-api36
+          path: settings-gallery/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Add gallery download to run summary
+        if: steps.gallery.outputs.artifact-url != ''
+        env:
+          GALLERY_URL: ${{ steps.gallery.outputs.artifact-url }}
+        run: printf '\n[Download the HTML gallery and PNGs](%s), extract the archive and open `index.html`.\n' "$GALLERY_URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Explain visibility restriction
+        if: github.event.repository.visibility != 'private' && github.event.repository.visibility != 'internal'
+        run: echo 'Screenshot files were kept on the runner because this repository does not restrict artifact access to repository members.' >> "$GITHUB_STEP_SUMMARY"

@@ -9,8 +9,13 @@ concurrency:
   group: pr-apk-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   test-and-build:
+    outputs:
+      apk-sha256: ${{ steps.apk-digest.outputs.sha256 }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -40,3 +45,14 @@ jobs:
         with: { name: unit-test-reports, path: '**/build/reports/tests/', if-no-files-found: ignore }
       - uses: actions/upload-artifact@v4
         with: { name: app-debug-apk, path: app/build/outputs/apk/debug/*.apk, if-no-files-found: error }
+
+      - name: Record screenshot input checksum
+        id: apk-digest
+        run: echo "sha256=$(sha256sum app/build/outputs/apk/debug/app-debug.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  settings-screenshots:
+    needs: test-and-build
+    uses: ./.github/workflows/settings-screenshots.yml
+    with:
+      apk-artifact: app-debug-apk
+      apk-sha256: ${{ needs.test-and-build.outputs.apk-sha256 }}
