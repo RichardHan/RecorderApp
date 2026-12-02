@@ -5,12 +5,14 @@ import android.os.SystemClock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.Locale
 
 class OfflineSpeechModels(private val app: Application) : AndroidViewModel(app) {
 	internal val entries = speechModels(app)
@@ -82,18 +84,22 @@ class OfflineSpeechModels(private val app: Application) : AndroidViewModel(app) 
 
 @Composable
 internal fun OfflineModelPanel(models: OfflineSpeechModels, transcribing: Boolean) {
+	val context = androidx.compose.ui.platform.LocalContext.current
 	var menu by remember { mutableStateOf(false) }
+	// Free memory changes constantly, so read it again whenever the list opens.
+	var memory by remember { mutableStateOf(readMemory(context)) }
+	LaunchedEffect(menu) { memory = readMemory(context) }
+	val installedIds = remember(menu, models.installed, models.busy) { models.entries.filter { it.installed(context) }.map { it.id }.toSet() }
+	val choices = remember(memory, installedIds, models.entries) { modelChoices(models.entries, memory, installedIds) }
+	val current = choices.first { it.entry.id == models.selected.id }
 	androidx.compose.foundation.layout.Box {
-		TextButton(enabled = !models.busy && !transcribing, onClick = { menu = true }) { Text(models.selected.label) }
+		TextButton(enabled = !models.busy && !transcribing, onClick = { menu = true }) { ModelTitle(current) }
 		DropdownMenu(menu, { menu = false }) {
-			for (entry in models.entries) DropdownMenuItem(text = { Text(entry.label) }, onClick = { models.select(entry); menu = false })
+			for (choice in choices) DropdownMenuItem(text = { ModelOption(choice) }, onClick = { models.select(choice.entry); menu = false })
 		}
 	}
-	val context = androidx.compose.ui.platform.LocalContext.current
-	val memory = remember(context) { android.app.ActivityManager.MemoryInfo().also {
-		context.getSystemService(android.app.ActivityManager::class.java)?.getMemoryInfo(it)
-	} }
-	Text(stringResource(R.string.ai_device_ram, memory.availMem / 1048576, memory.totalMem / 1048576))
+	ModelDetails(current)
+	Text(stringResource(R.string.ai_device_ram, memory.available / 1048576, memory.total / 1048576))
 	Text(stringResource(R.string.ai_storage, context.filesDir.usableSpace / 1048576, context.filesDir.totalSpace / 1048576))
 	var metered by remember { mutableStateOf(false) }
 	fun change() {
@@ -110,4 +116,55 @@ internal fun OfflineModelPanel(models: OfflineSpeechModels, transcribing: Boolea
 		if (models.installed) Text(stringResource(R.string.remove_asr)) else Text(stringResource(R.string.download_named_model, models.selected.label, models.selected.bytes / 1048576))
 	}
 	if (models.failed) Text(stringResource(R.string.offline_error))
+}
+
+@Composable
+private fun ModelTitle(choice: ModelChoice) {
+	androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+		horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+		Text(choice.entry.label)
+		if (choice.recommended) Text(stringResource(R.string.asr_recommended), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+	}
+}
+
+@Composable
+private fun ModelOption(choice: ModelChoice) {
+	androidx.compose.foundation.layout.Column {
+		ModelTitle(choice)
+		ModelDetails(choice)
+	}
+}
+
+/** Languages and notes on one line, then size, memory and install state, with a warning when memory is short. */
+@Composable
+private fun ModelDetails(choice: ModelChoice) {
+	val info = choice.entry.info
+	val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+	val languages = buildList {
+		val names = info.languages.map { Locale.forLanguageTag(it).getDisplayLanguage(locale).replaceFirstChar { c -> c.titlecase(locale) } }
+		if (names.isNotEmpty()) add(android.icu.text.ListFormatter.getInstance(locale).format(names) +
+			(if (info.moreLanguages > 0) " " + stringResource(R.string.asr_more_languages, info.moreLanguages) else ""))
+		if (info.script == "hans") add(stringResource(R.string.asr_script_simplified))
+		modelHint(info.hint)?.let { add(stringResource(it)) }
+	}
+	val facts = buildList {
+		add(stringResource(R.string.asr_download, formatModelSize(choice.entry.bytes)))
+		if (!choice.entry.vosk) add(stringResource(R.string.asr_ram_need, formatModelRam(choice.entry.ramNeeded)))
+		add(stringResource(if (choice.installed) R.string.asr_installed else R.string.asr_not_installed))
+	}
+	val muted = MaterialTheme.colorScheme.onSurfaceVariant
+	androidx.compose.foundation.layout.Column {
+		if (languages.isNotEmpty()) Text(languages.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = muted)
+		Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = muted)
+		if (!choice.fits) Text(stringResource(R.string.asr_ram_low), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+	}
+}
+
+private fun modelHint(hint: String?) = when (hint) {
+	"fast" -> R.string.asr_hint_fast
+	"accurate" -> R.string.asr_hint_accurate
+	"experimental" -> R.string.asr_hint_experimental
+	"aed" -> R.string.asr_hint_aed
+	"light" -> R.string.asr_hint_light
+	else -> null
 }

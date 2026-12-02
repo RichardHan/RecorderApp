@@ -2,6 +2,7 @@
   {
     "id": "sense-voice-v1",
     "label": "SenseVoice Small",
+    "info": {"languages": ["zh", "en", "ja", "ko", "yue"], "script": "hans", "hint": "fast", "preference": 1},
     "base": "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/2365baeacb507f821a0c8120fcee3d484dba7a07/",
     "files": [
       {
@@ -19,6 +20,7 @@
   {
     "id": "qwen-small",
     "label": "Qwen3-ASR 0.6B",
+    "info": {"languages": ["zh", "en", "yue"], "more": 27, "script": "hans", "hint": "accurate", "preference": 2},
     "base": "https://huggingface.co/csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25/resolve/68818b2313fe77bd06f6a7c5068ff3ef59d02b8a/",
     "files": [
       {
@@ -56,6 +58,7 @@
   {
     "id": "qwen-large",
     "label": "Qwen3-ASR 1.7B",
+    "info": {"languages": ["zh", "en", "yue"], "more": 27, "script": "hans", "hint": "experimental"},
     "base": "https://huggingface.co/thieunv-asilla/sherpa-onnx-qwen3-asr-1.7B-int8/resolve/69eb686fd94a4a865bb5340a3d6ac0d7f1fec0d5/",
     "files": [
       {
@@ -93,6 +96,7 @@
   {
     "id": "firered",
     "label": "FireRedASR2 AED",
+    "info": {"languages": ["zh", "en"], "script": "hans", "hint": "aed", "preference": 3},
     "base": "https://huggingface.co/csukuangfj2/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26/resolve/374cff185e952c40fcf2f6da972a3b6cf340608d/",
     "files": [
       {
@@ -115,6 +119,7 @@
   {
     "id": "vosk-model-small-cn-0.22",
     "label": "vosk-model-small-cn-0.22",
+    "info": {"languages": ["zh"], "script": "hans", "hint": "light"},
     "base": "https://alphacephei.com/vosk/models/",
     "files": [
       {
@@ -127,6 +132,7 @@
   {
     "id": "vosk-model-small-de-0.15",
     "label": "vosk-model-small-de-0.15",
+    "info": {"languages": ["de"], "hint": "light"},
     "base": "https://alphacephei.com/vosk/models/",
     "files": [
       {
@@ -139,6 +145,7 @@
   {
     "id": "vosk-model-small-en-us-0.15",
     "label": "vosk-model-small-en-us-0.15",
+    "info": {"languages": ["en"], "hint": "light"},
     "base": "https://alphacephei.com/vosk/models/",
     "files": [
       {
@@ -151,6 +158,7 @@
   {
     "id": "vosk-model-small-es-0.42",
     "label": "vosk-model-small-es-0.42",
+    "info": {"languages": ["es"], "hint": "light"},
     "base": "https://alphacephei.com/vosk/models/",
     "files": [
       {
@@ -163,6 +171,7 @@
   {
     "id": "vosk-model-small-fr-0.22",
     "label": "vosk-model-small-fr-0.22",
+    "info": {"languages": ["fr"], "hint": "light"},
     "base": "https://alphacephei.com/vosk/models/",
     "files": [
       {
@@ -175,6 +184,7 @@
   {
     "id": "vosk-model-small-hi-0.22",
     "label": "vosk-model-small-hi-0.22",
+    "info": {"languages": ["hi"], "hint": "light"},
     "base": "https://alphacephei.com/vosk/models/",
     "files": [
       {
@@ -187,6 +197,7 @@
   {
     "id": "vosk-model-small-it-0.22",
     "label": "vosk-model-small-it-0.22",
+    "info": {"languages": ["it"], "hint": "light"},
     "base": "https://alphacephei.com/vosk/models/",
     "files": [
       {
@@ -199,6 +210,7 @@
   {
     "id": "vosk-model-small-ja-0.22",
     "label": "vosk-model-small-ja-0.22",
+    "info": {"languages": ["ja"], "hint": "light"},
     "base": "https://alphacephei.com/vosk/models/",
     "files": [
       {
@@ -211,6 +223,7 @@
   {
     "id": "vosk-model-small-ko-0.22",
     "label": "vosk-model-small-ko-0.22",
+    "info": {"languages": ["ko"], "hint": "light"},
     "base": "https://alphacephei.com/vosk/models/",
     "files": [
       {
@@ -223,6 +236,7 @@
   {
     "id": "vosk-model-small-tr-0.3",
     "label": "vosk-model-small-tr-0.3",
+    "info": {"languages": ["tr"], "hint": "light"},
     "base": "https://alphacephei.com/vosk/models/",
     "files": [
       {

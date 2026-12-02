@@ -1,0 +1,15 @@
+<resources>
+	<string name="asr_recommended">Recomendado</string>
+	<string name="asr_ram_low">Memoria libre insuficiente ahora</string>
+	<string name="asr_ram_need">Necesita %1$s de memoria libre</string>
+	<string name="asr_download">Descargar %1$s</string>
+	<string name="asr_installed">Instalado</string>
+	<string name="asr_not_installed">No instalado</string>
+	<string name="asr_script_simplified">Salida en chino simplificado</string>
+	<string name="asr_more_languages">+%1$d más</string>
+	<string name="asr_hint_fast">Rápido</string>
+	<string name="asr_hint_accurate">Más preciso, más lento</string>
+	<string name="asr_hint_experimental">Experimental, más preciso, más lento</string>
+	<string name="asr_hint_aed">Modelo AED completo, más lento</string>
+	<string name="asr_hint_light">Ligero, menos preciso</string>
+</resources>

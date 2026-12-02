@@ -1,0 +1,15 @@
+<resources>
+	<string name="asr_recommended">建议</string>
+	<string name="asr_ram_low">当前内存不足</string>
+	<string name="asr_ram_need">需可用内存 %1$s</string>
+	<string name="asr_download">下载 %1$s</string>
+	<string name="asr_installed">已安装</string>
+	<string name="asr_not_installed">未安装</string>
+	<string name="asr_script_simplified">简体输出</string>
+	<string name="asr_more_languages">另有 %1$d 种语言</string>
+	<string name="asr_hint_fast">速度快</string>
+	<string name="asr_hint_accurate">准确度较高，速度较慢</string>
+	<string name="asr_hint_experimental">实验性，准确度较高，速度较慢</string>
+	<string name="asr_hint_aed">完整 AED（非 CTC），速度较慢</string>
+	<string name="asr_hint_light">轻量，准确度较低</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+	<string name="asr_recommended">おすすめ</string>
+	<string name="asr_ram_low">現在、空きメモリが不足しています</string>
+	<string name="asr_ram_need">空きメモリ %1$s が必要</string>
+	<string name="asr_download">%1$s をダウンロード</string>
+	<string name="asr_installed">インストール済み</string>
+	<string name="asr_not_installed">未インストール</string>
+	<string name="asr_script_simplified">簡体字で出力</string>
+	<string name="asr_more_languages">ほか %1$d 言語</string>
+	<string name="asr_hint_fast">高速</string>
+	<string name="asr_hint_accurate">高精度・低速</string>
+	<string name="asr_hint_experimental">試験的・高精度・低速</string>
+	<string name="asr_hint_aed">AED 完全版・低速</string>
+	<string name="asr_hint_light">軽量・低精度</string>
+</resources>

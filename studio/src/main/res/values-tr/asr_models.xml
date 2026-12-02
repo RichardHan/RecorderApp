@@ -1,0 +1,15 @@
+<resources>
+	<string name="asr_recommended">Önerilen</string>
+	<string name="asr_ram_low">Şu anda yeterli boş bellek yok</string>
+	<string name="asr_ram_need">%1$s boş bellek gerekir</string>
+	<string name="asr_download">%1$s indir</string>
+	<string name="asr_installed">Yüklü</string>
+	<string name="asr_not_installed">Yüklü değil</string>
+	<string name="asr_script_simplified">Basitleştirilmiş Çince çıktı</string>
+	<string name="asr_more_languages">+%1$d tane daha</string>
+	<string name="asr_hint_fast">Hızlı</string>
+	<string name="asr_hint_accurate">Daha doğru, daha yavaş</string>
+	<string name="asr_hint_experimental">Deneysel, daha doğru, daha yavaş</string>
+	<string name="asr_hint_aed">Tam AED modeli, daha yavaş</string>
+	<string name="asr_hint_light">Hafif, daha az doğru</string>
+</resources>

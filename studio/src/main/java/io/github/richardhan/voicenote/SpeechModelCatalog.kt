@@ -1,8 +1,6 @@
 package io.github.richardhan.voicenote
 
-import android.app.ActivityManager
 import android.content.Context
-import android.os.Process
 import com.k2fsa.sherpa.onnx.*
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -16,9 +14,12 @@ import java.net.URL
 import java.util.zip.ZipInputStream
 
 internal data class ModelAsset(val name: String, val size: Long, val hash: String)
-internal data class ModelEntry(val id: String, val label: String, val base: String, val files: List<ModelAsset>) {
+internal data class ModelEntry(val id: String, val label: String, val base: String, val files: List<ModelAsset>, val info: ModelInfo = ModelInfo()) {
 	val vosk get() = id.startsWith("vosk-model-")
 	val bytes get() = files.sumOf { it.size }
+	/** Free memory the sherpa decoder needs before it will load; Vosk models are not gated. */
+	val ramNeeded get() = bytes * 13 / 10 + RAM_RESERVE
+	fun canLoad(memory: MemorySnapshot) = vosk || (!memory.low && memory.available > ramNeeded && (bytes < LARGE_MODEL_BYTES || memory.is64Bit))
 	fun directory(context: Context) = File(context.noBackupFilesDir, id)
 	fun installed(context: Context): Boolean {
 		val root = directory(context)
@@ -68,8 +69,7 @@ internal data class ModelEntry(val id: String, val label: String, val base: Stri
 				override fun close() = model.close()
 			}
 		}
-		val ram = ActivityManager.MemoryInfo().also { context.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
-		check(!ram.lowMemory && ram.availMem > bytes * 13 / 10 + 512L * 1024 * 1024 && (bytes < 1500000000 || Process.is64Bit()))
+		check(canLoad(readMemory(context)))
 		fun path(name: String) = File(root, name).path
 		val config = OfflineModelConfig(numThreads = 2, provider = "cpu")
 		val features = FeatureConfig()
@@ -107,16 +107,31 @@ internal data class ModelEntry(val id: String, val label: String, val base: Stri
 
 internal interface SpeechDecoder : Closeable { fun words(samples: FloatArray): String }
 
-internal fun speechModels(context: Context): List<ModelEntry> {
-	val entries = JSONArray(context.assets.open("asr-models.json").bufferedReader().use { it.readText() })
+internal fun speechModels(context: Context): List<ModelEntry> =
+	parseSpeechModels(context.assets.open("asr-models.json").bufferedReader().use { it.readText() })
+
+internal fun parseSpeechModels(text: String): List<ModelEntry> {
+	val entries = JSONArray(text)
 	return List(entries.length()) { i ->
 		val entry = entries.getJSONObject(i)
 		val assets = entry.getJSONArray("files")
 		ModelEntry(entry.getString("id"), entry.getString("label"), entry.getString("base"), List(assets.length()) { j ->
 			val item = assets.getJSONObject(j)
 			ModelAsset(item.getString("name"), item.getLong("size"), item.getString("hash"))
-		})
+		}, parseModelInfo(entry.optJSONObject("info")))
 	}
+}
+
+private fun parseModelInfo(info: JSONObject?): ModelInfo {
+	if (info == null) return ModelInfo()
+	val codes = info.optJSONArray("languages")
+	return ModelInfo(
+		languages = List(codes?.length() ?: 0) { codes!!.getString(it) },
+		moreLanguages = info.optInt("more", 0),
+		script = info.optString("script").ifEmpty { null },
+		hint = info.optString("hint").ifEmpty { null },
+		preference = if (info.has("preference")) info.getInt("preference") else null
+	)
 }
 
 private suspend fun unpackVosk(root: File, zip: File) {
