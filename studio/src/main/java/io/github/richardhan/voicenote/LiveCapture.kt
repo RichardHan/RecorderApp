@@ -87,14 +87,23 @@ internal class LiveCapture(private val temp: File) {
 		runCatching { stop() }
 	}
 
+	/** Seconds of audio captured so far; the time base shared by the local and cloud readers. */
+	val capturedSeconds get() = written / 32000.0
+
+	/**
+	 * Reads one recognizer's share of the capture. [onText] gets each new line with its start and end in seconds,
+	 * [onCovered] the end of every cloud chunk that came back (even with no words), and [onRevised] a refined
+	 * replacement for the newest cloud line.
+	 */
 	suspend fun recognize(input: RandomAccessFile, models: OfflineSpeechModels, cloud: Boolean, target: File,
-		onText: suspend (String) -> Unit, onFailure: suspend () -> Unit, beforeSave: suspend () -> Unit = {}) {
+		onText: suspend (String, Double, Double) -> Unit, onFailure: suspend () -> Unit, beforeSave: suspend () -> Unit = {},
+		onCovered: suspend (Double) -> Unit = {}, onRevised: suspend (String) -> Unit = {}) = coroutineScope {
 		input.use {
 			var decoder: SpeechDecoder? = null
 			var active: Input? = null
 			var offset = 0L
-			val lines = mutableListOf<String>()
-			val segments = JSONArray()
+			val transcript = LiveTranscript()
+			val refinements = mutableListOf<Job>()
 			val startedAt = android.os.SystemClock.elapsedRealtime()
 			var label = ""
 			var requests = 0
@@ -125,6 +134,7 @@ internal class LiveCapture(private val temp: File) {
 					val samples = FloatArray(bytes.size / 2) { shorts.get() / 32768f }
 					val start = offset / 32000.0
 					offset += count
+					val end = offset / 32000.0
 					try {
 						if (mode() !== enabled) continue
 						val text = if (service == null) {
@@ -134,29 +144,43 @@ internal class LiveCapture(private val temp: File) {
 						} else {
 							label = service.model
 							requests++
-							val previous = lines.lastOrNull().orEmpty()
+							val previous = transcript.last()
 							val raw = service.liveWords(samples, previous)
 							if (overlap == 0L) raw else trimOverlap(previous, raw)
 						}
-						if (mode() !== enabled || text.isBlank()) continue
-						lines.add(text)
-						segments.put(JSONObject().put("start", start).put("end", offset / 32000.0).put("text", text))
-						onText(text)
+						if (mode() !== enabled) continue
+						if (service != null) onCovered(end)
+						if (text.isBlank()) continue
+						val index = transcript.add(start, end, text)
+						onText(text, start, end)
 						if (service != null && service.correctLive && service.canAnalyze() && mode() === enabled) {
 							val corrected = service.textCompletion(text, "Correct transcription punctuation and obvious spelling only. Keep all languages and the same words where uncertain.")
-							if (mode() === enabled && corrected.isNotBlank()) {
-								lines[lines.lastIndex] = corrected
-								segments.getJSONObject(segments.length() - 1).put("text", corrected)
+							if (mode() === enabled && corrected.isNotBlank()) transcript.replace(index, text, corrected)
+						}
+						if (service != null && service.refineBoundaries && service.canAnalyze() && mode() === enabled) {
+							// Runs beside the next chunk; the raw line stays if the request fails or the reply changes content.
+							refinements += launch(Dispatchers.IO) {
+								try {
+									val revised = refineLine(transcript, index, service::textCompletion)
+									if (revised != null && transcript.isLast(index)) onRevised(revised)
+								} catch (e: CancellationException) { throw e }
+								catch (_: Exception) {}
 							}
 						}
 					} catch (e: CancellationException) { throw e }
 					catch (_: Exception) { onFailure() }
 				}
-				if (published.await() && !failed && lines.isNotEmpty()) {
+				if (published.await() && !failed && !transcript.isEmpty()) {
+					withTimeoutOrNull(30_000) { refinements.joinAll() }
+					refinements.forEach { it.cancel() }
 					beforeSave()
-					saveTranscription(target, lines.joinToString("\n"),
+					val lines = transcript.snapshot()
+					val segments = JSONArray()
+					for (line in lines) segments.put(JSONObject().put("start", line.start).put("end", line.end).put("text", line.text))
+					saveTranscription(target, lines.joinToString("\n") { it.text },
 						TranscriptionReceipt("$label · live", android.os.SystemClock.elapsedRealtime() - startedAt, if (cloud) null else "0", requests = requests), segments)
 				}
+				refinements.forEach { it.cancel() }
 			} finally { decoder?.close() }
 		}
 	}

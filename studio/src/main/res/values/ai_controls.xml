@@ -75,4 +75,7 @@
 	<string name="ai_translation_only">Translation only</string>
 	<string name="ai_segment_seconds">Cloud transcription segment</string>
 	<string name="ai_previous_chat">Open earlier conversation</string>
+	<string name="ai_offline_supplement">Show on-device text until live cloud catches up</string>
+	<string name="ai_refine_boundaries">Tidy sentence breaks and mixed Chinese/English between live cloud segments with %1$s</string>
+	<string name="live_refine_confirm">Each segment\'s text is also sent to %1$s with %2$s to tidy sentence breaks: one extra text request per segment, which may incur a charge.</string>
 </resources>

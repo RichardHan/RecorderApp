@@ -75,4 +75,7 @@
 	<string name="ai_translation_only">Solo traducción</string>
 	<string name="ai_segment_seconds">Segmento de transcripción en la nube</string>
 	<string name="ai_previous_chat">Abrir conversación anterior</string>
+	<string name="ai_offline_supplement">Mostrar el texto del dispositivo hasta que la nube en directo se ponga al día</string>
+	<string name="ai_refine_boundaries">Ordenar con %1$s las pausas de frase y el chino/inglés mezclado entre segmentos en la nube</string>
+	<string name="live_refine_confirm">El texto de cada segmento también se envía a %1$s con %2$s para ordenar las frases: una solicitud de texto adicional por segmento, que puede tener coste.</string>
 </resources>

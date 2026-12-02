@@ -75,4 +75,7 @@
 	<string name="ai_translation_only">訳文のみ</string>
 	<string name="ai_segment_seconds">クラウド文字起こしの区間長</string>
 	<string name="ai_previous_chat">以前の会話を開く</string>
+	<string name="ai_offline_supplement">ライブクラウドが追いつくまで端末の認識テキストを表示</string>
+	<string name="ai_refine_boundaries">%1$s でライブクラウドの区間の境目の文区切りと中英混在を整える</string>
+	<string name="live_refine_confirm">各区間のテキストも %1$s に送られ、%2$s で文区切りを整えます。区間ごとにテキストリクエストが 1 回増え、料金が発生する場合があります。</string>
 </resources>

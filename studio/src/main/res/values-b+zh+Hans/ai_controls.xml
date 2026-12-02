@@ -75,4 +75,7 @@
 	<string name="ai_translation_only">只看译文</string>
 	<string name="ai_segment_seconds">云端转录分段长度</string>
 	<string name="ai_previous_chat">打开以前的对话</string>
+	<string name="ai_offline_supplement">云端尚未返回前，先显示本机识别文字</string>
+	<string name="ai_refine_boundaries">用 %1$s 修顺实时云端片段之间的断句与中英混杂</string>
+	<string name="live_refine_confirm">每个片段的文字也会发送到 %1$s，以 %2$s 修顺断句：每段多一次文字请求，可能收费。</string>
 </resources>

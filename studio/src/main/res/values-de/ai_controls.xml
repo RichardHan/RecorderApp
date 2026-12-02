@@ -75,4 +75,7 @@
 	<string name="ai_translation_only">Nur Übersetzung</string>
 	<string name="ai_segment_seconds">Cloud-Transkriptionsabschnitt</string>
 	<string name="ai_previous_chat">Früheren Chat öffnen</string>
+	<string name="ai_offline_supplement">Gerätetext zeigen, bis die Live-Cloud aufholt</string>
+	<string name="ai_refine_boundaries">Satzgrenzen und gemischtes Chinesisch/Englisch zwischen Live-Cloud-Abschnitten mit %1$s glätten</string>
+	<string name="live_refine_confirm">Der Text jedes Abschnitts wird zusätzlich an %1$s mit %2$s gesendet, um Satzgrenzen zu glätten: eine zusätzliche Textanfrage pro Abschnitt, die Kosten verursachen kann.</string>
 </resources>

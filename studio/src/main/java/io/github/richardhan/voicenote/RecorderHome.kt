@@ -78,7 +78,10 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 					TextButton(onClick = library::captureBookmark) { Text(stringResource(R.string.bookmark) + " (" + library.bookmarkCount + ")") }
 				}
 				if (library.liveText.isNotBlank()) Text(library.liveText)
-				if (library.localCaptions && library.localCaption.isNotBlank() &&
+				if (library.supplementing) {
+					// On-device words the cloud has not reached yet; replaced as each cloud chunk arrives.
+					if (library.provisionalText.isNotBlank()) Text(library.provisionalText, color = colors.onSurfaceVariant)
+				} else if (library.localCaptions && library.localCaption.isNotBlank() &&
 					!(library.cloudReplacesCaption && library.cloudCaptions && library.liveText.isNotBlank())) Text(library.localCaption)
 				if (library.highlights.isNotBlank()) Text(library.highlights)
 			}

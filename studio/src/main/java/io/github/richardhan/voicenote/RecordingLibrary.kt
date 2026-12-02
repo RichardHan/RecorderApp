@@ -47,8 +47,15 @@ class RecordingLibrary(private val app: Application) {
 		private set
 	internal var localCaption by mutableStateOf("")
 		private set
-	internal var cloudReplacesCaption by mutableStateOf(settings.getBoolean("cloudReplacesCaption", false))
+	internal var cloudReplacesCaption by mutableStateOf(settings.getBoolean("cloudReplacesCaption", true))
 		private set
+	private val provisional = ProvisionalCaptions()
+	/** On-device text for audio the live cloud has not covered yet, shown muted under the cloud caption. */
+	internal var provisionalText by mutableStateOf("")
+		private set
+	private var supplementLocal = false
+	internal val supplementing get() = cloudCaptions && localCaptions && supplementLocal
+	private fun restartProvisional(at: Double) { provisional.restart(at); provisionalText = "" }
 	internal fun replaceLocalCaption(on: Boolean) { cloudReplacesCaption = on; settings.edit().putBoolean("cloudReplacesCaption", on).apply() }
 	internal var hideOnLockScreen by mutableStateOf(settings.getBoolean("hideOnLockScreen", true))
 		private set
@@ -59,11 +66,14 @@ class RecordingLibrary(private val app: Application) {
 		val live = liveCapture ?: return
 		if (on && !(app as StudioApplication).offline.installed) return
 		live.switchLocal(on); localCaptions = on
+		if (!on) restartProvisional(provisional.coveredUntil)
 	}
 	internal fun setCloudCaptions(on: Boolean, profile: String) {
 		val live = liveCapture ?: return
 		val service = if (on) SpeechConnection(app).takeIf { !localOnly && it.valid() && it.protocol != SpeechProtocol.Multipart && it.profileId() == profile } ?: return else null
 		live.switchCloud(service); cloudCaptions = on
+		supplementLocal = service?.offlineSupplement == true
+		restartProvisional(live.capturedSeconds)
 		if (!on) liveText = ""
 	}
 	internal fun setSessionSlack(on: Boolean) {
@@ -338,6 +348,7 @@ class RecordingLibrary(private val app: Application) {
 			liveSlackGeneration = slackGeneration?.takeIf { !localOnly && it == app.slackPrefs().getString("generation", null) && app.slackPrefs().getBoolean("live", false) }
 			val models = (app as StudioApplication).offline
 			localCaption = ""; liveText = ""
+			restartProvisional(0.0)
 			val cloud = cloudProfile?.takeUnless { localOnly }?.let {
 				SpeechConnection(app).takeIf { saved -> saved.valid() && saved.protocol != SpeechProtocol.Multipart && saved.profileId() == it }
 			}
@@ -355,6 +366,7 @@ class RecordingLibrary(private val app: Application) {
 				live.switchCloud(cloud)
 				localCaptions = liveEnabled && models.installed
 				cloudCaptions = cloud != null
+				supplementLocal = cloud?.offlineSupplement == true
 				sessionSlack = liveSlackGeneration != null
 				if (sessionSlack) setSessionSlack(true)
 				postLive(target, app.getString(R.string.active), liveSlackGeneration)
@@ -365,12 +377,17 @@ class RecordingLibrary(private val app: Application) {
 							val localSaved = CompletableDeferred<Unit>()
 							readers.map { (remote, input) -> launch(Dispatchers.IO) {
 								try {
-									live.recognize(input, models, remote, target, { line -> withContext(Dispatchers.Main) {
+									live.recognize(input, models, remote, target, { line, start, end -> withContext(Dispatchers.Main) {
 										if (liveCapture === live) {
 											if (remote) liveText = line else localCaption = line
+											if (!remote && supplementing) { provisional.addLocal(start, end, line); provisionalText = provisional.display() }
 											if (remote || !cloudCaptions || liveText.isBlank()) updateHighlights(target, line, remote)
 										}
-									} }, { withContext(Dispatchers.Main) { if (liveCapture === live) message = if (remote) R.string.failed else R.string.offline_error } }, { if (remote) localSaved.await() })
+									} }, { withContext(Dispatchers.Main) { if (liveCapture === live) message = if (remote) R.string.failed else R.string.offline_error } }, { if (remote) localSaved.await() },
+										onCovered = { end -> withContext(Dispatchers.Main) {
+											if (liveCapture === live) { provisional.cover(end); provisionalText = provisional.display() }
+										} },
+										onRevised = { text -> withContext(Dispatchers.Main) { if (liveCapture === live && cloudCaptions) liveText = text } })
 								} catch (e: CancellationException) { throw e }
 								catch (_: Exception) { withContext(Dispatchers.Main) { message = R.string.failed } }
 								catch (_: LinkageError) { withContext(Dispatchers.Main) { message = R.string.offline_error } }
@@ -553,6 +570,7 @@ class RecordingLibrary(private val app: Application) {
 		liveCapture = null
 		liveSlackGeneration = null
 		sessionSlack = false; cloudCaptions = false; localCaptions = false
+		supplementLocal = false; restartProvisional(0.0)
 		captureMarkers.clear()
 		captureLocation = null
 		runCatching { recorder?.release() }

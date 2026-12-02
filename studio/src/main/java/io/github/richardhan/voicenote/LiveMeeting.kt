@@ -44,6 +44,7 @@ internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection) {
 			if (approveSlack) app.slackPrefs().getString("channelLabel", null)?.takeIf(String::isNotBlank)?.let { Text(it) }
 			Text(if (approveCloud) stringResource(R.string.live_cloud_confirm, speech.base, speech.model) else stringResource(R.string.slack_session))
 			if (approveCloud && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
+			if (approveCloud && speech.refineBoundaries && speech.canAnalyze()) Text(stringResource(R.string.live_refine_confirm, speech.textDestination, speech.chatModel))
 		}
 	}, confirmButton = { TextButton(onClick = {
 		if (approveCloud) library.setCloudCaptions(true, speech.savedProfile) else library.setSessionSlack(true)

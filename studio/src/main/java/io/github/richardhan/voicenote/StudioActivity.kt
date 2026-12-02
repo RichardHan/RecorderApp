@@ -80,6 +80,7 @@ class StudioActivity : ComponentActivity() {
 					Column {
 						if (useCloud) Text(stringResource(R.string.live_cloud_confirm, speech.base, speech.model))
 						if (useCloud && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
+						if (useCloud && speech.refineBoundaries && speech.canAnalyze()) Text(stringResource(R.string.live_refine_confirm, speech.textDestination, speech.chatModel))
 					}
 				},
 					confirmButton = { TextButton(onClick = { approveCloud = false; begin(cloud = speech.savedProfile.takeIf { useCloud }) }) { Text(stringResource(R.string.slack_allow)) } },

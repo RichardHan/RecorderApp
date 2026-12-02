@@ -30,6 +30,8 @@ internal fun AdvancedAiSettings(speech: SpeechConnection) {
 	FilterChip(selected = speech.cloudFirst, onClick = { speech.cloudFirst = !speech.cloudFirst }, label = { Text(stringResource(R.string.ai_cloud_first)) })
 	FilterChip(selected = speech.defaultCloud, onClick = { speech.defaultCloud = !speech.defaultCloud }, label = { Text(stringResource(R.string.ai_cloud_default)) })
 	FilterChip(selected = speech.correctLive, onClick = { speech.correctLive = !speech.correctLive }, label = { Text(stringResource(R.string.ai_correction_destination, speech.textDestination)) })
+	FilterChip(selected = speech.offlineSupplement, onClick = { speech.offlineSupplement = !speech.offlineSupplement }, label = { Text(stringResource(R.string.ai_offline_supplement)) })
+	FilterChip(selected = speech.refineBoundaries, onClick = { speech.refineBoundaries = !speech.refineBoundaries }, label = { Text(stringResource(R.string.ai_refine_boundaries, speech.textDestination)) })
 	FilterChip(selected = speech.compressAudio, onClick = { speech.compressAudio = !speech.compressAudio }, label = { Text(stringResource(R.string.ai_compress)) })
 	FilterChip(selected = speech.warnLength, onClick = { speech.warnLength = !speech.warnLength }, label = { Text(stringResource(R.string.ai_warn)) })
 	FilterChip(selected = speech.retrySegments, onClick = { speech.retrySegments = !speech.retrySegments }, label = { Text(stringResource(R.string.ai_retry_segments)) })

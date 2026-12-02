@@ -75,4 +75,7 @@
 	<string name="ai_translation_only">只看譯文</string>
 	<string name="ai_segment_seconds">雲端轉錄分段長度</string>
 	<string name="ai_previous_chat">開啟先前的對話</string>
+	<string name="ai_offline_supplement">雲端尚未回傳前，先顯示本機辨識文字</string>
+	<string name="ai_refine_boundaries">用 %1$s 修順即時雲端片段之間的斷句與中英夾雜</string>
+	<string name="live_refine_confirm">每個片段的文字也會送到 %1$s，以 %2$s 修順斷句：每段多一次文字請求，可能收費。</string>
 </resources>
