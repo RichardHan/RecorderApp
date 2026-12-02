@@ -467,13 +467,13 @@ class LocalServiceTest {
 			live.stop()
 			live.published.complete(true)
 			reply(200, """{"choices":[{"message":{"content":"Approved audio"}}]}""")
-			live.recognize(live.reader(), app.offline, true, audio, {}, { fail("Recognition failed") })
+			live.recognize(live.reader(), app.offline, true, audio, { _, _, _ -> }, { fail("Recognition failed") })
 			val parts = JSONObject(nextRequest().body.readUtf8()).getJSONArray("messages").getJSONObject(0).getJSONArray("content")
 			val bytes = android.util.Base64.decode(parts.getJSONObject(1).getJSONObject("input_audio").getString("data"), android.util.Base64.DEFAULT)
 			assertTrue(bytes.size < pcm.length() - first)
 			assertEquals("Approved audio", readTranscript(audio))
 			live.switchCloud(null)
-			live.recognize(live.reader(), app.offline, true, audio, {}, { fail("Disabled recognition") })
+			live.recognize(live.reader(), app.offline, true, audio, { _, _, _ -> }, { fail("Disabled recognition") })
 			assertEquals(1, server.requestCount)
 		} finally { live.abort(); pcm.delete(); inst.runOnMainSync { activity.finish() } }
 	}
