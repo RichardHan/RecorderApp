@@ -102,7 +102,7 @@ internal class StudioTransferWriter @Inject constructor(
 					items.put(clipId)
 				}
 			}
-			val labels = categories.recordingCategoryAsResourceFlow.first()
+			val labels = categories.recordingCategoryAsResourceFlow.first { it !is Resource.Loading }
 			check(labels is Resource.Success)
 			val styles = JSONArray(labels.data.map { JSONObject().put("category", it.name)
 				.put("categoryColor", it.categoryColor.name.removePrefix("COLOR_").lowercase())
