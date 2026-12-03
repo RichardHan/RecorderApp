@@ -1,0 +1,5 @@
+<resources>
+	<string name="studio_transfer">Studio-তে রেকর্ডিং রপ্তানি করুন</string>
+	<string name="studio_transfer_contents">অডিও, ছবি, বুকমার্ক, বিভাগ, প্রতিলিপি ও সংরক্ষিত সভার ফলাফল অন্তর্ভুক্ত। ZIP সংরক্ষণের স্থান বেছে নিন।</string>
+	<string name="studio_transfer_saved">Studio-র জন্য %1$dটি রেকর্ডিং রপ্তানি হয়েছে।</string>
+</resources>

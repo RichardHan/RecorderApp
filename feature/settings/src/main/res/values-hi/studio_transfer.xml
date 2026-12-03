@@ -1,0 +1,5 @@
+<resources>
+	<string name="studio_transfer">Studio के लिए रिकॉर्डिंग निर्यात करें</string>
+	<string name="studio_transfer_contents">ऑडियो, तस्वीरें, बुकमार्क, श्रेणियाँ, ट्रांसक्रिप्ट और मीटिंग के सहेजे गए नतीजे शामिल हैं। ZIP सहेजने की जगह चुनें।</string>
+	<string name="studio_transfer_saved">Studio के लिए %1$d रिकॉर्डिंग निर्यात की गईं।</string>
+</resources>

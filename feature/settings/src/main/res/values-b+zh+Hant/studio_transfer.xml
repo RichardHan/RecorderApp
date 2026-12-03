@@ -1,0 +1,5 @@
+<resources>
+	<string name="studio_transfer">匯出錄音到 Studio</string>
+	<string name="studio_transfer_contents">包含音檔、照片、書籤、分類、逐字稿與已存會議成果。請選擇 ZIP 儲存位置。</string>
+	<string name="studio_transfer_saved">已匯出 %1$d 筆錄音，可在 Studio 匯入。</string>
+</resources>

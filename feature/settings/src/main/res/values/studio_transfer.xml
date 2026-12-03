@@ -1,0 +1,5 @@
+<resources>
+	<string name="studio_transfer">Export recordings to Studio</string>
+	<string name="studio_transfer_contents">Includes audio, photos, bookmarks, categories, transcripts and saved meeting results. Choose where to save the ZIP.</string>
+	<string name="studio_transfer_saved">Exported %1$d recordings for Studio.</string>
+</resources>

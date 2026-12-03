@@ -23,6 +23,8 @@ dependencies {
 	implementation(project(":core:ui"))
 	implementation(project(":core:utils"))
 	implementation(project(":data:recordings"))
+	implementation(project(":data:bookmarks"))
+	implementation(project(":data:categories"))
 	implementation(project(":data:datastore"))
 	implementation(project(":data:transcribe"))
 	implementation(project(":data:worker"))

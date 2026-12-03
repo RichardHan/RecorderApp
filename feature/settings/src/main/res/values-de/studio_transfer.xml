@@ -1,0 +1,5 @@
+<resources>
+	<string name="studio_transfer">Aufnahmen für Studio exportieren</string>
+	<string name="studio_transfer_contents">Enthält Audio, Fotos, Lesezeichen, Kategorien, Transkripte und gespeicherte Besprechungsergebnisse. Speicherort für die ZIP-Datei auswählen.</string>
+	<string name="studio_transfer_saved">%1$d Aufnahmen für Studio exportiert.</string>
+</resources>

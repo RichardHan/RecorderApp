@@ -42,6 +42,7 @@ internal class BulkTextExportViewModel @Inject constructor(
 	@ApplicationContext private val context: Context,
 	private val recordings: VoiceRecordingsProvider,
 	private val store: TranscriptStore,
+	private val transfer: StudioTransferWriter,
 ) : ViewModel() {
 	var busy by mutableStateOf(false)
 		private set
@@ -49,12 +50,17 @@ internal class BulkTextExportViewModel @Inject constructor(
 		private set
 
 	/** Only runs after the user picked a destination in the system file picker. */
-	fun export(target: Uri) {
+	fun export(target: Uri, migrate: Boolean = false) {
 		if (busy) return
 		busy = true
 		message = null
 		viewModelScope.launch {
 			try {
+				if (migrate) {
+					val count = withContext(Dispatchers.IO) { transfer.write(target) }
+					message = context.getString(StringsRes.string.studio_transfer_saved, count)
+					return@launch
+				}
 				val (total, folders) = withContext(Dispatchers.IO) {
 					val entries = recordings.getVoiceRecordings().map { r ->
 						BulkExportEntry(
@@ -87,7 +93,10 @@ internal fun defaultBulkFileName(today: LocalDate): String =
 @Composable
 internal fun BulkTextExportItem(modifier: Modifier = Modifier, viewModel: BulkTextExportViewModel = hiltViewModel()) {
 	val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-		uri?.let(viewModel::export)
+		uri?.let { viewModel.export(it) }
+	}
+	val migrate = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+		uri?.let { viewModel.export(it, migrate = true) }
 	}
 	Column(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
 		OutlinedButton(onClick = { launcher.launch(defaultBulkFileName(LocalDate.now())) }, enabled = !viewModel.busy) {
@@ -97,6 +106,10 @@ internal fun BulkTextExportItem(modifier: Modifier = Modifier, viewModel: BulkTe
 			stringResource(StringsRes.string.feature_settings_includes_transcripts_latest_summaries_and_an_index),
 			style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
 		)
+		OutlinedButton(onClick = { migrate.launch("RecorderApp-Studio-" + LocalDate.now() + ".zip") }, enabled = !viewModel.busy) {
+			Text(stringResource(StringsRes.string.studio_transfer))
+		}
+		Text(stringResource(StringsRes.string.studio_transfer_contents), style = MaterialTheme.typography.labelSmall)
 		viewModel.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 	}
 }

@@ -1,0 +1,5 @@
+<resources>
+	<string name="studio_transfer">Kayıtları Studio için dışa aktar</string>
+	<string name="studio_transfer_contents">Ses, fotoğraf, yer imi, kategori, döküm ve kayıtlı toplantı sonuçlarını içerir. ZIP dosyası için konum seçin.</string>
+	<string name="studio_transfer_saved">Studio için %1$d kayıt dışa aktarıldı.</string>
+</resources>
