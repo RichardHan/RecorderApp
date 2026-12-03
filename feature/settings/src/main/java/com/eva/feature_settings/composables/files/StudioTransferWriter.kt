@@ -51,6 +51,8 @@ internal class StudioTransferWriter @Inject constructor(
 				if (category != null) {
 					val row = categories.getCategoryFromId(category)
 					if (row is Resource.Success) info.put("category", row.data.name)
+						.put("categoryColor", row.data.categoryColor.name.removePrefix("COLOR_").lowercase())
+						.put("categoryType", row.data.categoryType.name.removePrefix("CATEGORY_"))
 				}
 				val digest = MessageDigest.getInstance("SHA-256")
 				val source = requireNotNull(context.contentResolver.openInputStream(Uri.parse(r.fileUri)))
