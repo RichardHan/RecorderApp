@@ -27,6 +27,8 @@ internal class StudioTransferWriter @Inject constructor(
 	private val categories: RecordingCategoryProvider,
 	private val photos: RecordingPhotos,
 	private val tasks: RecordingActionItemsProvider,
+	private val clips: RecordingClipsProvider,
+	private val drafts: com.eva.cloudtranscribe.store.FollowUpDraftStore,
 	private val chapters: RecordingChaptersProvider,
 	private val decisions: RecordingDecisionsProvider,
 	private val store: TranscriptStore,
@@ -39,6 +41,11 @@ internal class StudioTransferWriter @Inject constructor(
 				input.use { zip.putNextEntry(ZipEntry(path)); it.copyTo(zip); zip.closeEntry() }
 			}
 			fun text(path: String, value: String) = bytes(path, value.byteInputStream())
+			fun audio(path: String, stream: InputStream): String {
+				val digest = MessageDigest.getInstance("SHA-256")
+				bytes(path, java.security.DigestInputStream(stream, digest))
+				return digest.digest().joinToString("") { "%02x".format(it) }
+			}
 			for (r in all) {
 				val id = r.id
 				val root = "$id/"
@@ -54,10 +61,10 @@ internal class StudioTransferWriter @Inject constructor(
 						.put("categoryColor", row.data.categoryColor.name.removePrefix("COLOR_").lowercase())
 						.put("categoryType", row.data.categoryType.name.removePrefix("CATEGORY_"))
 				}
-				val digest = MessageDigest.getInstance("SHA-256")
 				val source = requireNotNull(context.contentResolver.openInputStream(Uri.parse(r.fileUri)))
-				bytes(root + "audio", java.security.DigestInputStream(source, digest))
-				info.put("sha256", digest.digest().joinToString("") { "%02x".format(it) })
+				val hash = audio(root + "audio", source)
+				info.put("sha256", hash)
+				drafts.read(id)?.let { info.put("draft", it.draftText).put("draftRevision", it.sourceRevision) }
 				info.put("bookmarks", JSONArray(bookmarks.getRecordingBookmarksFromIdAsList(id).map {
 					JSONObject().put("ms", it.timeStamp.toMillisecondOfDay()).put("label", it.text)
 				}))
@@ -83,8 +90,24 @@ internal class StudioTransferWriter @Inject constructor(
 				}
 				text(root + "library.json", info.toString())
 				items.put(id)
+				for (clip in clips.clipsAsFlow(id).first()) {
+					val sourceFile = File(clip.filePath)
+					val clipId = Long.MAX_VALUE - clip.id
+					val clipInfo = JSONObject().put("id", clipId).put("title", clip.title).put("name", sourceFile.name)
+						.put("recordedAt", java.time.Instant.ofEpochMilli(clip.createdAtMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime().toString())
+						.put("parentId", id).put("parentHash", hash).put("parentName", r.displayName).put("clipStart", clip.startMs)
+						.put("sha256", audio("$clipId/audio", sourceFile.inputStream())).put("bookmarks", JSONArray())
+						.put("photos", JSONArray()).put("tasks", JSONArray())
+					text("$clipId/library.json", clipInfo.toString())
+					items.put(clipId)
+				}
 			}
-			text("studio-transfer.json", JSONObject().put("version", 1).put("recordings", items).toString())
+			val labels = categories.recordingCategoryAsResourceFlow.first()
+			check(labels is Resource.Success)
+			val styles = JSONArray(labels.data.map { JSONObject().put("category", it.name)
+				.put("categoryColor", it.categoryColor.name.removePrefix("COLOR_").lowercase())
+				.put("categoryType", it.categoryType.name.removePrefix("CATEGORY_")) })
+			text("studio-transfer.json", JSONObject().put("version", 1).put("recordings", items).put("categories", styles).toString())
 		}
 		return all.size
 	}
