@@ -1,6 +1,6 @@
 # Studio 取代原版 RecorderApp
 
-[64 項功能逐項比較（2026-12-02 基準）](studio-vs-original-2026-12-02.md)以原版 `5dfc52d5` 和 Studio `8a033a35` 為準。下表記錄 Studio 0.7.0 對該次比較的變更。原版移轉工具的版本是 [1.7.15](https://github.com/RichardHan/RecorderApp/tree/db6a9f6c)。
+[64 項功能逐項比較（2026-12-02 基準）](studio-vs-original-2026-12-02.md)以原版 `5dfc52d5` 和 Studio `8a033a35` 為準。下表記錄 Studio 0.7.0 對該次比較的變更。原版移轉工具的版本是 [1.7.15](https://github.com/RichardHan/RecorderApp/tree/bb0f5a18)。
 
 | 使用情境 | Studio 0.7.0 |
 |---|---|

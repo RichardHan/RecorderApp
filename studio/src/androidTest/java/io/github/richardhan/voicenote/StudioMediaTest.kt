@@ -39,6 +39,38 @@ class StudioMediaTest {
 		assertArrayEquals(original, file.readBytes())
 	}
 
+	@Test fun publicCopyFollowsTitleAndTrashWithoutRemovingPrivateAudio() = runBlocking {
+		val file = File.createTempFile("public-audio-", ".wav", File(app.filesDir, "audio").apply { mkdirs() })
+		val prefs = app.getSharedPreferences("public_audio", 0)
+		fun worker() = androidx.work.testing.TestListenableWorkerBuilder<PublicAudioWorker>(app,
+			inputData = androidx.work.workDataOf("file" to file.name)).build()
+		val expected = androidx.work.ListenableWorker.Result.success()
+		val bytes = pcmWave(FloatArray(16000) { 0.2f })
+		try {
+			file.writeBytes(bytes)
+			app.library.catalog.update(file, "title" to "First " + file.nameWithoutExtension)
+			assertEquals(expected, worker().doWork())
+			val uri = Uri.parse(requireNotNull(prefs.getString("uri/" + file.name, null)))
+			assertArrayEquals(bytes, app.contentResolver.openInputStream(uri)!!.use { it.readBytes() })
+			val title = "Second " + file.nameWithoutExtension
+			app.library.catalog.update(file, "title" to title)
+			assertEquals(expected, worker().doWork())
+			app.contentResolver.query(uri, arrayOf(android.provider.MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)!!.use {
+				assertTrue(it.moveToFirst())
+				assertEquals("$title.wav", it.getString(0))
+			}
+			app.library.catalog.update(file, "trashed" to "1")
+			assertEquals(expected, worker().doWork())
+			assertNull(prefs.getString("uri/" + file.name, null))
+			assertTrue(file.isFile)
+		} finally {
+			file.delete()
+			worker().doWork()
+			app.library.catalog.forget(file)
+		}
+		Unit
+	}
+
 	@Test fun editUsesSavedPrefixAndEmbedsSourceArtist() = runBlocking {
 		val before = app.library.names.defaults()
 		val file = File.createTempFile("source-", ".wav", File(app.filesDir, "audio").apply { mkdirs() })
