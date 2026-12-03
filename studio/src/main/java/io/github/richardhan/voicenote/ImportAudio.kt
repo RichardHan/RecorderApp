@@ -22,7 +22,7 @@ internal val audioTypes = mapOf(
 	"flac" to "audio/flac", "ogg" to "audio/ogg", "aac" to "audio/aac", "webm" to "audio/webm",
 	"amr" to "audio/amr", "awb" to "audio/amr-wb", "3gp" to "audio/3gpp",
 )
-private fun importedAudio(dir: File, openInput: () -> InputStream) {
+private fun importedAudio(dir: File, openInput: () -> InputStream): File {
 	val temp = File.createTempFile("import-", ".part", dir)
 	try {
 		openInput().use { source -> temp.outputStream().use { dest ->
@@ -52,7 +52,9 @@ private fun importedAudio(dir: File, openInput: () -> InputStream) {
 			"application/ogg" -> "ogg"
 			else -> audioTypes.entries.first { it.value == mime }.key
 		}
-		check(temp.renameTo(File(dir, "${System.currentTimeMillis()}-${UUID.randomUUID()}.$ext")))
+		val result = File(dir, "${System.currentTimeMillis()}-${UUID.randomUUID()}.$ext")
+		check(temp.renameTo(result))
+		return result
 	} finally { temp.delete() }
 }
 

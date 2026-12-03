@@ -18,22 +18,42 @@ internal fun CategoryManager(library: RecordingLibrary, onRenamed: (String, Stri
 	val catalog = library.catalog
 	val files = library.files + library.trashedFiles
 	val labels = (catalog.categoryNames + files.map { catalog.value(it, "category") }).filter(String::isNotBlank).distinct().sorted()
+	var symbol by remember(selected) { mutableStateOf(catalog.categoryStyle(selected.orEmpty()).substringBefore('|')) }
+	var color by remember(selected) { mutableStateOf(catalog.categoryStyle(selected.orEmpty()).substringAfter('|', "")) }
 	fun save(value: String) {
 		val old = selected
 		if (old != null) {
 			files.filter { catalog.value(it, "category") == old }.forEach { catalog.update(it, "category" to value) }
+			if (value != old) catalog.decorate(old, "")
 			onRenamed(old, value)
 		}
+		if (value.isNotEmpty()) catalog.decorate(value, "$symbol|$color")
 		catalog.setCategories((labels - (old ?: "") + value).filter(String::isNotBlank).toSet())
 		selected = null
 		name = ""
 	}
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.manage_categories)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
-			FlowRow { labels.forEach { label -> FilterChip(selected = selected == label, onClick = { selected = label; name = label }, label = { Text(label) }) } }
+			FlowRow { labels.forEach { label -> FilterChip(selected = selected == label, onClick = { selected = label; name = label }, label = { CategoryLabel(catalog, label) }) } }
 			OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(stringResource(R.string.category)) })
+			FlowRow { for (icon in listOf("★", "♫", "◆", "✎", "●", "✉")) FilterChip(selected = icon == symbol, onClick = { symbol = if (icon == symbol) "" else icon }, label = { Text(icon) }) }
+			FlowRow { for (tint in categoryColors.keys) FilterChip(selected = tint == color, onClick = { color = if (tint == color) "" else tint }, label = { Text("●", color = categoryColors.getValue(tint)) }) }
 			TextButton(enabled = name.isNotBlank(), onClick = { save(name.trim()) }) { Text(stringResource(R.string.save_category)) }
 			if (selected != null) TextButton(onClick = { save("") }) { Text(stringResource(R.string.remove_category)) }
 		}
 	}, confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.done)) } })
+}
+
+private val categoryColors = mapOf("blue" to androidx.compose.ui.graphics.Color(0xff639bd4), "green" to androidx.compose.ui.graphics.Color(0xff579878),
+	"orange" to androidx.compose.ui.graphics.Color(0xffd38752), "purple" to androidx.compose.ui.graphics.Color(0xffa382c1), "red" to androidx.compose.ui.graphics.Color(0xffcc7273))
+
+@Composable
+internal fun CategoryLabel(catalog: LibraryCatalog, name: String) {
+	val style = catalog.categoryStyle(name)
+	val glyph = style.substringBefore('|').ifBlank { "●" }
+	val shade = categoryColors[style.substringAfter('|', "")]
+	Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+		if (style.isNotBlank() && style != "|") Text("$glyph ", color = shade ?: LocalContentColor.current)
+		Text(name)
+	}
 }

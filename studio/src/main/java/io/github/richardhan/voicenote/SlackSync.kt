@@ -19,7 +19,7 @@ internal fun Context.enqueueSlack(file: File, message: String, grant: String? = 
 	val generation = slackPrefs().getString("generation", null) ?: return
 	val dir = File(noBackupFilesDir, "slack-outbox").apply { mkdirs() }
 	val payload = File(dir, UUID.randomUUID().toString())
-	writeSidecar(payload, message)
+	writeSidecar(payload, if (slackPrefs().getBoolean("mask", false)) maskSlackText(message) else message)
 	val work = OneTimeWorkRequestBuilder<SlackWorker>().setInputData(workDataOf("id" to payload.name, "file" to file.name, "generation" to generation, "grant" to grant, "kind" to kind))
 		.setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).addTag("slack-outbox").build()
 	WorkManager.getInstance(this).enqueueUniqueWork("slack/$generation/${file.name}", ExistingWorkPolicy.APPEND_OR_REPLACE, work)
@@ -51,7 +51,8 @@ class SlackWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 			val secret = ConnectionVault(context, "studio-slack").load() ?: return@withContext Result.failure()
 			if (secret.getString("generation") != generation) { payload.delete(); return@withContext Result.success() }
 			val url = requireNotNull(slackHook(secret.getString("hook"))).toURL()
-			val chunks = payload.readText().chunked(2800)
+			val body = payload.readText()
+			val chunks = if (prefs.getBoolean("mask", false)) maskSlackText(body).chunked(2800) else body.chunked(2800)
 			for (i in prefs.getInt(cursor, 0) until chunks.size) {
 				currentCoroutineContext().ensureActive()
 				if (!approved()) { payload.delete(); return@withContext Result.success() }

@@ -41,6 +41,10 @@ class AmrImportTest {
 		val imported = library.listFiles()!!.single()
 		assertEquals(extension, imported.extension)
 		assertArrayEquals(source.readBytes(), imported.readBytes())
+		val edited = kotlinx.coroutines.runBlocking { saveClip(imported, listOf(ClipSpan(200, 500)), "result") }
+		assertEquals(extension, edited.extension)
+		assertEquals(header.toByteArray().size.toLong() + 15L * (payloadSize + 1), edited.length())
+		assertArrayEquals(source.readBytes(), imported.readBytes())
 		val extractor = MediaExtractor()
 		try {
 			extractor.setDataSource(imported.path)

@@ -21,6 +21,30 @@ internal fun transcriptPassages(text: String) = text.lineSequence().map(String::
 internal fun sourceNumbers(answer: String, count: Int) = Regex("""\[(\d+)]""").findAll(answer)
 	.mapNotNull { it.groupValues[1].toIntOrNull() }.filter { it in 1..count }.distinct().toList()
 
+internal fun checkedChatSources(answer: String, passages: List<String>): Pair<List<Int>, Boolean> {
+	val references = Regex("""\[(\d+)]""")
+	val tokens = Regex("""[\p{IsHan}]+|[\p{L}\p{N}]{2,}""")
+	val accepted = linkedSetOf<Int>()
+	var uncertain = false
+	var previous = 0
+	var claim = ""
+	for (match in references.findAll(answer)) {
+		val text = answer.substring(previous, match.range.first).trim()
+		if (text.isNotBlank()) claim = text.trimEnd('.', '。', '！', '!').substringAfterLast('。').substringAfterLast('\n')
+		previous = match.range.last + 1
+		val index = match.groupValues[1].toIntOrNull()
+		val passage = index?.let { passages.getOrNull(it - 1) }
+		val supports = passage != null && tokens.findAll(claim).any { token ->
+			val word = token.value
+			if (Character.UnicodeScript.of(word.codePointAt(0)) == Character.UnicodeScript.HAN)
+				word.windowed(2).any { passage.contains(it) }
+			else word.lowercase() !in setOf("the", "and", "of", "is", "to", "in") && passage.contains(word, ignoreCase = true)
+		}
+		if (supports && index != null) accepted += index else uncertain = true
+	}
+	return accepted.toList() to (uncertain || accepted.isEmpty())
+}
+
 internal fun chatFile(audio: File, transcript: String) =
 	File(audio.parentFile, audio.name + "." + transcriptDigest(transcript).toHexString() + ".chat")
 
@@ -83,7 +107,9 @@ internal fun TranscriptChat(file: File, transcript: String, speech: SpeechConnec
 				val answer = turn.getString("answer")
 				SelectionContainer { Text(answer) }
 				val passages = if (turn.has("sourceLength")) remember(transcript, turn.optInt("sourceLength")) { transcriptPassages(transcript.take(turn.optInt("sourceLength").coerceAtLeast(0))) } else fullPassages
-				for (n in sourceNumbers(answer, passages.size)) {
+				val refs = remember(answer, passages) { checkedChatSources(answer, passages) }
+				if (refs.second) Text(stringResource(R.string.source_unverified), color = MaterialTheme.colorScheme.error)
+				for (n in refs.first) {
 					val passage = passages[n - 1]
 					Text("[$n] " + passage, style = MaterialTheme.typography.bodySmall)
 					val segment = currentTiming.singleOrNull { passage in it.text }

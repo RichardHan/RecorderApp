@@ -30,12 +30,13 @@ internal class LiveCapture(private val temp: File) {
 	val published = CompletableDeferred<Boolean>()
 
 	@SuppressLint("MissingPermission")
-	fun start() {
+	fun start(preferred: AudioDeviceInfo? = null) {
 		val minimum = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
 		require(minimum > 0)
 		val mic = AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(16384, minimum * 2))
 		source = mic
 		check(mic.state == AudioRecord.STATE_INITIALIZED)
+		if (preferred != null) check(mic.setPreferredDevice(preferred))
 		mic.startRecording()
 		check(mic.recordingState == AudioRecord.RECORDSTATE_RECORDING)
 		running = true

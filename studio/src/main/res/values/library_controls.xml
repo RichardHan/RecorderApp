@@ -1,0 +1,30 @@
+<resources>
+	<string name="order_date">Date created</string>
+	<string name="order_duration">Duration</string>
+	<string name="order_size">File size</string>
+	<string name="order_up">Ascending</string>
+	<string name="order_down">Descending</string>
+	<string name="day_today">Today</string>
+	<string name="day_yesterday">Yesterday</string>
+	<string name="day_week">This week</string>
+	<string name="day_month">This month</string>
+	<string name="day_last_month">Last month</string>
+	<string name="day_year">This year</string>
+	<string name="stereo_capture">Stereo recording</string>
+	<string name="collect_context">Save device status with recordings</string>
+	<string name="play_mute">Mute</string>
+	<string name="play_repeat">Repeat</string>
+	<string name="play_skip_silence">Skip silence during playback</string>
+	<string name="select_audio">Select recordings</string>
+	<string name="batch_trash">Move %1$d recordings to trash?</string>
+	<string name="search_recordings_all">Search recordings and transcripts</string>
+	<string name="bt_capture">Use connected Bluetooth microphone</string>
+	<string name="bt_unavailable">Bluetooth microphone unavailable. Connect a headset or turn off Bluetooth input.</string>
+	<string name="wallpaper_colors">System wallpaper colors</string>
+	<string name="last_played">Last played recording</string>
+	<string name="source_audio">Play source recording</string>
+	<string name="clip_from_playback">Clip from current position</string>
+	<string name="clip_from_marker">Clip around bookmark</string>
+	<string name="source_unverified">Answer has an unverified citation</string>
+	<string name="media_info">Audio file details</string>
+</resources>

@@ -21,6 +21,12 @@ internal class LibraryCatalog(context: Context) {
 		prefs.edit().putStringSet("categories", names).apply()
 	}
 
+	fun categoryStyle(name: String) = values["category-style/$name"].orEmpty()
+	fun decorate(name: String, style: String) {
+		val key = "category-style/$name"
+		if (style.isBlank()) { values.remove(key); prefs.edit().remove(key).apply() }
+		else { values[key] = style; prefs.edit().putString(key, style).apply() }
+	}
 	fun value(file: File, field: String) = values["${file.name}/$field"].orEmpty()
 
 	fun update(file: File, vararg fields: Pair<String, String>) {

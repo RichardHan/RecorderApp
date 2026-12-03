@@ -6,7 +6,10 @@ import android.app.Application
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import android.media.MediaPlayer
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.PlaybackException
+import androidx.media3.exoplayer.ExoPlayer
 import android.media.MediaRecorder
 import android.os.Build
 import android.os.SystemClock
@@ -16,6 +19,7 @@ import java.io.File
 internal data class FailedImport(val position: Int, val name: String?)
 internal data class BatchImportResult(val total: Int, val failures: List<FailedImport>)
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class RecordingLibrary(private val app: Application) {
 	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 	internal val names = StudioFileNames(app)
@@ -26,6 +30,16 @@ class RecordingLibrary(private val app: Application) {
 	internal var quality by mutableIntStateOf(settings.getInt("quality", 1).coerceIn(0, 2))
 		private set
 
+	private var bluetoothInput: BluetoothInput? = null
+	internal var bluetooth by mutableStateOf(settings.getBoolean("bluetooth", false))
+		private set
+	internal fun bluetooth(enabled: Boolean) { bluetooth = enabled; settings.edit().putBoolean("bluetooth", enabled).apply() }
+	internal var stereo by mutableStateOf(settings.getBoolean("stereo", false))
+		private set
+	internal fun stereo(enabled: Boolean) { stereo = enabled; settings.edit().putBoolean("stereo", enabled).apply() }
+	internal var collectContext by mutableStateOf(settings.getBoolean("collectContext", true))
+		private set
+	internal fun collectContext(enabled: Boolean) { collectContext = enabled; settings.edit().putBoolean("collectContext", enabled).apply() }
 	internal var callPause by mutableStateOf(settings.getBoolean("callPause", false))
 		private set
 	internal var tagLocation by mutableStateOf(settings.getBoolean("location", false))
@@ -204,7 +218,7 @@ class RecordingLibrary(private val app: Application) {
 	private val audioManager = requireNotNull(app.getSystemService(AudioManager::class.java))
 	private val playbackAttributes = AudioAttributes.Builder()
 		.setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
-	private var player: MediaPlayer? = null
+	private var player: ExoPlayer? = null
 	private var focus: AudioFocusRequest? = null
 	internal var playingFile by mutableStateOf<File?>(null)
 		private set
@@ -236,6 +250,19 @@ class RecordingLibrary(private val app: Application) {
 		if (started != 0L) captureMarkers.add(RecordingMarker(recordedDurationMs(), ""))
 	}
 
+	internal var repeatTrack by mutableStateOf(false)
+		private set
+	internal fun repeatTrack(enabled: Boolean) { repeatTrack = enabled; player?.repeatMode = if (enabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
+	internal var muted by mutableStateOf(false)
+		private set
+	internal fun mute(enabled: Boolean) { muted = enabled; val volume = if (enabled) 0f else 1f; player?.volume = volume }
+	internal var skipPlaybackSilence by mutableStateOf(settings.getBoolean("skipPlaybackSilence", false))
+		private set
+	internal fun skipPlaybackSilence(enabled: Boolean) {
+		skipPlaybackSilence = enabled
+		settings.edit().putBoolean("skipPlaybackSilence", enabled).apply()
+		player?.skipSilenceEnabled = enabled
+	}
 	internal var playbackPaused by mutableStateOf(false)
 		private set
 	internal var playbackDuration by mutableIntStateOf(0)
@@ -246,27 +273,24 @@ class RecordingLibrary(private val app: Application) {
 		private set
 
 	internal fun setSpeed(speed: Float) {
-		if (speed !in 0.5f..2f) return
+		if (speed !in 0.1f..2f) return
 		playbackSpeed = speed
 		settings.edit().putFloat("speed", speed).apply()
 		val session = player ?: return
-		if (playbackDuration > 0 && !playbackPaused) runCatching { session.playbackParams = session.playbackParams.setSpeed(speed) }
+		session.setPlaybackSpeed(speed)
 	}
 	internal fun pausePlayback(pause: Boolean) {
 		val session = player ?: return
 		if (playbackDuration <= 0 || pause == playbackPaused) return
 		try {
-			if (pause) session.pause() else {
-				session.playbackParams = session.playbackParams.setSpeed(playbackSpeed)
-				session.start()
-			}
+			if (pause) session.pause() else session.play()
 			playbackPaused = pause
 		} catch (_: RuntimeException) { playbackFailed() }
 	}
 	internal fun seekPlayback(ms: Long) {
 		if (playbackDuration <= 0) return
 		try {
-			player?.seekTo(ms.coerceIn(0L, playbackDuration.toLong()), MediaPlayer.SEEK_CLOSEST)
+			player?.seekTo(ms.coerceIn(0L, playbackDuration.toLong()))
 			seekRevision++
 		} catch (_: IllegalStateException) { playbackFailed() }
 	}
@@ -317,7 +341,9 @@ class RecordingLibrary(private val app: Application) {
 			for ((index, uri) in documents.withIndex()) {
 				val failure = withContext(Dispatchers.IO) {
 					try {
-						importDocument(app, directory, uri)
+						val imported = importDocument(app, directory, uri)
+						val name = app.sharedFileName(uri)?.takeIf { it.isNotBlank() }
+						if (name != null) withContext(Dispatchers.Main.immediate) { catalog.update(imported, "title" to name.substringBeforeLast('.', name), "sourceName" to name) }
 						null
 					} catch (e: CancellationException) {
 						throw e
@@ -337,6 +363,14 @@ class RecordingLibrary(private val app: Application) {
 		if (liveCapture != null || recorder != null) return
 		stopPlayback()
 		try {
+			val input = if (bluetooth) try {
+				BluetoothInput(app).also { bluetoothInput = it }.request()
+			} catch (_: Exception) {
+				runCatching { bluetoothInput?.close() }
+				bluetoothInput = null
+				message = R.string.bt_unavailable
+				return
+			} else null
 			val file = File.createTempFile("capture-", ".part", directory)
 			pending = file
 			this.localOnly = localOnly
@@ -357,7 +391,7 @@ class RecordingLibrary(private val app: Application) {
 				captureTarget = target
 				val live = LiveCapture(file)
 				liveCapture = live
-				live.start()
+				live.start(input)
 				started = SystemClock.elapsedRealtime()
 				message = 0
 				captureLocation = if (tagLocation) app.lastRecordingLocation() else null
@@ -402,9 +436,10 @@ class RecordingLibrary(private val app: Application) {
 			val session = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(app) else MediaRecorder()
 			recorder = session
 			session.setAudioSource(MediaRecorder.AudioSource.MIC)
+			if (input != null) check(session.setPreferredDevice(input))
 			session.setOutputFormat(format.container)
 			session.setAudioEncoder(format.encoder)
-			session.setAudioChannels(1)
+			session.setAudioChannels(if (stereo && format in setOf(CaptureFormat.AAC, CaptureFormat.OPUS)) 2 else 1)
 			session.setAudioSamplingRate(format.rate)
 			session.setAudioEncodingBitRate(format.bitrates[quality])
 			captureLocation = if (tagLocation) app.lastRecordingLocation() else null
@@ -486,7 +521,7 @@ class RecordingLibrary(private val app: Application) {
 				else -> "connected"
 			}
 			registerGenerated(saved, captureArtist)
-			catalog.update(saved, "startBattery" to startBattery?.toString().orEmpty(), "charged" to (startCharging || this.battery()?.isCharging == true).toString(), "network" to transport, "device" to listOf(Build.MANUFACTURER, Build.MODEL).joinToString(" "),
+			if (collectContext) catalog.update(saved, "startBattery" to startBattery?.toString().orEmpty(), "charged" to (startCharging || this.battery()?.isCharging == true).toString(), "network" to transport, "device" to listOf(Build.MANUFACTURER, Build.MODEL).joinToString(" "),
 				"battery" to battery?.takeIf { it in 0..100 }?.toString().orEmpty(),
 				"freeMiB" to (directory.usableSpace / 1048576).toString())
 			captureLocation?.let { catalog.update(saved, "location" to "${it.latitude}, ${it.longitude}") }
@@ -512,7 +547,7 @@ class RecordingLibrary(private val app: Application) {
 		stopPlayback()
 		if (wasPlaying && seekMs == null) return
 		try {
-			val session = MediaPlayer()
+			val session = ExoPlayer.Builder(app).build()
 			player = session
 			val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
 				.setAudioAttributes(playbackAttributes)
@@ -522,23 +557,27 @@ class RecordingLibrary(private val app: Application) {
 				}.build()
 			check(audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
 			focus = request
-			session.setAudioAttributes(playbackAttributes)
-			session.setOnPreparedListener {
-				if (player === it) try {
-					playbackDuration = it.duration.coerceAtLeast(0)
-					it.playbackParams = it.playbackParams.setSpeed(playbackSpeed)
-					if (seekMs != null) it.seekTo(seekMs.coerceIn(0L, it.duration.toLong().coerceAtLeast(0L)), MediaPlayer.SEEK_CLOSEST)
-					it.start()
-				} catch (_: RuntimeException) { playbackFailed() }
-			}
-			session.setOnCompletionListener { if (player === it) stopPlayback() }
-			session.setOnErrorListener { failed, _, _ ->
-				if (player === failed) playbackFailed()
-				true
-			}
-			session.setDataSource(file.absolutePath)
-			session.prepareAsync()
+			session.addListener(object : Player.Listener {
+				override fun onPlaybackStateChanged(state: Int) {
+					if (player !== session) return
+					when (state) {
+						Player.STATE_READY -> {
+							playbackDuration = session.duration.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+							runCatching { app.rememberPlayed(file) }
+						}
+						Player.STATE_ENDED -> stopPlayback()
+					}
+				}
+				override fun onPlayerError(error: PlaybackException) { if (player === session) playbackFailed() }
+			})
+			session.volume = if (muted) 0f else 1f
+			session.repeatMode = if (repeatTrack) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+			session.skipSilenceEnabled = skipPlaybackSilence
+			session.setPlaybackSpeed(playbackSpeed)
+			session.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)), seekMs?.coerceAtLeast(0L) ?: 0L)
 			playingFile = file
+			session.prepare()
+			session.play()
 			message = 0
 		} catch (_: Exception) {
 			playbackFailed()
@@ -574,6 +613,8 @@ class RecordingLibrary(private val app: Application) {
 		captureMarkers.clear()
 		captureLocation = null
 		runCatching { recorder?.release() }
+		runCatching { bluetoothInput?.close() }
+		bluetoothInput = null
 		recorder = null
 		pending?.delete()
 		pending = null

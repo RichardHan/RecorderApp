@@ -1,0 +1,30 @@
+<resources>
+	<string name="order_date">Oluşturulma tarihi</string>
+	<string name="order_duration">Süre</string>
+	<string name="order_size">Dosya boyutu</string>
+	<string name="order_up">Artan</string>
+	<string name="order_down">Azalan</string>
+	<string name="day_today">Bugün</string>
+	<string name="day_yesterday">Dün</string>
+	<string name="day_week">Bu hafta</string>
+	<string name="day_month">Bu ay</string>
+	<string name="day_last_month">Geçen ay</string>
+	<string name="day_year">Bu yıl</string>
+	<string name="stereo_capture">Stereo kayıt</string>
+	<string name="collect_context">Cihaz durumunu kayıtla birlikte sakla</string>
+	<string name="play_mute">Sessize al</string>
+	<string name="play_repeat">Yinele</string>
+	<string name="play_skip_silence">Oynatırken sessizliği atla</string>
+	<string name="select_audio">Kayıtları seç</string>
+	<string name="batch_trash">%1$d kayıt çöp kutusuna taşınsın mı?</string>
+	<string name="search_recordings_all">Kayıtları ve dökümleri ara</string>
+	<string name="bt_capture">Bağlı Bluetooth mikrofonunu kullan</string>
+	<string name="bt_unavailable">Bluetooth mikrofonu kullanılamıyor. Bir kulaklık bağlayın veya Bluetooth girişini kapatın.</string>
+	<string name="wallpaper_colors">Duvar kağıdı renkleri</string>
+	<string name="last_played">Son oynatılan kayıt</string>
+	<string name="source_audio">Kaynak kaydı oynat</string>
+	<string name="clip_from_playback">Geçerli konumdan klip oluştur</string>
+	<string name="clip_from_marker">Yer imi çevresinden klip oluştur</string>
+	<string name="source_unverified">Yanıtta doğrulanmamış bir alıntı var</string>
+	<string name="media_info">Ses dosyası ayrıntıları</string>
+</resources>

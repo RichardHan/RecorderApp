@@ -22,11 +22,20 @@ internal fun PlaybackControls(library: RecordingLibrary) {
 		enabled = duration > 0, onValueChange = { drag = it }, onValueChangeFinished = { drag?.let { library.seekPlayback(it.toLong()) }; drag = null })
 	FlowRow {
 		TextButton(onClick = { library.pausePlayback(!library.playbackPaused) }) { Text(stringResource(if (library.playbackPaused) R.string.play else R.string.pause_playback)) }
+		TextButton(onClick = { library.seekPlayback(library.playbackPosition() - 1000) }) { Text("−1 s") }
+		TextButton(onClick = { library.seekPlayback(library.playbackPosition() + 1000) }) { Text("+1 s") }
+		FilterChip(selected = library.muted, onClick = { library.mute(!library.muted) }, label = { Text(stringResource(R.string.play_mute)) })
+		FilterChip(selected = library.repeatTrack, onClick = { library.repeatTrack(!library.repeatTrack) }, label = { Text(stringResource(R.string.play_repeat)) })
+		FilterChip(selected = library.skipPlaybackSilence, onClick = { library.skipPlaybackSilence(!library.skipPlaybackSilence) }, label = { Text(stringResource(R.string.play_skip_silence)) })
 		var open by remember { mutableStateOf(false) }
 		Box {
 			TextButton(onClick = { open = true }) { Text("${library.playbackSpeed}×") }
 			DropdownMenu(open, { open = false }) {
-				for (speed in listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)) DropdownMenuItem(text = { Text("${speed}×") }, onClick = {
+				for (step in listOf(-1, 1)) {
+					val adjusted = ((library.playbackSpeed * 10).toInt() + step).coerceIn(1, 20) / 10f
+					DropdownMenuItem(text = { Text(if (step < 0) "−0.1×" else "+0.1×") }, onClick = { library.setSpeed(adjusted); open = false })
+				}
+				for (speed in listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)) DropdownMenuItem(text = { Text("${speed}×") }, onClick = {
 					library.setSpeed(speed); open = false
 				})
 			}

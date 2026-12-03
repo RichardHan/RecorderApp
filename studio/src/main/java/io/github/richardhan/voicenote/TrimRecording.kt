@@ -42,10 +42,41 @@ internal suspend fun saveClip(file: File, spans: List<ClipSpan>, stem: String): 
 	try {
 		extractor.setDataSource(file.path)
 		val format = extractor.selectAacTrack()
-		val extension = if (format == null) "wav" else "m4a"
+		val amrTrack = if (format != null) null else (0 until extractor.trackCount).firstOrNull {
+			extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME) in setOf(MediaFormat.MIMETYPE_AUDIO_AMR_NB, MediaFormat.MIMETYPE_AUDIO_AMR_WB)
+		}
+		val extension = when {
+			format != null -> "m4a"
+			amrTrack == null -> "wav"
+			extractor.getTrackFormat(amrTrack).getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_AUDIO_AMR_WB -> "awb"
+			else -> "amr"
+		}
 		val target = File(file.parentFile, "$stem.$extension")
 		if (format == null) {
-			writePcmClip(file, temp, spans)
+			if (amrTrack == null) writePcmClip(file, temp, spans)
+			else {
+				extractor.selectTrack(amrTrack)
+				temp.outputStream().buffered().use { out ->
+					out.write((if (extension == "awb") "#!AMR-WB\n" else "#!AMR\n").toByteArray(Charsets.US_ASCII))
+					val sample = ByteBuffer.allocate(8192)
+					var wrote = false
+					for (span in spans) {
+						extractor.seekTo(span.start * 1000L, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+						while (extractor.sampleTime in 0 until span.end * 1000L) {
+							currentCoroutineContext().ensureActive()
+							if (extractor.sampleTime >= span.start * 1000L) {
+								sample.clear()
+								val size = extractor.readSampleData(sample, 0)
+								require(size in 1..sample.capacity())
+								out.write(sample.array(), 0, size)
+								wrote = true
+							}
+							if (!extractor.advance()) break
+						}
+					}
+					require(wrote)
+				}
+			}
 			java.nio.file.Files.move(temp.toPath(), target.toPath())
 			return target
 		}
@@ -88,7 +119,9 @@ internal suspend fun RecordingLibrary.saveEditedClip(file: File, output: List<Cl
 	val defaults = names.defaults()
 	val artist = withContext(Dispatchers.Main.immediate) { catalog.value(file, "artist").ifBlank { defaults.artist } }
 	val edited = withContext(Dispatchers.IO) { saveClip(file, output, names.nextStem(requireNotNull(file.parentFile), defaults, clip = true)) }
-	withContext(Dispatchers.Main.immediate) { registerGenerated(edited, artist); refresh() }
+	withContext(Dispatchers.Main.immediate) { registerGenerated(edited, artist)
+		catalog.update(edited, "clipSource" to file.name, "clipStart" to output.first().start.toString())
+		refresh() }
 	return edited
 }
 
@@ -96,7 +129,9 @@ internal suspend fun RecordingLibrary.saveEditedClip(file: File, output: List<Cl
 internal fun TrimAction(file: File, library: RecordingLibrary) {
 	if (file.extension !in audioTypes) return
 	var open by rememberSaveable { mutableStateOf(false) }
+	var initialMs by rememberSaveable { mutableLongStateOf(0) }
 	TextButton(enabled = library.started == 0L, onClick = {
+		initialMs = if (library.playingFile == file) library.playbackPosition() else 0
 		library.stopPlayback()
 		open = true
 	}) { Text(stringResource(R.string.trim)) }
@@ -158,6 +193,19 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 		text = {
 			Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 				PlaybackWaveform(file, duration, sliderEnd.toLong(), sliderStart.toLong())
+				if (editable) {
+					TextButton(onClick = { startText = formatClipTime(initialMs.coerceAtMost(duration.toLong()).toInt()); endInput = formatClipTime((initialMs + 30000).coerceAtMost(duration.toLong()).toInt()) }) { Text(stringResource(R.string.clip_from_playback)) }
+					var bookmarks by remember { mutableStateOf(false) }
+					val markers = library.catalog.markers(file)
+					if (markers.isNotEmpty()) {
+						TextButton(onClick = { bookmarks = !bookmarks }) { Text(stringResource(R.string.clip_from_marker)) }
+						if (bookmarks) for (marker in markers) TextButton(onClick = {
+							startText = formatClipTime((marker.ms - 15000).coerceIn(0L, duration.toLong()).toInt())
+							endInput = formatClipTime((marker.ms + 15000).coerceIn(0L, duration.toLong()).toInt())
+							bookmarks = false
+						}) { Text(formatClipTime(marker.ms.toInt()) + " " + marker.label) }
+					}
+				}
 				RangeSlider(
 					value = sliderStart.toFloat()..sliderEnd.toFloat(),
 					valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
@@ -194,7 +242,7 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 					TextButton(enabled = editable && step + 1 < history.size, onClick = { step++ }) { Text(stringResource(R.string.redo)) }
 				}
 				if (step > 0) Text(spans.joinToString(" · ") { formatClipTime(it.start) + "–" + formatClipTime(it.end) })
-				if (file.extension != "m4a") Text(stringResource(R.string.clip_pcm_note))
+				if (file.extension !in setOf("amr", "awb", "3gp", "m4a", "aac")) Text(stringResource(R.string.clip_pcm_note))
 
 				if (error != 0) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
 			}

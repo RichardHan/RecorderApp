@@ -1,0 +1,30 @@
+<resources>
+	<string name="order_date">তৈরির তারিখ</string>
+	<string name="order_duration">সময়কাল</string>
+	<string name="order_size">ফাইলের আকার</string>
+	<string name="order_up">ঊর্ধ্বক্রম</string>
+	<string name="order_down">নিম্নক্রম</string>
+	<string name="day_today">আজ</string>
+	<string name="day_yesterday">গতকাল</string>
+	<string name="day_week">এই সপ্তাহ</string>
+	<string name="day_month">এই মাস</string>
+	<string name="day_last_month">গত মাস</string>
+	<string name="day_year">এই বছর</string>
+	<string name="stereo_capture">স্টেরিও রেকর্ডিং</string>
+	<string name="collect_context">রেকর্ডিংয়ের সাথে ডিভাইসের অবস্থা সংরক্ষণ করুন</string>
+	<string name="play_mute">নিঃশব্দ</string>
+	<string name="play_repeat">পুনরাবৃত্তি</string>
+	<string name="play_skip_silence">চালানোর সময় নীরব অংশ এড়িয়ে যান</string>
+	<string name="select_audio">রেকর্ডিং নির্বাচন করুন</string>
+	<string name="batch_trash">%1$dটি রেকর্ডিং ট্র্যাশে পাঠাবেন?</string>
+	<string name="search_recordings_all">রেকর্ডিং ও প্রতিলিপি খুঁজুন</string>
+	<string name="bt_capture">সংযুক্ত ব্লুটুথ মাইক্রোফোন ব্যবহার করুন</string>
+	<string name="bt_unavailable">ব্লুটুথ মাইক্রোফোন উপলভ্য নয়। হেডসেট সংযোগ করুন বা ব্লুটুথ ইনপুট বন্ধ করুন।</string>
+	<string name="wallpaper_colors">ওয়ালপেপারের রং</string>
+	<string name="last_played">শেষ চালানো রেকর্ডিং</string>
+	<string name="source_audio">মূল রেকর্ডিং চালান</string>
+	<string name="clip_from_playback">বর্তমান অবস্থান থেকে ক্লিপ তৈরি করুন</string>
+	<string name="clip_from_marker">বুকমার্কের চারপাশে ক্লিপ তৈরি করুন</string>
+	<string name="source_unverified">উত্তরে একটি অযাচাইকৃত সূত্র আছে</string>
+	<string name="media_info">অডিও ফাইলের বিবরণ</string>
+</resources>

@@ -170,7 +170,7 @@ class SpeechConnection internal constructor(
 				followSpeechForHighlights = it.optBoolean("followSpeechForHighlights")
 				highlightPrompt = it.optString("highlightPrompt")
 				cloudFirst = it.optBoolean("cloudFirst")
-				firstHighlightSeconds = it.optInt("first", 0).coerceIn(0,600)
+				firstHighlightSeconds = it.optInt("first", 0).coerceIn(0,1800)
 				correctLive = it.optBoolean("correctLive")
 				offlineSupplement = it.optBoolean("offlineSupplement", true)
 				refineBoundaries = it.optBoolean("refineBoundaries", true)

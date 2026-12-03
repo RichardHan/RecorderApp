@@ -1,0 +1,30 @@
+<resources>
+	<string name="order_date">作成日</string>
+	<string name="order_duration">長さ</string>
+	<string name="order_size">ファイルサイズ</string>
+	<string name="order_up">昇順</string>
+	<string name="order_down">降順</string>
+	<string name="day_today">今日</string>
+	<string name="day_yesterday">昨日</string>
+	<string name="day_week">今週</string>
+	<string name="day_month">今月</string>
+	<string name="day_last_month">先月</string>
+	<string name="day_year">今年</string>
+	<string name="stereo_capture">ステレオ録音</string>
+	<string name="collect_context">録音に端末の状態を記録</string>
+	<string name="play_mute">消音</string>
+	<string name="play_repeat">リピート</string>
+	<string name="play_skip_silence">再生時に無音をスキップ</string>
+	<string name="select_audio">録音を選択</string>
+	<string name="batch_trash">録音 %1$d 件をゴミ箱に移動しますか？</string>
+	<string name="search_recordings_all">録音名と文字起こしを検索</string>
+	<string name="bt_capture">接続済みの Bluetooth マイクを使用</string>
+	<string name="bt_unavailable">Bluetooth マイクを接続するか、Bluetooth 入力をオフにしてください。</string>
+	<string name="wallpaper_colors">システムの壁紙の色</string>
+	<string name="last_played">前回再生した録音</string>
+	<string name="source_audio">元の録音を再生</string>
+	<string name="clip_from_playback">再生位置から切り出す</string>
+	<string name="clip_from_marker">ブックマークの前後を切り出す</string>
+	<string name="source_unverified">回答に未確認の引用があります</string>
+	<string name="media_info">音声ファイル情報</string>
+</resources>

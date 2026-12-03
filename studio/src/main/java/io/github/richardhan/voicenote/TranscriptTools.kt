@@ -15,6 +15,8 @@ private val words = Regex("""[\p{IsHan}\p{IsHiragana}\p{IsKatakana}]|[\p{L}\p{N}
 private val identifiers = Regex("""[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<![A-Za-z0-9])[A-Za-z][12]\d{8}(?!\d)|(?<!\d)(?:\+?\d[ ().-]?){8,19}(?!\d)""")
 internal fun cleanTranscript(text: String) = text.lines().map { it.trim().replace(Regex("[\\t ]+"), " ") }
 	.fold(mutableListOf<String>()) { lines, line -> lines.apply { if (line.isNotBlank() || lastOrNull()?.isNotBlank() == true) add(line) } }.joinToString("\n").trim()
+// Keep offsets stable when a queued Slack message resumes after a rate limit.
+internal fun maskSlackText(text: String) = identifiers.replace(text) { "•".repeat(it.value.length) }
 internal fun maskIdentifiers(text: String) = identifiers.replace(text, "[…]")
 internal fun pace(text: String, durationMs: Long): Int? {
 	if (durationMs <= 0 || text.isBlank()) return null

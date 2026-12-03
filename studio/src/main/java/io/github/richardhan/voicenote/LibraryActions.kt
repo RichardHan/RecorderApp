@@ -39,7 +39,7 @@ internal fun LibraryFilters(library: RecordingLibrary, category: String, select:
 			TextButton(onClick = { menu = true }) { Text(category.ifEmpty { stringResource(R.string.all_categories) }) }
 			DropdownMenu(menu, { menu = false }) {
 				for (label in listOf("") + (library.catalog.categoryNames + library.files.map { library.catalog.value(it, "category") }).filter(String::isNotBlank).distinct().sorted()) {
-					DropdownMenuItem(text = { Text(label.ifEmpty { stringResource(R.string.all_categories) }) }, onClick = { select(label); menu = false })
+					DropdownMenuItem(text = { if (label.isEmpty()) Text(stringResource(R.string.all_categories)) else CategoryLabel(library.catalog, label) }, onClick = { select(label); menu = false })
 				}
 			}
 		}
@@ -93,6 +93,12 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 	val markers = catalog.markers(file)
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(catalog.title(file)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
+			val original = library.files.firstOrNull { it.name == catalog.value(file, "clipSource") }
+			if (original != null) TextButton(onClick = { context.playRecording(original, catalog.value(file, "clipStart").toLongOrNull() ?: 0L) }) { Text(stringResource(R.string.source_audio)) }
+			for (clip in library.files.filter { catalog.value(it, "clipSource") == file.name }) {
+				TextButton(onClick = { context.playRecording(clip) }) { Text("▶ " + catalog.title(clip)) }
+			}
+			AudioFileDetails(file)
 			catalog.value(file, "artist").takeIf(String::isNotBlank)?.let { Text(stringResource(R.string.naming_artist_value, it)) }
 			if (catalog.value(file, "artistTag") == "failed") Text(stringResource(R.string.naming_tag_failed))
 			val free = catalog.value(file, "freeMiB").toLongOrNull()
@@ -136,7 +142,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 						if (file.extension == "youtube") send.setType("text/plain").putExtra(Intent.EXTRA_TEXT, file.readText())
 						else {
 							applyArtistTag(context, file)
-							val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
+							val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file, catalog.title(file).replace('/', '_') + "." + file.extension)
 							send.setType(audioTypes.getValue(file.extension)).putExtra(Intent.EXTRA_STREAM, uri)
 							send.clipData = ClipData.newRawUri(file.name, uri)
 							send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

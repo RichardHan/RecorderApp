@@ -1,0 +1,30 @@
+<resources>
+	<string name="order_date">创建日期</string>
+	<string name="order_duration">时长</string>
+	<string name="order_size">文件大小</string>
+	<string name="order_up">升序</string>
+	<string name="order_down">降序</string>
+	<string name="day_today">今天</string>
+	<string name="day_yesterday">昨天</string>
+	<string name="day_week">本周</string>
+	<string name="day_month">本月</string>
+	<string name="day_last_month">上个月</string>
+	<string name="day_year">今年</string>
+	<string name="stereo_capture">立体声录音</string>
+	<string name="collect_context">随录音保存设备状态</string>
+	<string name="play_mute">静音</string>
+	<string name="play_repeat">重复</string>
+	<string name="play_skip_silence">播放时跳过静音</string>
+	<string name="select_audio">多选录音</string>
+	<string name="batch_trash">将 %1$d 条录音移到回收站？</string>
+	<string name="search_recordings_all">搜索录音名称和转写稿</string>
+	<string name="bt_capture">使用已连接的蓝牙麦克风</string>
+	<string name="bt_unavailable">找不到蓝牙麦克风，请连接耳机或关闭蓝牙输入。</string>
+	<string name="wallpaper_colors">系统壁纸配色</string>
+	<string name="last_played">上次播放的录音</string>
+	<string name="source_audio">播放源录音</string>
+	<string name="clip_from_playback">从播放位置剪辑</string>
+	<string name="clip_from_marker">从书签前后剪辑</string>
+	<string name="source_unverified">回答中有无法核实的引用</string>
+	<string name="media_info">音频文件规格</string>
+</resources>

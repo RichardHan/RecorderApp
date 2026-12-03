@@ -23,7 +23,7 @@ internal fun AdvancedAiSettings(speech: SpeechConnection) {
 	SecondsField(R.string.ai_live_interval, speech.liveSeconds, 15..600) { speech.liveSeconds = it }
 	SecondsField(R.string.ai_overlap, speech.overlapSeconds, 0..5) { speech.overlapSeconds = it }
 	SecondsField(R.string.meeting_live_highlights, speech.highlightSeconds, 15..600) { speech.highlightSeconds = it }
-	SecondsField(R.string.ai_first, speech.firstHighlightSeconds, 0..600) { speech.firstHighlightSeconds = it }
+	SecondsField(R.string.ai_first, speech.firstHighlightSeconds, 0..1800) { speech.firstHighlightSeconds = it }
 	OutlinedTextField(speech.highlightPrompt, { speech.highlightPrompt = it }, label = { Text(stringResource(R.string.ai_highlight_prompt)) })
 	if (speech.highlightPrompt.isNotEmpty()) TextButton(onClick = { speech.highlightPrompt = "" }) { Text(stringResource(R.string.ai_restore_prompt)) }
 	FilterChip(selected = speech.followSpeechForHighlights, onClick = { speech.followSpeechForHighlights = !speech.followSpeechForHighlights }, label = { Text(stringResource(R.string.ai_highlight_connection)) })

@@ -25,7 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 internal enum class Appearance(@param:StringRes val label: Int) {
-	System(R.string.theme_system), Light(R.string.theme_light), Dark(R.string.theme_dark)
+	System(R.string.theme_system), Light(R.string.theme_light), Dark(R.string.theme_dark), Wallpaper(R.string.wallpaper_colors)
 }
 
 @Composable
@@ -36,7 +36,7 @@ internal fun ComponentActivity.StudioTheme(content: @Composable (Appearance, (Ap
 		mutableStateOf(Appearance.entries.firstOrNull { it.name == stored } ?: Appearance.System)
 	}
 	val dark = when (appearance) {
-		Appearance.System -> isSystemInDarkTheme()
+		Appearance.System, Appearance.Wallpaper -> isSystemInDarkTheme()
 		Appearance.Dark -> true
 		Appearance.Light -> false
 	}
@@ -44,7 +44,10 @@ internal fun ComponentActivity.StudioTheme(content: @Composable (Appearance, (Ap
 		val bars = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT) { dark }
 		enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
 	}
-	MaterialTheme(colorScheme = if (dark) studioDarkColors else studioLightColors) {
+	val colors = if (appearance == Appearance.Wallpaper && android.os.Build.VERSION.SDK_INT >= 31) {
+		if (dark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
+	} else if (dark) studioDarkColors else studioLightColors
+	MaterialTheme(colorScheme = colors) {
 		content(appearance) { choice ->
 			appearance = choice
 			preferences.edit().putString("mode", choice.name).apply()
@@ -81,7 +84,7 @@ internal fun StudioHeading(label: Int, appearance: Appearance, choose: (Appearan
 	if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(title) },
 		text = {
 			Column(Modifier.selectableGroup()) {
-				Appearance.entries.forEach { mode ->
+				Appearance.entries.filter { it != Appearance.Wallpaper || android.os.Build.VERSION.SDK_INT >= 31 }.forEach { mode ->
 					Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
 						selected = appearance == mode, role = Role.RadioButton,
 						onClick = { choose(mode); open = false }

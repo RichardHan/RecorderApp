@@ -117,7 +117,7 @@ internal fun LibraryReview(library: RecordingLibrary, speech: SpeechConnection, 
 	TextButton(onClick = { open = true; combined = "" }) { Text(stringResource(if (candidates == null) R.string.library_review else R.string.ask_selected)) }
 	if (!open) return
 	var days by rememberSaveable { mutableIntStateOf(0) }
-	val files = (candidates ?: library.files).filter { it in library.files && (days == 0 || it.lastModified() >= System.currentTimeMillis() - days * 86400000L) }
+	val files = (candidates ?: library.files).filter { it in library.files && (days == 0 || it.lastModified() >= if (days == -1) java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() else System.currentTimeMillis() - days * 86400000L) }
 	val receipts by produceState(emptyMap<File, SavedTranscript>(), files, revision) {
 		value = withContext(Dispatchers.IO) { files.mapNotNull { file ->
 			val saved = loadSavedTranscript(file)
@@ -140,7 +140,7 @@ internal fun LibraryReview(library: RecordingLibrary, speech: SpeechConnection, 
 	val battery = context.getSystemService(BatteryManager::class.java)?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.library_review)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
-			FlowRow { for (n in listOf(0,7,30)) FilterChip(selected = days == n, onClick = { days = n; combined = ""; selection = arrayListOf() }, label = { Text(if (n == 0) stringResource(R.string.ai_all_dates) else stringResource(R.string.ai_days, n)) }) }
+			FlowRow { for (n in listOf(0,-1,7,30)) FilterChip(selected = days == n, onClick = { days = n; combined = ""; selection = arrayListOf() }, label = { Text(if (n == 0) stringResource(R.string.ai_all_dates) else if (n == -1) stringResource(R.string.day_today) else stringResource(R.string.ai_days, n)) }) }
 			Text(stats)
 			if (candidates == null) CollectionChatsPanel(collectionFile)
 			val recap = reviews.entries.joinToString("\n\n") { (file, data) ->

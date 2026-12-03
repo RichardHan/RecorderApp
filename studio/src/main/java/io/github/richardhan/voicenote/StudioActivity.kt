@@ -6,6 +6,8 @@ import android.os.BadParcelableException
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -110,6 +112,12 @@ class StudioActivity : ComponentActivity() {
 	}
 
 	private fun receiveShare(intent: Intent) {
+		if (intent.action == OPEN_LAST_PLAYED) {
+			destination = OPEN_LIBRARY
+			val last = getSharedPreferences("playback_shortcut", MODE_PRIVATE).getString("file", null)
+			library.files.firstOrNull { it.name == last }?.let { playRecording(it, 0L) }
+			return
+		}
 		if (intent.action == OPEN_RECORDER || intent.action == OPEN_LIBRARY) {
 			destination = intent.action
 			return
@@ -239,11 +247,28 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 	val query = input.trim()
 	var category by rememberSaveable { mutableStateOf("") }
 	var favorites by rememberSaveable { mutableStateOf(false) }
-	val visibleFiles = library.files.filter {
+	val prefs = remember { context.getSharedPreferences("library_order", 0) }
+	var order by remember { mutableStateOf(LibraryOrder.entries.firstOrNull { it.name == prefs.getString("order", null) } ?: LibraryOrder.Date) }
+	var ascending by remember { mutableStateOf(prefs.getBoolean("ascending", false)) }
+	var period by rememberSaveable { mutableStateOf(DateFilter.All) }
+	var selecting by rememberSaveable { mutableStateOf(false) }
+	var selected by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+	val candidates = library.files.filter {
 		(category.isEmpty() || library.catalog.value(it, "category") == category) &&
 			(!favorites || library.catalog.value(it, "favorite").isNotEmpty())
 	}
+	val names = candidates.associateWith(library.catalog::title)
+	val visibleFiles by produceState(candidates, names, order, ascending, period) {
+		value = withContext(Dispatchers.IO) {
+			val rows = names.map { (file, title) -> LibraryEntry(file, title, createdAt(file), file.length(),
+				if (order == LibraryOrder.Duration) recordingDurationMs(file) else null) }
+			arrangeRecordings(rows, order, ascending, period)
+		}
+	}
 	val hits = transcriptHits(visibleFiles, query, revision)
+	val named = if (query.isEmpty()) visibleFiles else visibleFiles.filter { file ->
+		names[file].orEmpty().contains(query, true) || file.name.contains(query, true) || library.catalog.value(file, "sourceName").contains(query, true)
+	}
 	library.files.firstOrNull { it.name == expanded }?.let { file ->
 		ModalBottomSheet(onDismissRequest = { expanded = null }) {
 			Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
@@ -273,7 +298,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 				modifier = Modifier.fillMaxWidth(), singleLine = true,
 				shape = RoundedCornerShape(28.dp),
 				leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
-				label = { Text(stringResource(R.string.search_transcripts)) },
+				label = { Text(stringResource(R.string.search_recordings_all)) },
 				trailingIcon = if (input.isEmpty()) null else ({
 					TextButton(onClick = { input = "" }) { Text(stringResource(R.string.clear_query)) }
 				})
@@ -287,15 +312,21 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 			if (imports || library.importing) { ImportActions(library); DeviceRecordings(library) }
 			if (filters) {
 				LibraryFilters(library, category, { category = it }, favorites) { favorites = !favorites }
+				LibraryOptions(order, ascending, period, { order = it; prefs.edit().putString("order", it.name).apply() },
+					{ ascending = !ascending; prefs.edit().putBoolean("ascending", ascending).apply() }, { period = it })
+				TextButton(onClick = { selecting = !selecting; selected = arrayListOf() }) { Text(stringResource(if (selecting) R.string.done else R.string.select_audio)) }
 				LibraryReview(library, speech, revision)
 			}
+			if (selecting) SelectedActions(library.files.filter { it.name in selected }, library) { selected = arrayListOf(); selecting = false }
 		}
-		when {
-			query.isEmpty() -> {
-				if (visibleFiles.isEmpty()) item { Text(stringResource(R.string.empty)) }
-				items(visibleFiles, key = { it.name }) { file ->
+		if (query.isEmpty() || named.isNotEmpty()) {
+				if (named.isEmpty()) item { Text(stringResource(R.string.empty)) }
+				items(named, key = { "audio/" + it.name }) { file ->
 					val playing = library.playingFile == file
 					Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+						if (selecting) Checkbox(file.name in selected, onCheckedChange = {
+							selected = ArrayList(if (it) selected + file.name else selected - file.name)
+						})
 						val action = stringResource(if (playing) R.string.stop_playback else R.string.play)
 						if (file.extension in audioTypes) FilledTonalIconButton(
 							onClick = { context.playRecording(file) }, enabled = library.started == 0L) {
@@ -307,6 +338,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 							Text(library.catalog.title(file), style = MaterialTheme.typography.titleMedium, maxLines = 2,
 								overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 							RecordingMetadata(file)
+							library.catalog.value(file, "category").takeIf(String::isNotBlank)?.let { CategoryLabel(library.catalog, it) }
 							AiRecordingStatus(file, revision)
 						}
 						IconButton(onClick = { expanded = file.name }) {
@@ -318,8 +350,9 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 					HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 				}
 			}
+		if (query.isNotEmpty()) when {
 			hits == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-			hits.isEmpty() -> item { Text(stringResource(R.string.no_matches)) }
+			hits.isEmpty() -> if (named.isEmpty()) item { Text(stringResource(R.string.no_matches)) }
 			else -> {
 				item { LibraryReview(library, speech, revision, hits.map { it.recording }) }
 				items(hits, key = { it.recording.name }) { hit -> SearchResult(hit) { selectedName = hit.recording.name } }

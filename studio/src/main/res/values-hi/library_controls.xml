@@ -1,0 +1,30 @@
+<resources>
+	<string name="order_date">बनाने की तारीख</string>
+	<string name="order_duration">अवधि</string>
+	<string name="order_size">फ़ाइल का आकार</string>
+	<string name="order_up">आरोही</string>
+	<string name="order_down">अवरोही</string>
+	<string name="day_today">आज</string>
+	<string name="day_yesterday">कल</string>
+	<string name="day_week">इस सप्ताह</string>
+	<string name="day_month">इस महीने</string>
+	<string name="day_last_month">पिछले महीने</string>
+	<string name="day_year">इस वर्ष</string>
+	<string name="stereo_capture">स्टीरियो रिकॉर्डिंग</string>
+	<string name="collect_context">रिकॉर्डिंग के साथ डिवाइस की स्थिति सहेजें</string>
+	<string name="play_mute">म्यूट</string>
+	<string name="play_repeat">दोहराएँ</string>
+	<string name="play_skip_silence">चलाते समय मौन छोड़ें</string>
+	<string name="select_audio">रिकॉर्डिंग चुनें</string>
+	<string name="batch_trash">%1$d रिकॉर्डिंग ट्रैश में भेजें?</string>
+	<string name="search_recordings_all">रिकॉर्डिंग और ट्रांसक्रिप्ट खोजें</string>
+	<string name="bt_capture">कनेक्टेड ब्लूटूथ माइक्रोफ़ोन का उपयोग करें</string>
+	<string name="bt_unavailable">ब्लूटूथ माइक्रोफ़ोन उपलब्ध नहीं है। हेडसेट जोड़ें या ब्लूटूथ इनपुट बंद करें।</string>
+	<string name="wallpaper_colors">वॉलपेपर के रंग</string>
+	<string name="last_played">पिछली चलाई गई रिकॉर्डिंग</string>
+	<string name="source_audio">मूल रिकॉर्डिंग चलाएँ</string>
+	<string name="clip_from_playback">मौजूदा स्थान से क्लिप बनाएँ</string>
+	<string name="clip_from_marker">बुकमार्क के आसपास क्लिप बनाएँ</string>
+	<string name="source_unverified">जवाब में एक अपुष्ट संदर्भ है</string>
+	<string name="media_info">ऑडियो फ़ाइल का विवरण</string>
+</resources>

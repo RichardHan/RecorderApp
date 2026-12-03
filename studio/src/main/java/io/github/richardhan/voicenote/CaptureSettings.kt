@@ -54,6 +54,19 @@ internal fun CaptureSettings(library: RecordingLibrary, modelInstalled: Boolean)
 			}
 		}
 	}
+	if (!library.liveReady && !library.liveEnabled && library.format in setOf(CaptureFormat.AAC, CaptureFormat.OPUS))
+		FilterChip(selected = library.stereo, onClick = { library.stereo(!library.stereo) }, label = { Text(stringResource(R.string.stereo_capture)) })
+	FilterChip(selected = library.collectContext, onClick = { library.collectContext(!library.collectContext) }, label = { Text(stringResource(R.string.collect_context)) })
+	val context = androidx.compose.ui.platform.LocalContext.current
+	val bluetoothPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
+		library.bluetooth(it)
+		if (!it) library.message = R.string.permission
+	}
+	FilterChip(selected = library.bluetooth, onClick = {
+		if (!library.bluetooth && android.os.Build.VERSION.SDK_INT >= 31 && context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+			bluetoothPermission.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
+		else library.bluetooth(!library.bluetooth)
+	}, label = { Text(stringResource(R.string.bt_capture)) })
 	RecordingContextOptions(library)
 	FileDefaultsPanel(library.names)
 	AndroidRecordingSettings()

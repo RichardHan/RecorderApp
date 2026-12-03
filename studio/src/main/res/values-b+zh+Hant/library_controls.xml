@@ -1,0 +1,30 @@
+<resources>
+	<string name="order_date">建立日期</string>
+	<string name="order_duration">時長</string>
+	<string name="order_size">檔案大小</string>
+	<string name="order_up">升冪</string>
+	<string name="order_down">降冪</string>
+	<string name="day_today">今天</string>
+	<string name="day_yesterday">昨天</string>
+	<string name="day_week">本週</string>
+	<string name="day_month">本月</string>
+	<string name="day_last_month">上個月</string>
+	<string name="day_year">今年</string>
+	<string name="stereo_capture">立體聲錄音</string>
+	<string name="collect_context">隨錄音保存裝置狀態</string>
+	<string name="play_mute">靜音</string>
+	<string name="play_repeat">重播</string>
+	<string name="play_skip_silence">播放時略過靜音</string>
+	<string name="select_audio">多選錄音</string>
+	<string name="batch_trash">將 %1$d 筆錄音移到垃圾桶？</string>
+	<string name="search_recordings_all">搜尋錄音名稱與逐字稿</string>
+	<string name="bt_capture">使用已連線的藍牙麥克風</string>
+	<string name="bt_unavailable">找不到藍牙麥克風，請連接耳機或關閉藍牙輸入。</string>
+	<string name="wallpaper_colors">系統桌布配色</string>
+	<string name="last_played">上次播放的錄音</string>
+	<string name="source_audio">播放來源錄音</string>
+	<string name="clip_from_playback">從播放位置剪片</string>
+	<string name="clip_from_marker">從書籤前後剪片</string>
+	<string name="source_unverified">回答中有無法核對的引用</string>
+	<string name="media_info">音檔規格</string>
+</resources>

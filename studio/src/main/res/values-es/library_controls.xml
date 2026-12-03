@@ -1,0 +1,30 @@
+<resources>
+	<string name="order_date">Fecha de creación</string>
+	<string name="order_duration">Duración</string>
+	<string name="order_size">Tamaño del archivo</string>
+	<string name="order_up">Ascendente</string>
+	<string name="order_down">Descendente</string>
+	<string name="day_today">Hoy</string>
+	<string name="day_yesterday">Ayer</string>
+	<string name="day_week">Esta semana</string>
+	<string name="day_month">Este mes</string>
+	<string name="day_last_month">Mes pasado</string>
+	<string name="day_year">Este año</string>
+	<string name="stereo_capture">Grabación estéreo</string>
+	<string name="collect_context">Guardar el estado del dispositivo con la grabación</string>
+	<string name="play_mute">Silenciar</string>
+	<string name="play_repeat">Repetir</string>
+	<string name="play_skip_silence">Omitir silencios al reproducir</string>
+	<string name="select_audio">Seleccionar grabaciones</string>
+	<string name="batch_trash">¿Mover %1$d grabaciones a la papelera?</string>
+	<string name="search_recordings_all">Buscar grabaciones y transcripciones</string>
+	<string name="bt_capture">Usar el micrófono Bluetooth conectado</string>
+	<string name="bt_unavailable">Micrófono Bluetooth no disponible. Conecta los auriculares o desactiva la entrada Bluetooth.</string>
+	<string name="wallpaper_colors">Colores del fondo de pantalla</string>
+	<string name="last_played">Última grabación reproducida</string>
+	<string name="source_audio">Reproducir grabación original</string>
+	<string name="clip_from_playback">Crear clip desde la posición actual</string>
+	<string name="clip_from_marker">Crear clip alrededor del marcador</string>
+	<string name="source_unverified">La respuesta contiene una cita sin verificar</string>
+	<string name="media_info">Detalles del archivo de audio</string>
+</resources>
