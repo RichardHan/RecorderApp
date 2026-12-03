@@ -27,4 +27,15 @@
 	<string name="clip_from_marker">Clip um Lesezeichen</string>
 	<string name="source_unverified">Antwort enthält einen ungeprüften Verweis</string>
 	<string name="media_info">Audiodateidetails</string>
+	<string name="transfer_library">Bibliotheks-ZIP aus RecorderApp importieren</string>
+	<string name="transfer_records">Importierte Besprechungsdaten</string>
+	<string name="person_names">Personennamen und Schreibweisen</string>
+	<string name="export_context">Titel, Zusammenfassung und Lesezeichen einfügen</string>
+	<string name="android_library">In der Android-Audiobibliothek speichern</string>
+	<string name="capture_guide">Aufnahmeanleitung anzeigen</string>
+	<string name="power_saving">Energiesparmodus</string>
+	<string name="mobile_data">Mobilfunk</string>
+	<string name="metered_connection">Getaktete Verbindung</string>
+	<string name="guide_microphone">Auf Aufnahme tippen und das Mikrofon zulassen. Im Hintergrund lässt sich die Aufnahme über die Benachrichtigung pausieren oder speichern.</string>
+	<string name="guide_next">Weiter</string>
 </resources>

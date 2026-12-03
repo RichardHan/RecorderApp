@@ -41,7 +41,7 @@ internal fun validateLegacyChat(body: String): JSONObject {
 
 private val legacyCue = Regex("""(?m)^\[(\d{2,}):(\d{2}):(\d{2})\.(\d{3})[–-](\d{2,}):(\d{2}):(\d{2})\.(\d{3})]$""")
 
-private fun legacyTiming(text: String): String? {
+internal fun legacyTiming(text: String): String? {
 	val normalized = text.replace("\r\n", "\n")
 	val rows = JSONArray()
 	for (block in normalized.split(Regex("\n[\t ]*\n"))) {

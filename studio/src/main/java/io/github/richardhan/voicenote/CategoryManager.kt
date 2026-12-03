@@ -45,7 +45,11 @@ internal fun CategoryManager(library: RecordingLibrary, onRenamed: (String, Stri
 }
 
 private val categoryColors = mapOf("blue" to androidx.compose.ui.graphics.Color(0xff639bd4), "green" to androidx.compose.ui.graphics.Color(0xff579878),
-	"orange" to androidx.compose.ui.graphics.Color(0xffd38752), "purple" to androidx.compose.ui.graphics.Color(0xffa382c1), "red" to androidx.compose.ui.graphics.Color(0xffcc7273))
+	"orange" to androidx.compose.ui.graphics.Color(0xffd38752), "purple" to androidx.compose.ui.graphics.Color(0xffa382c1), "red" to androidx.compose.ui.graphics.Color(0xffcc7273),
+	"yellow" to androidx.compose.ui.graphics.Color(0xffccad35), "amber" to androidx.compose.ui.graphics.Color(0xffc9a260), "lime" to androidx.compose.ui.graphics.Color(0xff91ab53),
+	"emerald" to androidx.compose.ui.graphics.Color(0xff48886b), "teal" to androidx.compose.ui.graphics.Color(0xff4a998c), "cyan" to androidx.compose.ui.graphics.Color(0xff479eac),
+	"sky" to androidx.compose.ui.graphics.Color(0xff67a9c5), "indigo" to androidx.compose.ui.graphics.Color(0xff7876c2), "violet" to androidx.compose.ui.graphics.Color(0xff9373b7),
+	"pink" to androidx.compose.ui.graphics.Color(0xffca83a3), "rose" to androidx.compose.ui.graphics.Color(0xffbd7184))
 
 @Composable
 internal fun CategoryLabel(catalog: LibraryCatalog, name: String) {

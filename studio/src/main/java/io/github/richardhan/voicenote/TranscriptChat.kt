@@ -40,7 +40,7 @@ internal fun checkedChatSources(answer: String, passages: List<String>): Pair<Li
 				word.windowed(2).any { passage.contains(it) }
 			else word.lowercase() !in setOf("the", "and", "of", "is", "to", "in") && passage.contains(word, ignoreCase = true)
 		}
-		if (supports && index != null) accepted += index else uncertain = true
+		if (supports) accepted += index else uncertain = true
 	}
 	return accepted.toList() to (uncertain || accepted.isEmpty())
 }

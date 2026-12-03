@@ -31,6 +31,9 @@ class RecordingLibrary(private val app: Application) {
 		private set
 
 	private var bluetoothInput: BluetoothInput? = null
+	internal var publicAudio by mutableStateOf(settings.getBoolean("publicAudio", false))
+		private set
+	internal fun publicAudio(enabled: Boolean) { publicAudio = enabled; settings.edit().putBoolean("publicAudio", enabled).apply() }
 	internal var bluetooth by mutableStateOf(settings.getBoolean("bluetooth", false))
 		private set
 	internal fun bluetooth(enabled: Boolean) { bluetooth = enabled; settings.edit().putBoolean("bluetooth", enabled).apply() }
@@ -182,6 +185,7 @@ class RecordingLibrary(private val app: Application) {
 			runCatching { app.enqueueSlack(file, text, grant, kind) }
 		}
 	}
+	private var startContext = ""
 	private var startBattery: Int? = null
 	private var startCharging = false
 	private fun battery() = app.getSystemService(android.os.BatteryManager::class.java)
@@ -294,7 +298,7 @@ class RecordingLibrary(private val app: Application) {
 			seekRevision++
 		} catch (_: IllegalStateException) { playbackFailed() }
 	}
-	internal fun playbackPosition(): Long = try { player?.currentPosition?.toLong() ?: 0L }
+	internal fun playbackPosition(): Long = try { player?.currentPosition ?: 0L }
 	catch (_: IllegalStateException) { 0L }
 	var message by mutableIntStateOf(0)
 	private fun savedFiles() = directory.listFiles().orEmpty()
@@ -374,6 +378,7 @@ class RecordingLibrary(private val app: Application) {
 			val file = File.createTempFile("capture-", ".part", directory)
 			pending = file
 			this.localOnly = localOnly
+			startContext = if (collectContext) app.recordingSnapshot() else ""
 			startBattery = battery()?.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
 			startCharging = battery()?.isCharging == true
 			val defaults = names.defaults()
@@ -497,6 +502,7 @@ class RecordingLibrary(private val app: Application) {
 	internal fun registerGenerated(file: File, artist: String) {
 		catalog.update(file, "generated" to "1", "artist" to artist)
 		if (artist.isNotBlank() && file.extension in artistTagFormats) enqueueArtistTag(app, file)
+		if (publicAudio) app.syncPublicAudio(file, add = true)
 	}
 
 	fun finish() {
@@ -521,7 +527,7 @@ class RecordingLibrary(private val app: Application) {
 				else -> "connected"
 			}
 			registerGenerated(saved, captureArtist)
-			if (collectContext) catalog.update(saved, "startBattery" to startBattery?.toString().orEmpty(), "charged" to (startCharging || this.battery()?.isCharging == true).toString(), "network" to transport, "device" to listOf(Build.MANUFACTURER, Build.MODEL).joinToString(" "),
+			if (collectContext) catalog.update(saved, "startContext" to startContext, "endContext" to app.recordingSnapshot(), "startBattery" to startBattery?.toString().orEmpty(), "charged" to (startCharging || this.battery()?.isCharging == true).toString(), "network" to transport, "device" to listOf(Build.MANUFACTURER, Build.MODEL).joinToString(" "),
 				"battery" to battery?.takeIf { it in 0..100 }?.toString().orEmpty(),
 				"freeMiB" to (directory.usableSpace / 1048576).toString())
 			captureLocation?.let { catalog.update(saved, "location" to "${it.latitude}, ${it.longitude}") }

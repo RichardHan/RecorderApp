@@ -9,6 +9,8 @@ internal class BluetoothInput(context: Context) : AutoCloseable {
 	private val audio = context.getSystemService(AudioManager::class.java)
 	private val previousMode = audio.mode
 	private var changed = false
+	@Suppress("DEPRECATION")
+	private val previousSco = audio.isBluetoothScoOn
 	private val previous = if (Build.VERSION.SDK_INT >= 31) audio.communicationDevice else null
 	@Suppress("DEPRECATION")
 	fun request(): AudioDeviceInfo {
@@ -23,8 +25,7 @@ internal class BluetoothInput(context: Context) : AutoCloseable {
 				?: audio.availableCommunicationDevices.firstOrNull(::headset)
 			check(output != null && audio.setCommunicationDevice(output))
 		} else {
-			audio.startBluetoothSco()
-			audio.isBluetoothScoOn = true
+			if (!previousSco) { audio.startBluetoothSco(); audio.isBluetoothScoOn = true }
 		}
 		return input
 	}
@@ -37,8 +38,7 @@ internal class BluetoothInput(context: Context) : AutoCloseable {
 			if (Build.VERSION.SDK_INT >= 31) {
 				if (previous == null || !audio.setCommunicationDevice(previous)) audio.clearCommunicationDevice()
 			} else {
-				audio.isBluetoothScoOn = false
-				audio.stopBluetoothSco()
+				if (!previousSco) { audio.isBluetoothScoOn = false; audio.stopBluetoothSco() }
 			}
 		} finally { audio.mode = previousMode }
 	}

@@ -110,6 +110,8 @@ class SpeechConnection internal constructor(
 	}
 	internal var protocol by mutableStateOf(SpeechProtocol.Multipart)
 	var vocabulary by mutableStateOf("")
+	var people by mutableStateOf("")
+	private val spellingHints get() = listOf(vocabulary, people.takeIf(String::isNotBlank)?.let { "Person names (spelling only when audible):\n$it" }.orEmpty()).filter(String::isNotBlank).joinToString("\n")
 	var segmentSeconds by mutableIntStateOf(DEFAULT_SEGMENT_SECONDS)
 	var concurrentRequests by mutableIntStateOf(1)
 	var skipSilence by mutableStateOf(false)
@@ -161,6 +163,7 @@ class SpeechConnection internal constructor(
 				speakerLabels = it.optBoolean("speakerLabels")
 				protocol = SpeechProtocol.entries.firstOrNull { mode -> mode.name == it.optString("protocol") } ?: SpeechProtocol.Multipart
 				vocabulary = it.optString("vocabulary")
+				people = it.optString("people")
 				segmentSeconds = it.optInt("seconds", DEFAULT_SEGMENT_SECONDS).coerceIn(cloudSegmentSeconds)
 				concurrentRequests = it.optInt("concurrent", 1).coerceIn(1, 6)
 				skipSilence = it.optBoolean("skipSilence")
@@ -187,7 +190,7 @@ class SpeechConnection internal constructor(
 	}
 	fun saveConnection() = request {
 		require(canSave())
-		val data = JSONObject().put("custom", custom).put("base", base).put("key", key).put("model", model).put("chatModel", chatModel).put("protocol", protocol.name).put("vocabulary", vocabulary)
+		val data = JSONObject().put("custom", custom).put("base", base).put("key", key).put("model", model).put("chatModel", chatModel).put("protocol", protocol.name).put("vocabulary", vocabulary).put("people", people)
 			.put("separateText", separateText).put("textBase", textBase).put("textKey", textKey).put("textGemini", textGemini)
 			.put("effort", effort).put("speakerLabels", speakerLabels)
 			.put("seconds", segmentSeconds).put("concurrent", concurrentRequests).put("skipSilence", skipSilence)
@@ -450,7 +453,7 @@ class SpeechConnection internal constructor(
 		val token = key.trim()
 		val chosen = model.trim()
 		val mode = protocol
-		val spelling = vocabulary
+		val spelling = spellingHints
 		if (mode != SpeechProtocol.Multipart) {
 			val gemini = mode == SpeechProtocol.Gemini
 			val target = if (gemini) "$server/models/${android.net.Uri.encode(chosen)}:generateContent" else "$server/chat/completions"
@@ -496,7 +499,7 @@ class SpeechConnection internal constructor(
 		val gemini = protocol == SpeechProtocol.Gemini
 		val endpoint = requireNotNull(endpoint())
 		val url = if (gemini) "$endpoint/models/${android.net.Uri.encode(model.trim())}:generateContent" else "$endpoint/chat/completions"
-		val hint = listOf(vocabulary, previous.takeLast(240)).filter(String::isNotBlank).joinToString("\n")
+		val hint = listOf(spellingHints, previous.takeLast(240)).filter(String::isNotBlank).joinToString("\n")
 		return generatedText(protocol, jsonRequest(url, key.trim(), audioPayload(protocol, model.trim(), samples, hint), gemini))
 	}
 

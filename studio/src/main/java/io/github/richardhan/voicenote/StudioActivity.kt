@@ -208,7 +208,7 @@ private fun Studio(
 								if (library.started == 0L) CaptureSettings(library, offline.installed)
 								else Text(stringResource(R.string.nav_settings_after_recording))
 							} }
-							item { StudioSection(R.string.studio_help, collapsible = true) { Text(stringResource(R.string.get_started)) } }
+							item { StudioSection(R.string.studio_help, collapsible = true) { Text(stringResource(R.string.get_started)); RecordingGuide() } }
 						}
 					}
 				}
@@ -258,9 +258,12 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 			(!favorites || library.catalog.value(it, "favorite").isNotEmpty())
 	}
 	val names = candidates.associateWith(library.catalog::title)
-	val visibleFiles by produceState(candidates, names, order, ascending, period) {
+	val recordedDate = candidates.associateWith { library.catalog.value(it, "recordedAt").takeIf(String::isNotBlank)?.let { date ->
+		runCatching { java.time.LocalDateTime.parse(date).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() }.getOrNull()
+	} }
+	val visibleFiles by produceState(candidates, names, recordedDate, order, ascending, period) {
 		value = withContext(Dispatchers.IO) {
-			val rows = names.map { (file, title) -> LibraryEntry(file, title, createdAt(file), file.length(),
+			val rows = names.map { (file, title) -> LibraryEntry(file, title, recordedDate[file] ?: createdAt(file), file.length(),
 				if (order == LibraryOrder.Duration) recordingDurationMs(file) else null) }
 			arrangeRecordings(rows, order, ascending, period)
 		}
@@ -309,7 +312,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 				OutlinedButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
 				TextButton(onClick = { filters = !filters }) { Text(stringResource(R.string.nav_filter_manage)) }
 			}
-			if (imports || library.importing) { ImportActions(library); DeviceRecordings(library) }
+			if (imports || library.importing) { ImportActions(library); DeviceRecordings(library); StudioTransferImport(library) }
 			if (filters) {
 				LibraryFilters(library, category, { category = it }, favorites) { favorites = !favorites }
 				LibraryOptions(order, ascending, period, { order = it; prefs.edit().putString("order", it.name).apply() },

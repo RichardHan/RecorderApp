@@ -27,4 +27,15 @@
 	<string name="clip_from_marker">Crear clip alrededor del marcador</string>
 	<string name="source_unverified">La respuesta contiene una cita sin verificar</string>
 	<string name="media_info">Detalles del archivo de audio</string>
+	<string name="transfer_library">Importar ZIP de la biblioteca de RecorderApp</string>
+	<string name="transfer_records">Datos de reuniones importados</string>
+	<string name="person_names">Nombres y grafías</string>
+	<string name="export_context">Incluir título, resumen y marcadores</string>
+	<string name="android_library">Guardar en la biblioteca de audio de Android</string>
+	<string name="capture_guide">Ver guía de grabación</string>
+	<string name="power_saving">Ahorro de energía</string>
+	<string name="mobile_data">Datos móviles</string>
+	<string name="metered_connection">Conexión de uso medido</string>
+	<string name="guide_microphone">Toca Grabar y permite el uso del micrófono. Desde la notificación puedes pausar o guardar mientras usas otra aplicación.</string>
+	<string name="guide_next">Siguiente</string>
 </resources>

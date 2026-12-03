@@ -8,7 +8,7 @@ import java.io.File
 
 internal data class RecordingMarker(val ms: Long, val label: String)
 
-internal class LibraryCatalog(context: Context) {
+internal class LibraryCatalog(private val context: Context) {
 	private val prefs = context.getSharedPreferences("studio_library", Context.MODE_PRIVATE)
 	private val values = mutableStateMapOf<String, String>().apply {
 		prefs.all.forEach { (key, value) -> if (value is String) put(key, value) }
@@ -42,6 +42,7 @@ internal class LibraryCatalog(context: Context) {
 			}
 		}
 		editor.apply()
+		if (fields.any { it.first == "title" || it.first == "trashed" }) context.syncPublicAudio(file)
 	}
 
 	fun forget(file: File) {

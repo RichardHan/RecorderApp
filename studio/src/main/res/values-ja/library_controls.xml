@@ -27,4 +27,15 @@
 	<string name="clip_from_marker">ブックマークの前後を切り出す</string>
 	<string name="source_unverified">回答に未確認の引用があります</string>
 	<string name="media_info">音声ファイル情報</string>
+	<string name="transfer_library">旧 RecorderApp のライブラリ ZIP を読み込む</string>
+	<string name="transfer_records">読み込んだ会議記録</string>
+	<string name="person_names">人名と表記</string>
+	<string name="export_context">タイトル・要約・ブックマークを含める</string>
+	<string name="android_library">Android の音声ライブラリに保存</string>
+	<string name="capture_guide">録音ガイドを表示</string>
+	<string name="power_saving">省電力モード</string>
+	<string name="mobile_data">モバイル通信</string>
+	<string name="metered_connection">従量制接続</string>
+	<string name="guide_microphone">録音をタップし、マイクを許可します。他のアプリを使っている間も通知から一時停止や保存ができます。</string>
+	<string name="guide_next">次へ</string>
 </resources>

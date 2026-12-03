@@ -47,6 +47,8 @@ internal fun subtitleText(segments: List<TimedText>, format: DocumentFormat): St
 internal fun TranscriptDocuments(file: File, transcript: String) {
 	val context = LocalContext.current
 	val scope = rememberCoroutineScope()
+	val catalog = (context.applicationContext as StudioApplication).library.catalog
+	var includeDetails by rememberSaveable { mutableStateOf(false) }
 	var menu by remember { mutableStateOf(false) }
 	var format by rememberSaveable { mutableStateOf(DocumentFormat.Text) }
 	var failed by remember { mutableStateOf(false) }
@@ -61,9 +63,19 @@ internal fun TranscriptDocuments(file: File, transcript: String) {
 		if (result.resultCode == Activity.RESULT_OK && uri != null) scope.launch {
 			try {
 				withContext(Dispatchers.IO) {
+					val title = catalog.title(file)
+					val extra = if (includeDetails && !format.timed) buildString {
+						appendLine(title)
+						appendLine(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(createdAt(file))))
+						val summary = MeetingNotes(file, transcript).read(MeetingTool.Summary)?.points?.joinToString("\n") { it.text }
+							?: summaryFile(file, transcript).takeIf(File::isFile)?.readText()
+						if (!summary.isNullOrBlank()) { appendLine(); appendLine(summary) }
+						for (mark in catalog.markers(file)) appendLine(formatClipTime(mark.ms.toInt()) + " " + mark.label)
+						appendLine()
+					} else ""
 					val text = when (format) {
-						DocumentFormat.Text -> transcript
-						DocumentFormat.Markdown -> "# ${file.nameWithoutExtension}\n\n$transcript\n"
+						DocumentFormat.Text -> extra + transcript
+						DocumentFormat.Markdown -> if (extra.isBlank()) "# $title\n\n$transcript\n" else "# $extra$transcript\n"
 						else -> subtitleText(readTiming(file), format)
 					}
 					requireNotNull(context.contentResolver.openOutputStream(uri, "wt")).bufferedWriter().use { it.write(text) }
@@ -75,6 +87,7 @@ internal fun TranscriptDocuments(file: File, transcript: String) {
 	androidx.compose.foundation.layout.Box {
 		TextButton(onClick = { failed = false; menu = true }) { Text(stringResource(R.string.transcript_export)) }
 		DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+			DropdownMenuItem(text = { Text(stringResource(R.string.export_context)) }, trailingIcon = { Checkbox(includeDetails, null) }, onClick = { includeDetails = !includeDetails })
 			DocumentFormat.entries.forEach { option ->
 				DropdownMenuItem(text = { Text(option.label) }, enabled = !option.timed || segments.isNotEmpty(), onClick = {
 					format = option

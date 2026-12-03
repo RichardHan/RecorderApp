@@ -27,4 +27,15 @@
 	<string name="clip_from_marker">Yer imi çevresinden klip oluştur</string>
 	<string name="source_unverified">Yanıtta doğrulanmamış bir alıntı var</string>
 	<string name="media_info">Ses dosyası ayrıntıları</string>
+	<string name="transfer_library">RecorderApp kitaplık ZIP dosyasını içe aktar</string>
+	<string name="transfer_records">İçe aktarılan toplantı kayıtları</string>
+	<string name="person_names">Kişi adları ve yazımları</string>
+	<string name="export_context">Başlık, özet ve yer imlerini ekle</string>
+	<string name="android_library">Android ses kitaplığına kaydet</string>
+	<string name="capture_guide">Kayıt kılavuzunu göster</string>
+	<string name="power_saving">Güç tasarrufu</string>
+	<string name="mobile_data">Mobil veri</string>
+	<string name="metered_connection">Ölçülü bağlantı</string>
+	<string name="guide_microphone">Kayda dokunun ve mikrofona izin verin. Başka bir uygulamadayken bildirimden duraklatabilir veya kaydedebilirsiniz.</string>
+	<string name="guide_next">İleri</string>
 </resources>

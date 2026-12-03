@@ -27,4 +27,15 @@
 	<string name="clip_from_marker">從書籤前後剪片</string>
 	<string name="source_unverified">回答中有無法核對的引用</string>
 	<string name="media_info">音檔規格</string>
+	<string name="transfer_library">匯入舊版 RecorderApp 完整錄音庫 ZIP</string>
+	<string name="transfer_records">已匯入的會議資料</string>
+	<string name="person_names">人名與偏好拼寫</string>
+	<string name="export_context">包含標題、摘要與書籤</string>
+	<string name="android_library">儲存到 Android 音訊庫</string>
+	<string name="capture_guide">查看錄音導覽</string>
+	<string name="power_saving">省電模式</string>
+	<string name="mobile_data">行動網路</string>
+	<string name="metered_connection">計量連線</string>
+	<string name="guide_microphone">輕觸錄音並允許麥克風權限。切換到其他 App 後，可以從通知暫停或儲存錄音。</string>
+	<string name="guide_next">下一步</string>
 </resources>

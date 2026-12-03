@@ -55,6 +55,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 					FilterChip(selected = speech.skipSilence, onClick = { speech.skipSilence = !speech.skipSilence }, label = { Text(stringResource(R.string.skip_silence)) })
 				}
 				OutlinedTextField(speech.vocabulary, { speech.vocabulary = it }, label = { Text(stringResource(R.string.vocabulary)) })
+				OutlinedTextField(speech.people, { speech.people = it }, label = { Text(stringResource(R.string.person_names)) })
 				if (speech.protocol == SpeechProtocol.Chat) FlowRow {
 					for (id in listOf("gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-transcribe")) {
 						TextButton(onClick = { speech.model = id; speech.speakerLabels = id == "gemini-3.5-transcribe" }) { Text(id) }

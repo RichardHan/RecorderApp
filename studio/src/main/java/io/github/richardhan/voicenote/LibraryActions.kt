@@ -98,6 +98,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 			for (clip in library.files.filter { catalog.value(it, "clipSource") == file.name }) {
 				TextButton(onClick = { context.playRecording(clip) }) { Text("▶ " + catalog.title(clip)) }
 			}
+			if (file.extension in audioTypes) TextButton(onClick = { context.syncPublicAudio(file, add = true) }) { Text(stringResource(R.string.android_library)) }
 			AudioFileDetails(file)
 			catalog.value(file, "artist").takeIf(String::isNotBlank)?.let { Text(stringResource(R.string.naming_artist_value, it)) }
 			if (catalog.value(file, "artistTag") == "failed") Text(stringResource(R.string.naming_tag_failed))
@@ -106,6 +107,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 			val battery = catalog.value(file, "battery").toIntOrNull()
 			if (free != null && battery != null) Text(stringResource(R.string.device_stats, free, battery))
 			catalog.value(file, "location").takeIf { it.isNotBlank() }?.let { Text(it) }
+			for (field in listOf("startContext", "endContext")) catalog.value(file, field).takeIf(String::isNotBlank)?.let { Text((if (field == "startContext") "▶ " else "■ ") + it) }
 			catalog.value(file, "device").takeIf { it.isNotBlank() }?.let { Text(it) }
 			OutlinedTextField(title, { title = it }, singleLine = true, label = { Text(stringResource(R.string.recording_name)) })
 			OutlinedTextField(category, { category = it }, singleLine = true, label = { Text(stringResource(R.string.category)) })
@@ -155,6 +157,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 			if (catalog.value(file, "auto") == "failed") TextButton(onClick = { context.queueTranscription(file) }) { Text(stringResource(R.string.auto_retry)) }
 			AiBackupActions(library, file)
 			LegacyAiImport(file, library)
+			LegacyDocuments(file)
 			DriveAction(library, file)
 			TextButton(onClick = { open = false; library.trash(file) }) { Text(stringResource(R.string.move_trash)) }
 		}
