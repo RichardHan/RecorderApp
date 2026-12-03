@@ -50,6 +50,10 @@ internal fun arrangeRecordings(rows: List<LibraryEntry>, order: LibraryOrder, as
 		.sortedWith(comparator.thenBy { it.file.name }).map { it.file }
 }
 
+internal fun legacyRecordingTime(date: String): Long? = if (date.isBlank()) null else runCatching {
+	java.time.LocalDateTime.parse(date).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+}.getOrNull()
+
 internal fun createdAt(file: File): Long = runCatching {
 	Files.readAttributes(file.toPath(), BasicFileAttributes::class.java).creationTime().toMillis()
 }.getOrNull()?.takeIf { it > 0 } ?: file.lastModified()

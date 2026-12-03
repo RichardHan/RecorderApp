@@ -38,4 +38,5 @@
 	<string name="metered_connection">従量制接続</string>
 	<string name="guide_microphone">録音をタップし、マイクを許可します。他のアプリを使っている間も通知から一時停止や保存ができます。</string>
 	<string name="guide_next">次へ</string>
+	<string name="transfer_done">録音ライブラリを読み込みました。</string>
 </resources>

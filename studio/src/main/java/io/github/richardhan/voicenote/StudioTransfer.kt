@@ -49,6 +49,28 @@ private suspend fun ZipFile.extractEntry(entry: ZipEntry, target: File) {
 
 private fun JSONArray.objects() = List(length()) { getJSONObject(it) }
 
+private fun LibraryCatalog.importCategory(info: JSONObject) {
+	val name = info.optString("category")
+	if (name.isBlank() || categoryStyle(name).isNotEmpty()) return
+	val glyph = when (info.optString("categoryType")) {
+		"ICON_IMPORTANT" -> "★"
+		"WORK" -> "◆"
+		"MUSIC", "SONG" -> "♫"
+		"STUDY" -> "✎"
+		"MESSAGE" -> "✉"
+		"GROUP" -> "♟"
+		else -> "●"
+	}
+	decorate(name, glyph + "|" + info.optString("categoryColor"))
+}
+
+private fun transferExtension(name: String): String = when (val ext = name.substringAfterLast('.').lowercase()) {
+	"3gpp" -> "3gp"
+	"opus" -> "ogg"
+	"mp4" -> "m4a"
+	else -> ext.also { require(it in audioTypes) }
+}
+
 internal suspend fun importStudioTransfer(context: Context, library: RecordingLibrary, archive: File, progress: suspend (Int, Int) -> Unit) =
 	transferLock.withLock {
 		withContext(Dispatchers.IO) {
@@ -61,6 +83,11 @@ internal suspend fun importStudioTransfer(context: Context, library: RecordingLi
 				val entries = zip.entries().asSequence().toList()
 				require(entries.size == entries.distinctBy { it.name }.size)
 				val grouped = entries.groupBy { it.name.substringBefore('/') }
+				val labels = manifest.optJSONArray("categories")?.objects().orEmpty()
+				withContext(Dispatchers.Main) {
+					labels.forEach(library.catalog::importCategory)
+					library.catalog.setCategories(library.catalog.categoryNames + labels.map { it.getString("category") }.filter(String::isNotBlank))
+				}
 				progress(0, ids.size)
 				for ((index, id) in ids.withIndex()) {
 					importTransferredFile(context, library, zip, id, grouped[id.toString()].orEmpty())
@@ -75,8 +102,7 @@ private suspend fun importTransferredFile(context: Context, library: RecordingLi
 	require(info.getLong("id") == id)
 	val hash = info.getString("sha256")
 	require(hash.matches(Regex("[0-9a-f]{64}")))
-	val extension = info.getString("name").substringAfterLast('.').lowercase()
-	require(extension in audioTypes)
+	val extension = transferExtension(info.getString("name"))
 	val parent = File(context.filesDir, "audio")
 	val file = File(parent, "legacy-$id-$hash.$extension")
 	if (file.isFile) { check(file.digestHex("SHA-256") == hash); return }
@@ -86,6 +112,7 @@ private suspend fun importTransferredFile(context: Context, library: RecordingLi
 		val audio = File(stage, file.name)
 		zip.extractEntry(requireNotNull(zip.getEntry("$id/audio")), audio)
 		require(audio.digestHex("SHA-256") == hash && recordingDurationMs(audio) != null)
+		legacyRecordingTime(info.optString("recordedAt"))?.let { check(audio.setLastModified(it)) }
 		val markers = info.getJSONArray("bookmarks").objects().map { RecordingMarker(it.getLong("ms").also { time -> require(time >= 0) }, it.getString("label")) }
 		val text = zip.textEntry("$id/transcript.txt").orEmpty()
 		if (text.isNotBlank()) {
@@ -98,7 +125,18 @@ private suspend fun importTransferredFile(context: Context, library: RecordingLi
 			writeSidecar(File(stage, audio.name + ".legacy-chat.meeting"), it)
 		}
 		val tasks = info.getJSONArray("tasks").objects().map { CheckedTask(it.getString("text"), it.getBoolean("done")) }
-		if (tasks.isNotEmpty()) MeetingNotes(audio,text).updateTasks { tasks }
+		val meeting = MeetingNotes(audio, text)
+		if (tasks.isNotEmpty()) meeting.updateTasks { tasks }
+		info.optString("draft").takeIf(String::isNotBlank)?.let { meeting.saveDraft(it, info.optString("draftRevision")) }
+		val passages = meetingPassages(audio, text)
+		for ((key, tool) in listOf("chapters" to MeetingTool.Chapters, "decisions" to MeetingTool.Decisions)) {
+			val points = info.optJSONArray(key)?.objects().orEmpty().map { row ->
+				val time = row.optLong("ms", -1)
+				val source = passages.indexOfLast { it.ms?.let { start -> start <= time } == true }.takeIf { it >= 0 }
+				MeetingPoint(row.getString("text"), source)
+			}
+			if (points.isNotEmpty()) meeting.save(tool, MeetingOutput(points))
+		}
 		val legacy = File(stage, audio.name + ".legacy").apply { mkdir() }
 		writeSidecar(File(legacy, "library.json"), info.toString())
 		for (entry in entries.filter { it.name.startsWith("$id/history/") }) {
@@ -132,7 +170,13 @@ private suspend fun importTransferredFile(context: Context, library: RecordingLi
 			require(bounds.outWidth in 1..4096 && bounds.outHeight in 1..4096)
 			"photo.$name" to photo.getString("caption")
 		}
-		val fields = listOf("title" to info.getString("title"), "sourceName" to info.getString("name"),
+		val clip = if (info.has("parentId")) {
+			val parentId = info.getLong("parentId").also { require(it >= 0) }
+			val parentHash = info.getString("parentHash").also { require(it.matches(Regex("[0-9a-f]{64}"))) }
+			val parentExt = transferExtension(info.getString("parentName"))
+			listOf("clipSource" to "legacy-$parentId-$parentHash.$parentExt", "clipStart" to info.getLong("clipStart").toString())
+		} else emptyList()
+		val fields = clip + listOf("title" to info.getString("title"), "sourceName" to info.getString("name"),
 			"category" to info.optString("category"), "notes" to info.optString("notes"),
 			"favorite" to if (info.optBoolean("favorite")) "1" else "", "recordedAt" to info.optString("recordedAt")) + captions
 		// The audio is published last. Until then sidecars are unreachable; retrying the same item is safe.
@@ -148,18 +192,7 @@ private suspend fun importTransferredFile(context: Context, library: RecordingLi
 		withContext(Dispatchers.Main) {
 			library.catalog.update(file, *fields.toTypedArray())
 			library.catalog.saveMarkers(file, markers)
-			val category = info.optString("category")
-			if (category.isNotBlank() && library.catalog.categoryStyle(category).isBlank()) {
-				val glyph = when (info.optString("categoryType")) {
-					"ICON_IMPORTANT" -> "★"
-					"WORK" -> "◆"
-					"MUSIC", "SONG" -> "♫"
-					"STUDY" -> "✎"
-					"MESSAGE" -> "✉"
-					else -> "●"
-				}
-				library.catalog.decorate(category, glyph + "|" + info.optString("categoryColor"))
-			}
+			library.catalog.importCategory(info)
 			check(audio.renameTo(file))
 			library.refresh(); library.photosChanged(); library.transcriptChanged()
 		}
@@ -184,7 +217,7 @@ internal fun StudioTransferImport(library: RecordingLibrary) {
 						importStudioTransfer(context, library, tmp) { done, total -> withContext(Dispatchers.Main) { count = "$done / $total" } }
 					} finally { tmp.delete() }
 				}
-				status = R.string.ai_restore_done
+				status = R.string.transfer_done
 			} catch (e: CancellationException) { throw e }
 			catch (_: Exception) { status = R.string.import_error }
 			finally { busy = false }

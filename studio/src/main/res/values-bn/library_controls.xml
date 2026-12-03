@@ -38,4 +38,5 @@
 	<string name="metered_connection">মিটারযুক্ত সংযোগ</string>
 	<string name="guide_microphone">রেকর্ড চাপুন এবং মাইক্রোফোনের অনুমতি দিন। অন্য অ্যাপ ব্যবহারের সময় বিজ্ঞপ্তি থেকে রেকর্ডিং বিরতি দিতে বা সংরক্ষণ করতে পারবেন।</string>
 	<string name="guide_next">পরবর্তী</string>
+	<string name="transfer_done">রেকর্ডিং লাইব্রেরি আমদানি করা হয়েছে।</string>
 </resources>

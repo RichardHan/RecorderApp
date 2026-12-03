@@ -20,7 +20,7 @@ internal data class FailedImport(val position: Int, val name: String?)
 internal data class BatchImportResult(val total: Int, val failures: List<FailedImport>)
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-class RecordingLibrary(private val app: Application) {
+class RecordingLibrary(internal val app: Application) {
 	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 	internal val names = StudioFileNames(app)
 	private var captureArtist = ""

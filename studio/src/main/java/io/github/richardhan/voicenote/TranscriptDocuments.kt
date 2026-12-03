@@ -66,7 +66,7 @@ internal fun TranscriptDocuments(file: File, transcript: String) {
 					val title = catalog.title(file)
 					val extra = if (includeDetails && !format.timed) buildString {
 						appendLine(title)
-						appendLine(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(createdAt(file))))
+						appendLine(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(legacyRecordingTime(catalog.value(file, "recordedAt")) ?: createdAt(file))))
 						val summary = MeetingNotes(file, transcript).read(MeetingTool.Summary)?.points?.joinToString("\n") { it.text }
 							?: summaryFile(file, transcript).takeIf(File::isFile)?.readText()
 						if (!summary.isNullOrBlank()) { appendLine(); appendLine(summary) }

@@ -35,7 +35,7 @@ internal fun aacTrackDurationUs(file: File): Long? {
 	} finally { extractor.release() }
 }
 
-internal suspend fun saveClip(file: File, spans: List<ClipSpan>, stem: String): File {
+internal suspend fun saveClip(context: android.content.Context, file: File, spans: List<ClipSpan>, stem: String, compress: Boolean = file.extension != "wav"): File {
 	require(spans.isNotEmpty())
 	val temp = File.createTempFile("clip-", ".part", file.parentFile)
 	val extractor = MediaExtractor()
@@ -47,13 +47,14 @@ internal suspend fun saveClip(file: File, spans: List<ClipSpan>, stem: String): 
 		}
 		val extension = when {
 			format != null -> "m4a"
-			amrTrack == null -> "wav"
+			amrTrack == null -> if (compress) "m4a" else "wav"
 			extractor.getTrackFormat(amrTrack).getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_AUDIO_AMR_WB -> "awb"
 			else -> "amr"
 		}
 		val target = File(file.parentFile, "$stem.$extension")
 		if (format == null) {
-			if (amrTrack == null) writePcmClip(file, temp, spans)
+			if (amrTrack == null && compress) writeAacClip(context, file, temp, spans)
+			else if (amrTrack == null) writePcmClip(file, temp, spans)
 			else {
 				extractor.selectTrack(amrTrack)
 				temp.outputStream().buffered().use { out ->
@@ -115,10 +116,10 @@ internal suspend fun saveClip(file: File, spans: List<ClipSpan>, stem: String): 
 	} finally { extractor.release(); temp.delete() }
 }
 
-internal suspend fun RecordingLibrary.saveEditedClip(file: File, output: List<ClipSpan>): File {
+internal suspend fun RecordingLibrary.saveEditedClip(file: File, output: List<ClipSpan>, compress: Boolean = file.extension != "wav"): File {
 	val defaults = names.defaults()
 	val artist = withContext(Dispatchers.Main.immediate) { catalog.value(file, "artist").ifBlank { defaults.artist } }
-	val edited = withContext(Dispatchers.IO) { saveClip(file, output, names.nextStem(requireNotNull(file.parentFile), defaults, clip = true)) }
+	val edited = withContext(Dispatchers.IO) { saveClip(app, file, output, names.nextStem(requireNotNull(file.parentFile), defaults, clip = true), compress) }
 	withContext(Dispatchers.Main.immediate) { registerGenerated(edited, artist)
 		catalog.update(edited, "clipSource" to file.name, "clipStart" to output.first().start.toString())
 		refresh() }
@@ -143,6 +144,7 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 	var previewing by remember { mutableStateOf(false) }
 	var error by remember { mutableIntStateOf(0) }
 	var saving by remember { mutableStateOf(false) }
+	var compress by rememberSaveable(file.name) { mutableStateOf(file.extension != "wav") }
 	LaunchedEffect(file) {
 		try {
 			val durationUs = withContext(Dispatchers.IO) {
@@ -242,7 +244,14 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 					TextButton(enabled = editable && step + 1 < history.size, onClick = { step++ }) { Text(stringResource(R.string.redo)) }
 				}
 				if (step > 0) Text(spans.joinToString(" · ") { formatClipTime(it.start) + "–" + formatClipTime(it.end) })
-				if (file.extension !in setOf("amr", "awb", "3gp", "m4a", "aac")) Text(stringResource(R.string.clip_pcm_note))
+				if (file.extension !in setOf("amr", "awb", "3gp", "m4a", "aac")) {
+					SingleChoiceSegmentedButtonRow {
+						listOf("AAC (M4A)", "WAV (16 kHz)").forEachIndexed { i, label ->
+							SegmentedButton(shape = SegmentedButtonDefaults.itemShape(i, 2), selected = compress == (i == 0),
+								enabled = editable, onClick = { compress = i == 0 }) { Text(label) }
+						}
+					}
+				}
 
 				if (error != 0) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
 			}
@@ -254,7 +263,7 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 				scope.launch {
 					try {
 						val output = if (step == 0) listOf(ClipSpan(start, end)) else spans
-						library.saveEditedClip(file, output)
+						library.saveEditedClip(file, output, compress)
 						open = false
 					} catch (e: CancellationException) {
 						throw e

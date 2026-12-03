@@ -27,12 +27,15 @@ class StudioMediaTest {
 		file.writeBytes(original)
 		val spans = selectClip(listOf(ClipSpan(0, 3000)), ClipSpan(1000, 2000), true)
 		assertEquals(listOf(ClipSpan(0, 1000), ClipSpan(2000, 3000)), spans)
-		val edited = saveClip(file, spans, "Trim-0001")
+		val edited = saveClip(app, file, spans, "Trim-0001")
 		assertEquals("wav", edited.extension)
 		assertEquals(44L + 64000L, edited.length())
 		val result = decodeForSpeakers(edited)
 		assertEquals(0.25f, result[8000], 0.001f)
 		assertEquals(-0.25f, result[24000], 0.001f)
+		val compressed = saveClip(app, file, spans, "Trim-AAC", compress = true)
+		assertEquals("m4a", compressed.extension)
+		assertTrue(requireNotNull(aacTrackDurationUs(compressed)) in 1_850_000..2_250_000)
 		assertArrayEquals(original, file.readBytes())
 	}
 

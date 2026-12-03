@@ -258,9 +258,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 			(!favorites || library.catalog.value(it, "favorite").isNotEmpty())
 	}
 	val names = candidates.associateWith(library.catalog::title)
-	val recordedDate = candidates.associateWith { library.catalog.value(it, "recordedAt").takeIf(String::isNotBlank)?.let { date ->
-		runCatching { java.time.LocalDateTime.parse(date).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() }.getOrNull()
-	} }
+	val recordedDate = candidates.associateWith { legacyRecordingTime(library.catalog.value(it, "recordedAt")) }
 	val visibleFiles by produceState(candidates, names, recordedDate, order, ascending, period) {
 		value = withContext(Dispatchers.IO) {
 			val rows = names.map { (file, title) -> LibraryEntry(file, title, recordedDate[file] ?: createdAt(file), file.length(),

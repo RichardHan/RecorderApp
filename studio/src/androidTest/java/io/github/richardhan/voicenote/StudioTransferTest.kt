@@ -24,9 +24,10 @@ class StudioTransferTest {
 		fun archive(digest: String) = ZipOutputStream(zip.outputStream()).use { output ->
 			fun entry(name: String, data: ByteArray) { output.putNextEntry(ZipEntry(name)); output.write(data); output.closeEntry() }
 			val info = JSONObject().put("id",id).put("title","Meeting").put("name","Meeting.wav").put("sha256",digest)
-				.put("notes","Agenda").put("favorite",true).put("category","Work")
+				.put("recordedAt","2021-05-03T13:47:00").put("notes","Agenda").put("favorite",true).put("category","Work")
 				.put("bookmarks",JSONArray().put(JSONObject().put("ms",400).put("label","Decision")))
 				.put("tasks",JSONArray().put(JSONObject().put("text","Call supplier").put("done",true)))
+				.put("draft","Approved for release").put("decisions",JSONArray().put(JSONObject().put("text","Ship").put("ms",0)))
 				.put("photos",JSONArray())
 			entry("studio-transfer.json", JSONObject().put("version",1).put("recordings",JSONArray().put(id)).toString().toByteArray())
 			entry("$id/audio",source.readBytes())
@@ -41,7 +42,11 @@ class StudioTransferTest {
 			archive(hash)
 			importStudioTransfer(app, app.library, zip) { _,_ -> }
 			assertArrayEquals(source.readBytes(),saved.readBytes())
+			assertEquals(legacyRecordingTime("2021-05-03T13:47:00"), saved.lastModified())
 			assertEquals("Hello team",readTranscript(saved))
+			val meeting = MeetingNotes(saved, readTranscript(saved))
+			assertEquals("Approved for release", meeting.draft()?.first)
+			assertEquals("Ship", meeting.read(MeetingTool.Decisions)?.points?.single()?.text)
 			assertEquals(listOf(CheckedTask("Call supplier",true)),MeetingNotes(saved,readTranscript(saved)).tasks())
 			assertEquals(listOf(RecordingMarker(400,"Decision")),app.library.catalog.markers(saved))
 			assertEquals("Work",app.library.catalog.value(saved,"category"))

@@ -27,6 +27,7 @@ android {
 dependencies {
 	implementation("io.github.darkstar085:jaudiotagger-kt:1.0.0")
 	implementation("androidx.media3:media3-exoplayer:1.11.1")
+	implementation("androidx.media3:media3-transformer:1.11.1")
 	implementation("de.sciss:jump3r:1.0.5")
 	implementation("com.google.android.gms:play-services-auth:22.0.0")
 	implementation("androidx.work:work-runtime:2.12.0")

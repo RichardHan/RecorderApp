@@ -38,4 +38,5 @@
 	<string name="metered_connection">Conexión de uso medido</string>
 	<string name="guide_microphone">Toca Grabar y permite el uso del micrófono. Desde la notificación puedes pausar o guardar mientras usas otra aplicación.</string>
 	<string name="guide_next">Siguiente</string>
+	<string name="transfer_done">Se ha importado la biblioteca de grabaciones.</string>
 </resources>

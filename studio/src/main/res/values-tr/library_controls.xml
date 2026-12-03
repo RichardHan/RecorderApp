@@ -38,4 +38,5 @@
 	<string name="metered_connection">Ölçülü bağlantı</string>
 	<string name="guide_microphone">Kayda dokunun ve mikrofona izin verin. Başka bir uygulamadayken bildirimden duraklatabilir veya kaydedebilirsiniz.</string>
 	<string name="guide_next">İleri</string>
+	<string name="transfer_done">Kayıt kitaplığı içe aktarıldı.</string>
 </resources>

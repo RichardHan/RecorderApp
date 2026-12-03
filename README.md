@@ -4,6 +4,8 @@
 Application ID 為 `io.github.richardhan.voicenote`。這個 repo 現在只保留這一支 App；原本從上游 fork 下來的
 舊版 `:app`（`com.eva.recorderapp`）及其 `core/`、`data/`、`feature/` 等模組已移除，需要時可在 git 歷史中找到。
 
+[原版與 Studio 功能對照及資料搬移](docs/ci/studio-replacement.md)
+
 ## 功能
 
 - 背景錄音支援 AAC、Opus、AMR-NB、AMR-WB 和可調位元率。可從通知暫停、繼續及儲存。可選擇來電暫停，以及加入裝置最近取得的位置。
@@ -14,7 +16,7 @@ Application ID 為 `io.github.richardhan.voicenote`。這個 repo 現在只保�
 - 可下載 SenseVoice、Qwen3-ASR（0.6B 或 1.7B）、FireRedASR2 AED 或 Vosk 小模型，在裝置上進行即時辨識或重轉音檔。即時辨識會儲存 16 kHz 單聲道 WAV。逐字稿可編輯並匯出 TXT、Markdown；有分段時間的稿件也可匯出 SRT 與 WebVTT。
 - 透過 OpenRouter 或自訂 HTTPS 端點做雲端轉錄，送出前會先確認，並顯示模型、耗時與服務回報費用。
 - 匯入音檔與 YouTube 連結（也可從其他 App 分享 `audio/*` 或連結進來）。
-- 剪輯可保留或刪除區段、預覽、復原與重做。可從目前播放位置或書籤選取片段，回到來源錄音。AAC 音軌可直接另存為 M4A，AMR-NB／WB 保留原編碼；其他格式剪輯後輸出為 16 kHz 單聲道 WAV。
+- 剪輯可保留或刪除區段、預覽、復原與重做。可從目前播放位置或書籤選取片段，回到來源錄音。AAC 音軌可直接另存為 M4A，AMR-NB／WB 保留原編碼；其他格式可選 AAC 或 16 kHz 單聲道 WAV。
 - 錄音或播放中可拍照、選取照片、加說明並跳回該時間。照片保存在 App 私有目錄。
 - Studio 會在 Drive 驗證成功後顯示「已連線」、帳戶及驗證時間。可在設定按「驗證連線」，或手動或自動上傳錄音。預設備份至「RecorderApp Uploads」，也可在 Drive 設定選擇既有可寫資料夾或「我的雲端硬碟」最上層。已上傳的檔案不會自動搬移。選取舊版資料夾只指定後續備份位置。Google Cloud 專案需啟用 Drive API（選擇既有資料夾另需 Google Picker API），並登記 Studio 的套件名稱及安裝版簽章 SHA-1。Slack 支援手動分享逐字稿，也可在 Slack 設定開啟錄音更新，之後按下開始錄音便會依設定傳送。
 - 雲端轉錄支援 Audio API、Chat Completions 及 Gemini 原生格式。分段模式可重用已完成的結果。使用者可單獨啟用錄音後自動轉錄、摘要及標題。
@@ -36,7 +38,7 @@ Application ID 為 `io.github.richardhan.voicenote`。這個 repo 現在只保�
 
 ## 從舊版匯入錄音
 
-舊版 1.7.15 移轉版可在「設定 → 檔案 → 匯出錄音到 Studio」儲存錄音庫 ZIP。在 Studio 0.7.0 的「錄音檔 → 匯入 → 匯入舊版 RecorderApp 完整錄音庫 ZIP」開啟它。每筆音訊以 SHA-256 核對；中斷後可重選相同 ZIP，已匯入錄音上的編輯會保留。錄音、分類、最愛、書籤、筆記、照片、逐字稿、摘要、待辦及聊天隨錄音匯入。章節、決議和較早的會議文件可在錄音詳情的「已匯入的會議資料」檢視。安裝移轉版需要和舊 App 相同的套件及簽章，Drive、Slack 與模型金鑰需在 Studio 設定。較舊版本也可使用下列匯入方式。
+舊版 1.7.15 移轉版可在「設定 → 檔案 → 匯出錄音到 Studio」儲存錄音庫 ZIP。在 Studio 0.7.0 的「錄音檔 → 匯入 → 匯入舊版 RecorderApp 完整錄音庫 ZIP」開啟它。每筆音訊以 SHA-256 核對；中斷後可重選相同 ZIP，已匯入錄音上的編輯會保留。錄音、分類、最愛、書籤、筆記、照片、逐字稿、摘要、待辦及聊天隨錄音匯入。原版已存的剪輯會帶入來源連結，後續草稿、章節和決議可在 AI 會議工具開啟。較早的會議文件與原始時間戳可在錄音詳情的「已匯入的會議資料」檢視。安裝移轉版需要和舊 App 相同的套件及簽章，Drive、Slack 與模型金鑰需在 Studio 設定。較舊版本也可使用下列匯入方式。
 
 OpenRouter Recorder 會與舊版 RecorderApp 並存。要搬移錄音，可在舊版分享音檔給 OpenRouter Recorder，再按「匯入」；也可以在新 App 按「選取音檔」，一次選取多個檔案。支援舊版錄製的 M4A、Ogg Opus、AMR 窄頻與寬頻音檔。匯入會複製音訊，原始檔仍在原處。舊版匯出的文字、SRT 或 WebVTT 可在相對應的錄音按「匯入逐字稿」，保留字幕時間。舊版「匯出全部逐字稿與摘要」的 ZIP 可直接從 Studio 錄音詳情的「匯入舊版 RecorderApp ZIP」讀取。請選對舊版錄音，ZIP 未記錄音檔指紋。匯入會保留舊版文字內容與摘要。
 
