@@ -29,10 +29,6 @@ internal fun LibraryCatalog.title(file: File) = value(file, "title").ifBlank {
 @Composable
 internal fun LibraryFilters(library: RecordingLibrary, category: String, select: (String) -> Unit, favorites: Boolean, changeFavorites: () -> Unit) {
 	var menu by remember { mutableStateOf(false) }
-	val context = LocalContext.current
-	var purge by remember { mutableStateOf<File?>(null) }
-	var automatic by remember { mutableStateOf(context.getSharedPreferences("trash_settings", 0).getBoolean("enabled", false)) }
-	var trash by rememberSaveable { mutableStateOf(false) }
 	FlowRow {
 		FilterChip(selected = favorites, onClick = changeFavorites, label = { Text(stringResource(R.string.favorites)) })
 		Box {
@@ -44,8 +40,16 @@ internal fun LibraryFilters(library: RecordingLibrary, category: String, select:
 			}
 		}
 		CategoryManager(library) { old, new -> if (category == old) select(new) }
-		TextButton(onClick = { trash = true }) { Text(stringResource(R.string.trash)) }
 	}
+}
+
+@Composable
+internal fun LibraryTrashButton(library: RecordingLibrary) {
+	val context = LocalContext.current
+	var purge by remember { mutableStateOf<File?>(null) }
+	var automatic by remember { mutableStateOf(context.getSharedPreferences("trash_settings", 0).getBoolean("enabled", false)) }
+	var trash by rememberSaveable { mutableStateOf(false) }
+	TextButton(onClick = { trash = true }) { Text(stringResource(R.string.trash)) }
 	if (trash) AlertDialog(onDismissRequest = { trash = false }, title = { Text(stringResource(R.string.trash)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
 			FilterChip(selected = automatic, onClick = { automatic = !automatic; context.automaticTrash(automatic) }, label = { Text(stringResource(R.string.auto_trash)) })
@@ -53,7 +57,7 @@ internal fun LibraryFilters(library: RecordingLibrary, category: String, select:
 			for (file in library.trashedFiles) {
 				Text(library.catalog.title(file))
 				TextButton(onClick = { purge = file }) { Text(stringResource(R.string.purge)) }
-				TextButton(onClick = { library.catalog.update(file, "trashed" to ""); library.refresh() }) { Text(stringResource(R.string.restore)) }
+				TextButton(onClick = { library.restore(file) }) { Text(stringResource(R.string.restore)) }
 			}
 		}
 	}, confirmButton = { TextButton(onClick = { trash = false }) { Text(stringResource(R.string.done)) } })
@@ -159,7 +163,6 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 			LegacyAiImport(file, library)
 			LegacyDocuments(file)
 			DriveAction(library, file)
-			TextButton(onClick = { open = false; library.trash(file) }) { Text(stringResource(R.string.move_trash)) }
 		}
 	}, confirmButton = {
 		TextButton(onClick = { catalog.update(file, "title" to title.trim(), "category" to category.trim(), "notes" to notes); library.refresh(); open = false }) {

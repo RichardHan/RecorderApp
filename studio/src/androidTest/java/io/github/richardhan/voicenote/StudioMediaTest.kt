@@ -71,6 +71,34 @@ class StudioMediaTest {
 		Unit
 	}
 
+	@Test fun trashAndRestoreKeepRecordingAndItsMetadata() {
+		val library = app.library
+		val file = File.createTempFile("trash-roundtrip-", ".wav", File(app.filesDir, "audio").apply { mkdirs() })
+		val bytes = pcmWave(FloatArray(1600) { 0.2f })
+		try {
+			file.writeBytes(bytes)
+			library.catalog.update(file, "title" to "Trash test", "notes" to "Keep me")
+			library.refresh()
+			assertTrue(file in library.files)
+
+			library.trash(file)
+			assertFalse(file in library.files)
+			assertTrue(file in library.trashedFiles)
+			assertArrayEquals(bytes, file.readBytes())
+
+			library.restore(file)
+			assertTrue(file in library.files)
+			assertFalse(file in library.trashedFiles)
+			assertEquals("Trash test", library.catalog.title(file))
+			assertEquals("Keep me", library.catalog.value(file, "notes"))
+			assertArrayEquals(bytes, file.readBytes())
+		} finally {
+			file.delete()
+			library.catalog.forget(file)
+			library.refresh()
+		}
+	}
+
 	@Test fun editUsesSavedPrefixAndEmbedsSourceArtist() = runBlocking {
 		val before = app.library.names.defaults()
 		val file = File.createTempFile("source-", ".wav", File(app.filesDir, "audio").apply { mkdirs() })

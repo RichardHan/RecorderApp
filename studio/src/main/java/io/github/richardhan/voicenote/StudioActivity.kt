@@ -243,6 +243,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 	var imports by rememberSaveable { mutableStateOf(false) }
 	var filters by rememberSaveable { mutableStateOf(false) }
 	var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+	var pendingTrash by rememberSaveable { mutableStateOf<String?>(null) }
 	val revision = speech.revision + library.transcriptRevision
 	val query = input.trim()
 	var category by rememberSaveable { mutableStateOf("") }
@@ -275,12 +276,28 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 			Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
 				.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
 				Text(library.catalog.title(file), style = MaterialTheme.typography.titleLarge)
+				TextButton(onClick = { expanded = null; pendingTrash = file.name }) {
+					Text(stringResource(R.string.move_trash), color = MaterialTheme.colorScheme.error)
+				}
 				RecordingActions(file, library)
 				if (file.extension in audioTypes) PhotoActions(library, file, addPhoto)
 				TrimAction(file, library)
 				SpeakerAction(file, speakers, revision, library)
 			}
 		}
+	}
+	library.files.firstOrNull { it.name == pendingTrash }?.let { file ->
+		AlertDialog(
+			onDismissRequest = { pendingTrash = null },
+			title = { Text(stringResource(R.string.move_trash)) },
+			text = { Text(library.catalog.title(file)) },
+			confirmButton = {
+				TextButton(onClick = { pendingTrash = null; library.trash(file) }) {
+					Text(stringResource(R.string.move_trash), color = MaterialTheme.colorScheme.error)
+				}
+			},
+			dismissButton = { TextButton(onClick = { pendingTrash = null }) { Text(stringResource(R.string.cancel)) } }
+		)
 	}
 	var selectedName by rememberSaveable(query) { mutableStateOf<String?>(null) }
 	selectedName?.let { name ->
@@ -309,6 +326,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 			FlowRow {
 				OutlinedButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
 				TextButton(onClick = { filters = !filters }) { Text(stringResource(R.string.nav_filter_manage)) }
+				LibraryTrashButton(library)
 			}
 			if (imports || library.importing) { ImportActions(library); DeviceRecordings(library); StudioTransferImport(library) }
 			if (filters) {
