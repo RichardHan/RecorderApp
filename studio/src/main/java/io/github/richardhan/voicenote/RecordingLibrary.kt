@@ -74,7 +74,7 @@ class RecordingLibrary(internal val app: Application) {
 	internal val supplementing get() = cloudCaptions && localCaptions && supplementLocal
 	private fun restartProvisional(at: Double) { provisional.restart(at); provisionalText = "" }
 	internal fun replaceLocalCaption(on: Boolean) { cloudReplacesCaption = on; settings.edit().putBoolean("cloudReplacesCaption", on).apply() }
-	internal var hideOnLockScreen by mutableStateOf(settings.getBoolean("hideOnLockScreen", true))
+	internal var hideOnLockScreen by mutableStateOf(hideRecordingOnLockScreen(if (settings.contains("hideOnLockScreen")) settings.getBoolean("hideOnLockScreen", false) else null))
 		private set
 	internal fun lockScreenPrivacy(on: Boolean) { hideOnLockScreen = on; settings.edit().putBoolean("hideOnLockScreen", on).apply() }
 	internal val aiCapture get() = liveCapture != null

@@ -17,6 +17,17 @@ class StudioApplication : Application() {
 
 internal enum class CaptureAction { START, PAUSE, RESUME, FINISH, DISCARD }
 
+/** New recordings show the notification on a locked screen so Pause, Resume and Stop stay reachable. */
+internal const val HIDE_RECORDING_ON_LOCK_SCREEN_DEFAULT = false
+
+/** Uses a previously saved preference when one exists. */
+internal fun hideRecordingOnLockScreen(stored: Boolean?): Boolean =
+	stored ?: HIDE_RECORDING_ON_LOCK_SCREEN_DEFAULT
+
+/** [Notification.VISIBILITY_PUBLIC] when shown, [Notification.VISIBILITY_SECRET] when hidden. */
+internal fun recordingNotificationVisibility(hideOnLockScreen: Boolean): Int =
+	if (hideOnLockScreen) Notification.VISIBILITY_SECRET else Notification.VISIBILITY_PUBLIC
+
 internal fun Context.controlCapture(action: CaptureAction, slackGeneration: String? = null, cloudProfile: String? = null, localOnly: Boolean = false) {
 	val command = Intent(this, CaptureService::class.java).setAction(action.name).putExtra("slackGeneration", slackGeneration).putExtra("cloudProfile", cloudProfile).putExtra("localOnly", localOnly)
 	try {
@@ -51,7 +62,7 @@ class CaptureService : Service() {
 	private fun notification(): Notification {
 		val open = PendingIntent.getActivity(this, 0, Intent(this, StudioActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
 		val builder = Notification.Builder(this, channel)
-			.setVisibility(if (library.hideOnLockScreen) Notification.VISIBILITY_SECRET else Notification.VISIBILITY_PUBLIC)
+			.setVisibility(recordingNotificationVisibility(library.hideOnLockScreen))
 			.setContentTitle(getString(if (library.isPaused) R.string.recording_paused else R.string.active))
 			.setSmallIcon(R.drawable.voice_mark).setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
 			.addAction(if (library.isPaused) action(CaptureAction.RESUME, R.string.resume_recording) else action(CaptureAction.PAUSE, R.string.pause_recording))
