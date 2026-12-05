@@ -12,4 +12,5 @@
 	<string name="asr_hint_experimental">Experimental, higher accuracy, slower</string>
 	<string name="asr_hint_aed">Full AED model, slower</string>
 	<string name="asr_hint_light">Lightweight, lower accuracy</string>
+	<string name="asr_taiwan_traditional">Convert on-device transcripts to Traditional Chinese (Taiwan)</string>
 </resources>

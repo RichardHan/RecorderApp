@@ -12,4 +12,5 @@
 	<string name="asr_hint_experimental">Deneysel, daha doğru, daha yavaş</string>
 	<string name="asr_hint_aed">Tam AED modeli, daha yavaş</string>
 	<string name="asr_hint_light">Hafif, daha az doğru</string>
+	<string name="asr_taiwan_traditional">Cihazdaki transkriptleri Geleneksel Çinceye (Tayvan) dönüştür</string>
 </resources>

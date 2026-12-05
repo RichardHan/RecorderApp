@@ -19,6 +19,12 @@ class OfflineSpeechModels(private val app: Application) : AndroidViewModel(app) 
 	private val prefs = app.getSharedPreferences("offline_model", 0)
 	internal var selected by mutableStateOf(entries.firstOrNull { it.id == prefs.getString("selected", null) } ?: entries.first())
 		private set
+	internal var taiwanTraditional by mutableStateOf(prefs.getBoolean("taiwanTraditional", true))
+		private set
+	internal fun convertToTaiwanTraditional(on: Boolean) {
+		taiwanTraditional = on
+		prefs.edit().putBoolean("taiwanTraditional", on).apply()
+	}
 	var installed by mutableStateOf(selected.installed(app))
 		private set
 	internal fun select(entry: ModelEntry) {
@@ -55,7 +61,7 @@ class OfflineSpeechModels(private val app: Application) : AndroidViewModel(app) 
 
 	fun pause() { job?.cancel() }
 
-	internal fun recognizer() = selected.decoder(app)
+	internal fun recognizer() = selected.decoder(app).withTaiwanTraditional { taiwanTraditional }
 
 	internal suspend fun recognize(file: File) {
 		val started = SystemClock.elapsedRealtime()
@@ -92,6 +98,8 @@ internal fun OfflineModelPanel(models: OfflineSpeechModels, transcribing: Boolea
 	val installedIds = remember(menu, models.installed, models.busy) { models.entries.filter { it.installed(context) }.map { it.id }.toSet() }
 	val choices = remember(memory, installedIds, models.entries) { modelChoices(models.entries, memory, installedIds) }
 	val current = choices.first { it.entry.id == models.selected.id }
+	FilterChip(selected = models.taiwanTraditional, onClick = { models.convertToTaiwanTraditional(!models.taiwanTraditional) },
+		label = { Text(stringResource(R.string.asr_taiwan_traditional)) })
 	androidx.compose.foundation.layout.Box {
 		TextButton(enabled = !models.busy && !transcribing, onClick = { menu = true }) { ModelTitle(current) }
 		DropdownMenu(menu, { menu = false }) {

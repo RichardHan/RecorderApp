@@ -12,4 +12,5 @@
 	<string name="asr_hint_experimental">實驗性，準確度較高，速度較慢</string>
 	<string name="asr_hint_aed">完整 AED（非 CTC），速度較慢</string>
 	<string name="asr_hint_light">輕量，準確度較低</string>
+	<string name="asr_taiwan_traditional">將本機轉錄轉成台灣用語繁體</string>
 </resources>

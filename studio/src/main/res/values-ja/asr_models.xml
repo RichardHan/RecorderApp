@@ -12,4 +12,5 @@
 	<string name="asr_hint_experimental">試験的・高精度・低速</string>
 	<string name="asr_hint_aed">AED 完全版・低速</string>
 	<string name="asr_hint_light">軽量・低精度</string>
+	<string name="asr_taiwan_traditional">端末の文字起こしを台湾の繁体字に変換</string>
 </resources>

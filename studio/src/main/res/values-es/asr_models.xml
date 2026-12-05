@@ -12,4 +12,5 @@
 	<string name="asr_hint_experimental">Experimental, más preciso, más lento</string>
 	<string name="asr_hint_aed">Modelo AED completo, más lento</string>
 	<string name="asr_hint_light">Ligero, menos preciso</string>
+	<string name="asr_taiwan_traditional">Convertir las transcripciones del dispositivo al chino tradicional (Taiwán)</string>
 </resources>

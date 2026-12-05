@@ -43,5 +43,6 @@ dependencies {
 	implementation("androidx.activity:activity-compose:1.13.0")
 	implementation("com.alphacephei:vosk-android:0.3.75")
 	implementation("com.k2fsa:sherpa-onnx:2.0.1@aar")
+	implementation("io.github.laisuk:openccjava:1.5.0")
 	implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.1")
 }
