@@ -249,6 +249,12 @@ class RecordingLibrary(internal val app: Application) {
 		app.refreshWidgets()
 	}
 
+	internal fun restore(file: File) {
+		if (file !in trashedFiles) return
+		catalog.update(file, "trashed" to "")
+		refresh()
+	}
+
 	internal fun purge(file: File): Boolean {
 		if (file !in trashedFiles || file in recognizing) return false
 		return try {
