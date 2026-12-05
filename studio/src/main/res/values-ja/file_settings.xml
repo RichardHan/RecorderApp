@@ -21,4 +21,12 @@
 	<string name="drive_check_failed">Google Drive への接続を確認できません。ネットワークを確認して再試行してください。</string>
 	<string name="drive_check_cancelled">Google Drive の認証をキャンセルしました。</string>
 	<string name="drive_last_verified">前回の確認 · %1$s</string>
+	<string name="drive_auth_developer">Google Drive の開発者設定が正しくありません。Google Cloud で io.github.richardhan.voicenote に、このインストールの署名証明書 SHA-1 を登録してください。</string>
+	<string name="drive_auth_sign_in">Google Drive に再度サインインしてください。</string>
+	<string name="drive_auth_account">この Google アカウントは Drive に使えません。別のアカウントを試してください。</string>
+	<string name="drive_auth_network">Google に接続できません。ネットワークを確認して再試行してください。</string>
+	<string name="drive_auth_timeout">Google Drive の要求がタイムアウトしました。再試行してください。</string>
+	<string name="drive_auth_play_services">Google Play サービスを更新または有効にしてから、再試行してください。</string>
+	<string name="drive_auth_denied">この Google アカウントはまだアプリを利用できません。OAuth の同意画面がテストモードの場合は、このアカウントをテストユーザーに追加してください。</string>
+	<string name="drive_auth_status">ステータス %1$s</string>
 </resources>

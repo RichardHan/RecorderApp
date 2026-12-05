@@ -1,10 +1,10 @@
 package io.github.richardhan.voicenote
 
+import android.app.Activity
 import android.app.Application
 import android.app.PendingIntent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import android.app.Activity
 import android.content.SharedPreferences
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -49,7 +49,7 @@ internal class DriveConnection(app: Application) : AndroidViewModel(app) {
 	private val client = Identity.getAuthorizationClient(app)
 	var busy by mutableStateOf(false)
 		private set
-	var notice by mutableIntStateOf(0)
+	var notice by mutableStateOf<DriveAuthNotice?>(null)
 		private set
 	var pending by mutableStateOf<PendingIntent?>(null)
 		private set
@@ -57,11 +57,14 @@ internal class DriveConnection(app: Application) : AndroidViewModel(app) {
 	fun authorize() {
 		if (busy) return
 		busy = true
-		notice = 0
+		notice = null
 		client.authorize(driveRequest(prefs.getString("account", null))).addOnSuccessListener { result ->
 			if (result.hasResolution() && result.pendingIntent != null) pending = result.pendingIntent
 			else verify(result.accessToken)
-		}.addOnFailureListener { finish(R.string.drive_check_failed) }
+		}.addOnFailureListener { e ->
+			logDriveAuthFailure(e)
+			finish(driveAuthNotice(e))
+		}
 	}
 
 	fun launched() { pending = null }
@@ -73,11 +76,15 @@ internal class DriveConnection(app: Application) : AndroidViewModel(app) {
 				withContext(Dispatchers.IO) { verifyDriveConnection(prefs, token) }
 				finish(0)
 			} catch (e: CancellationException) { throw e }
-			catch (_: Exception) { finish(R.string.drive_check_failed) }
+			catch (e: Exception) {
+				logDriveAuthFailure(e)
+				finish(driveAuthNotice(e))
+			}
 		}
 	}
 
-	fun finish(message: Int) { pending = null; busy = false; notice = message }
+	fun finish(message: Int) = finish(if (message == 0) null else DriveAuthNotice(message))
+	fun finish(notice: DriveAuthNotice?) { pending = null; busy = false; this.notice = notice }
 }
 
 internal fun verifyDriveConnection(prefs: SharedPreferences, token: String?, open: HttpsOpen = ::openHttps) {
@@ -95,15 +102,23 @@ internal fun DriveAuthorizationResult(drive: DriveConnection) {
 	val context = LocalContext.current
 	val client = remember(context) { Identity.getAuthorizationClient(context) }
 	val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-		if (result.resultCode == Activity.RESULT_CANCELED) drive.finish(R.string.drive_check_cancelled)
-		else if (result.resultCode == Activity.RESULT_OK) try { drive.verify(client.getAuthorizationResultFromIntent(result.data).accessToken) }
-		catch (_: Exception) { drive.finish(R.string.drive_check_failed) }
-		else drive.finish(R.string.drive_check_failed)
+		val outcome = readAuthorizationOutcome { client.getAuthorizationResultFromIntent(result.data).accessToken }
+		val notice = noticeForAuthorizationActivity(result.resultCode, outcome.statusCode, outcome.detail, outcome.accessToken)
+		if (notice == null) drive.verify(outcome.accessToken)
+		else {
+			if (notice.message != R.string.drive_check_cancelled || outcome.cause != null || outcome.statusCode != null) {
+				logDriveAuthFailure(outcome.cause, outcome.statusCode)
+			}
+			drive.finish(notice)
+		}
 	}
 	LaunchedEffect(drive.pending) {
 		val request = drive.pending ?: return@LaunchedEffect
 		try { consent.launch(IntentSenderRequest.Builder(request).build()); drive.launched() }
-		catch (_: Exception) { drive.finish(R.string.drive_check_failed) }
+		catch (e: Exception) {
+			logDriveAuthFailure(e)
+			drive.finish(driveAuthNotice(e))
+		}
 	}
 }
 
@@ -115,7 +130,6 @@ internal fun DrivePanel(drive: DriveConnection) {
 	val needsAuth = account != null && booleanPreference(prefs, "authNeeded/$account")
 	val status = when {
 		drive.busy -> R.string.drive_checking
-		drive.notice == R.string.drive_check_failed -> drive.notice
 		needsAuth -> R.string.drive_auth_error
 		account == null -> R.string.drive_disconnected
 		else -> R.string.drive_connected
@@ -129,7 +143,13 @@ internal fun DrivePanel(drive: DriveConnection) {
 		}
 	}
 	if (drive.busy) LinearProgressIndicator()
-	if (drive.notice == R.string.drive_check_cancelled) Text(stringResource(drive.notice))
+	val notice = drive.notice
+	if (!drive.busy && notice != null) {
+		Text(stringResource(notice.message))
+		notice.statusLabel?.let {
+			Text(stringResource(R.string.drive_auth_status, it), style = MaterialTheme.typography.bodySmall)
+		}
+	}
 	TextButton(enabled = !drive.busy, onClick = drive::authorize) {
 		Text(stringResource(if (account == null || needsAuth) R.string.connect_drive else R.string.drive_check))
 	}

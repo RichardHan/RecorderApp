@@ -21,4 +21,12 @@
 	<string name="drive_check_failed">Google Drive bağlantısı doğrulanamadı. Ağınızı kontrol edip tekrar deneyin.</string>
 	<string name="drive_check_cancelled">Google Drive yetkilendirmesi iptal edildi.</string>
 	<string name="drive_last_verified">Son doğrulama · %1$s</string>
+	<string name="drive_auth_developer">Google Drive geliştirici ayarı yanlış. Google Cloud\'da io.github.richardhan.voicenote için bu yüklemenin imza sertifikası SHA-1 değerini kaydedin.</string>
+	<string name="drive_auth_sign_in">Google Drive\'da yeniden oturum açın.</string>
+	<string name="drive_auth_account">Bu Google hesabı Drive için kullanılamıyor. Başka bir hesap deneyin.</string>
+	<string name="drive_auth_network">Google\'a ulaşılamadı. Ağınızı kontrol edip tekrar deneyin.</string>
+	<string name="drive_auth_timeout">Google Drive isteği zaman aşımına uğradı. Tekrar deneyin.</string>
+	<string name="drive_auth_play_services">Google Play hizmetlerini güncelleyin veya etkinleştirin, ardından tekrar deneyin.</string>
+	<string name="drive_auth_denied">Bu Google hesabının uygulamayı kullanmasına henüz izin verilmiyor. OAuth izin ekranı Test modundaysa hesabı test kullanıcısı olarak ekleyin.</string>
+	<string name="drive_auth_status">Durum kodu %1$s</string>
 </resources>

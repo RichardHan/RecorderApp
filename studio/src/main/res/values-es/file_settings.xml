@@ -21,4 +21,12 @@
 	<string name="drive_check_failed">No se pudo verificar la conexión con Google Drive. Comprueba la red e inténtalo de nuevo.</string>
 	<string name="drive_check_cancelled">Se canceló la autorización de Google Drive.</string>
 	<string name="drive_last_verified">Última verificación · %1$s</string>
+	<string name="drive_auth_developer">La configuración de desarrollador de Google Drive es incorrecta. En Google Cloud, registra un cliente OAuth de Android para io.github.richardhan.voicenote con el SHA-1 del certificado de esta instalación.</string>
+	<string name="drive_auth_sign_in">Vuelve a iniciar sesión en Google Drive.</string>
+	<string name="drive_auth_account">Esta cuenta de Google no se puede usar con Drive. Prueba con otra cuenta.</string>
+	<string name="drive_auth_network">No se pudo conectar con Google. Comprueba la red e inténtalo de nuevo.</string>
+	<string name="drive_auth_timeout">La solicitud de Google Drive ha caducado. Inténtalo de nuevo.</string>
+	<string name="drive_auth_play_services">Actualiza o activa los servicios de Google Play e inténtalo de nuevo.</string>
+	<string name="drive_auth_denied">Esta cuenta de Google todavía no puede usar la aplicación. Si la pantalla de consentimiento de OAuth está en modo de prueba, añade la cuenta como usuario de prueba.</string>
+	<string name="drive_auth_status">Código %1$s</string>
 </resources>

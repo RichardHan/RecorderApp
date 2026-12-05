@@ -21,4 +21,12 @@
 	<string name="drive_check_failed">Google Drive সংযোগ যাচাই করা যায়নি। নেটওয়ার্ক পরীক্ষা করে আবার চেষ্টা করুন।</string>
 	<string name="drive_check_cancelled">Google Drive অনুমোদন বাতিল করা হয়েছে।</string>
 	<string name="drive_last_verified">শেষ যাচাই · %1$s</string>
+	<string name="drive_auth_developer">Google Drive ডেভেলপার সেটিং ভুল। Google Cloud-এ io.github.richardhan.voicenote-এর জন্য এই ইনস্টলের সাইনিং সার্টিফিকেটের SHA-1 নিবন্ধন করুন।</string>
+	<string name="drive_auth_sign_in">Google Drive-এ আবার সাইন ইন করুন।</string>
+	<string name="drive_auth_account">এই Google অ্যাকাউন্ট Drive-এর জন্য ব্যবহার করা যাবে না। অন্য অ্যাকাউন্ট চেষ্টা করুন।</string>
+	<string name="drive_auth_network">Google-এর সাথে সংযোগ করা যায়নি। নেটওয়ার্ক পরীক্ষা করে আবার চেষ্টা করুন।</string>
+	<string name="drive_auth_timeout">Google Drive অনুরোধের সময় শেষ হয়েছে। আবার চেষ্টা করুন।</string>
+	<string name="drive_auth_play_services">Google Play সার্ভিস আপডেট বা চালু করে আবার চেষ্টা করুন।</string>
+	<string name="drive_auth_denied">এই Google অ্যাকাউন্ট এখনও অ্যাপ ব্যবহার করতে পারবে না। OAuth সম্মতি স্ক্রিন যদি Testing মোডে থাকে, অ্যাকাউন্টটি পরীক্ষামূলক ব্যবহারকারী হিসেবে যোগ করুন।</string>
+	<string name="drive_auth_status">স্ট্যাটাস %1$s</string>
 </resources>

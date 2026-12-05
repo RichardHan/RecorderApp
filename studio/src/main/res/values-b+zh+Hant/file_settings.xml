@@ -21,4 +21,12 @@
 	<string name="drive_check_failed">無法確認 Google Drive 連線。請檢查網路，再試一次。</string>
 	<string name="drive_check_cancelled">已取消 Google Drive 授權。</string>
 	<string name="drive_last_verified">上次驗證 · %1$s</string>
+	<string name="drive_auth_developer">Google Drive 開發者設定不正確。請在 Google Cloud 為 io.github.richardhan.voicenote 登記此安裝版的 SHA-1。</string>
+	<string name="drive_auth_sign_in">需要重新登入 Google Drive。</string>
+	<string name="drive_auth_account">這個 Google 帳戶無法用於 Drive，請改試其他帳戶。</string>
+	<string name="drive_auth_network">連不上 Google，請檢查網路後再試。</string>
+	<string name="drive_auth_timeout">Google Drive 要求逾時，請再試一次。</string>
+	<string name="drive_auth_play_services">請先更新或啟用 Google Play 服務，再試一次。</string>
+	<string name="drive_auth_denied">這個 Google 帳戶目前無法使用本應用程式。若同意畫面還在測試模式，請把這個帳戶加到測試使用者。</string>
+	<string name="drive_auth_status">狀態碼 %1$s</string>
 </resources>

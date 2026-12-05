@@ -21,4 +21,12 @@
 	<string name="drive_check_failed">Could not verify the Google Drive connection. Check your network and try again.</string>
 	<string name="drive_check_cancelled">Google Drive authorization cancelled.</string>
 	<string name="drive_last_verified">Last verified · %1$s</string>
+	<string name="drive_auth_developer">Google Drive developer setup is incorrect. In Google Cloud, register an Android OAuth client for io.github.richardhan.voicenote with this install\'s signing certificate SHA-1.</string>
+	<string name="drive_auth_sign_in">Sign in to Google Drive again.</string>
+	<string name="drive_auth_account">This Google account can\'t be used for Drive. Try another account.</string>
+	<string name="drive_auth_network">Could not reach Google. Check your network and try again.</string>
+	<string name="drive_auth_timeout">The Google Drive request timed out. Try again.</string>
+	<string name="drive_auth_play_services">Update or enable Google Play services, then try again.</string>
+	<string name="drive_auth_denied">This Google account isn\'t allowed to use the app yet. If the OAuth consent screen is in Testing, add the account as a test user.</string>
+	<string name="drive_auth_status">Status %1$s</string>
 </resources>
