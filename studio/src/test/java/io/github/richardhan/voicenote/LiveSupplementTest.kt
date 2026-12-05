@@ -147,4 +147,67 @@ class LiveSupplementTest {
 		refineLine(transcript, index) { material, _ -> sent = material; "開始" }
 		assertFalse(sent.contains("Previous segment"))
 	}
+
+	@Test fun highlightMaterialLabelsProvisionalTextSeparately() {
+		val text = highlightMaterial("週會", "先前重點", "雲端確認的逐字稿", "本機尚未確認")
+		assertTrue(text.contains("Agenda:\n週會"))
+		assertTrue(text.contains("Prior highlights:\n先前重點"))
+		assertTrue(text.contains("New transcript:\n雲端確認的逐字稿"))
+		assertTrue(text.contains(PROVISIONAL_HIGHLIGHT_HEADING))
+		assertTrue(text.contains("本機尚未確認"))
+		assertTrue(text.indexOf("雲端確認的逐字稿") < text.indexOf("本機尚未確認"))
+	}
+
+	@Test fun highlightMaterialOmitsProvisionalBlockWhenEmpty() {
+		val text = highlightMaterial("", "", "只有雲端", "  ")
+		assertTrue(text.contains("New transcript:\n只有雲端"))
+		assertFalse(text.contains(PROVISIONAL_HIGHLIGHT_HEADING))
+	}
+
+	@Test fun laterRefreshPrefersConfirmedTextOverEarlierProvisional() {
+		val first = highlightMaterial("", "", "", "本機：討論 roadmap")
+		assertTrue(first.contains("本機：討論 roadmap"))
+		val later = highlightMaterial("", "討論 roadmap", "雲端：討論 roadmap 與時程", "")
+		assertTrue(later.contains("New transcript:\n雲端：討論 roadmap 與時程"))
+		assertFalse(later.contains(PROVISIONAL_HIGHLIGHT_HEADING))
+		assertTrue(later.contains("Prior highlights:\n討論 roadmap"))
+	}
+
+	@Test fun localLinesStayUnconfirmedWhileCloudCaptionsAndProvisionalAreOn() {
+		assertFalse(confirmedHighlightLine(false, true, true))
+		assertTrue(confirmedHighlightLine(true, true, true))
+		assertTrue(confirmedHighlightLine(false, false, true))
+		assertTrue(confirmedHighlightLine(false, true, false))
+	}
+
+	@Test fun firstHighlightCanWaitForCloudWhenCloudFirstIsOn() {
+		assertFalse(canRefreshHighlights(true, false, false, 10_000, 0, false, "", "本機文字", ""))
+		assertTrue(canRefreshHighlights(true, false, true, 10_000, 0, false, "雲端文字", "本機文字", ""))
+		assertTrue(canRefreshHighlights(false, false, false, 10_000, 0, false, "", "本機文字", ""))
+	}
+
+	@Test fun refreshHonorsTheExistingIntervalAndInFlightRequest() {
+		assertFalse(canRefreshHighlights(false, true, true, 5_000, 10_000, false, "新的雲端", "", ""))
+		assertFalse(canRefreshHighlights(false, true, true, 15_000, 10_000, true, "新的雲端", "", ""))
+		assertTrue(canRefreshHighlights(false, true, true, 15_000, 10_000, false, "新的雲端", "", ""))
+	}
+
+	@Test fun unchangedProvisionalTextDoesNotStartAnotherRequest() {
+		assertFalse(canRefreshHighlights(false, true, false, 15_000, 10_000, false, "", "同一段本機文字", "同一段本機文字"))
+		assertTrue(canRefreshHighlights(false, true, false, 15_000, 10_000, false, "", "後來又多了一句", "同一段本機文字"))
+		assertTrue(canRefreshHighlights(false, true, true, 15_000, 10_000, false, "新的雲端稿", "同一段本機文字", "同一段本機文字"))
+	}
+
+	@Test fun emptyOrPlaceholderHighlightRepliesCountAsNone() {
+		assertEquals("", acceptedHighlights("  "))
+		assertEquals("", acceptedHighlights("目前無重點"))
+		assertEquals("", acceptedHighlights("No key points"))
+		assertEquals("- 下週審查 PR", acceptedHighlights("  - 下週審查 PR  "))
+	}
+
+	@Test fun highlightInstructionForbidsInventedTimestampsAndSpeakers() {
+		assertTrue("timestamps" in HIGHLIGHT_INSTRUCTION)
+		assertTrue("speakers" in HIGHLIGHT_INSTRUCTION)
+		assertTrue("empty result" in HIGHLIGHT_INSTRUCTION)
+	}
 }

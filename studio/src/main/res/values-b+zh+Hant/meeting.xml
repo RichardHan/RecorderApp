@@ -53,4 +53,5 @@
 	<string name="meeting_estimate_tokens">預估輸入約 %1$d 個 token</string>
 	<string name="meeting_estimate_price">依自訂單價估算輸入費用 · USD %1$s</string>
 	<string name="meeting_model_price">每百萬輸入 token 美元單價（選填）</string>
+	<string name="meeting_no_highlights">目前無重點</string>
 </resources>

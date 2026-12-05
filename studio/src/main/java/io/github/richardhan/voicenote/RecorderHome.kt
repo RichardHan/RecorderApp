@@ -83,7 +83,10 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 					if (library.provisionalText.isNotBlank()) Text(library.provisionalText, color = colors.onSurfaceVariant)
 				} else if (library.localCaptions && library.localCaption.isNotBlank() &&
 					!(library.cloudReplacesCaption && library.cloudCaptions && library.liveText.isNotBlank())) Text(library.localCaption)
-				if (library.highlights.isNotBlank()) Text(library.highlights)
+				if (library.highlightsEnabled) Text(
+					if (library.highlights.isNotBlank()) library.highlights else stringResource(R.string.meeting_no_highlights),
+					color = if (library.highlights.isNotBlank()) colors.onSurface else colors.onSurfaceVariant
+				)
 			}
 			Spacer(Modifier.height(20.dp))
 			Spacer(Modifier.weight(1f))

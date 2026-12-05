@@ -53,4 +53,5 @@
 	<string name="meeting_estimate_tokens">আনুমানিক ইনপুট টোকেন · প্রায় %1$d</string>
 	<string name="meeting_estimate_price">সংরক্ষিত হারে আনুমানিক ইনপুট খরচ · USD %1$s</string>
 	<string name="meeting_model_price">প্রতি দশ লক্ষ ইনপুট টোকেনে USD (ঐচ্ছিক)</string>
+	<string name="meeting_no_highlights">এখন কোনো মূল পয়েন্ট নেই</string>
 </resources>

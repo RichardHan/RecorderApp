@@ -53,4 +53,5 @@
 	<string name="meeting_estimate_tokens">Tahmini girdi tokeni · yaklaşık %1$d</string>
 	<string name="meeting_estimate_price">Kayıtlı fiyata göre tahmini girdi ücreti · %1$s USD</string>
 	<string name="meeting_model_price">Milyon girdi tokeni başına USD (isteğe bağlı)</string>
+	<string name="meeting_no_highlights">Şu anda önemli nokta yok</string>
 </resources>

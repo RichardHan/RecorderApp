@@ -78,4 +78,6 @@
 	<string name="ai_offline_supplement">雲端尚未回傳前，先顯示本機辨識文字</string>
 	<string name="ai_refine_boundaries">用 %1$s 修順即時雲端片段之間的斷句與中英夾雜</string>
 	<string name="live_refine_confirm">每個片段的文字也會送到 %1$s，以 %2$s 修順斷句：每段多一次文字請求，可能收費。</string>
+	<string name="ai_provisional_highlights">即時重點可先採用尚未經雲端確認的本機辨識文字</string>
+	<string name="meeting_highlights_provisional">雲端尚未確認前，這些更新可能一併送出本機辨識文字。這不會增加請求次數。</string>
 </resources>

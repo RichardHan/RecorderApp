@@ -78,4 +78,6 @@
 	<string name="ai_offline_supplement">Canlı bulut yetişene kadar cihazdaki metni göster</string>
 	<string name="ai_refine_boundaries">Canlı bulut bölümleri arasındaki cümle sınırlarını ve karışık Çince/İngilizceyi %1$s ile düzelt</string>
 	<string name="live_refine_confirm">Her bölümün metni cümle sınırlarını düzeltmek için %2$s ile %1$s adresine de gönderilir: bölüm başına ek bir metin isteği, ücret doğurabilir.</string>
+	<string name="ai_provisional_highlights">Canlı önemli noktalar, bulut onaylayana kadar cihaz metnini kullanabilir</string>
+	<string name="meeting_highlights_provisional">Bulut yetişene kadar bu güncellemelere doğrulanmamış cihaz metni eklenebilir. Ek istek eklenmez.</string>
 </resources>

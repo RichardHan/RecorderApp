@@ -56,7 +56,12 @@ internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection) {
 		Text(stringResource(R.string.meeting_live_highlights))
 	}
 	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text(stringResource(R.string.meeting_live_highlights)) },
-		text = { Text(stringResource(R.string.meeting_highlights_disclose, speech.highlightDestination, speech.highlightModel)) },
+		text = {
+			Column {
+				Text(stringResource(R.string.meeting_highlights_disclose, speech.highlightDestination, speech.highlightModel))
+				if (speech.provisionalHighlights) Text(stringResource(R.string.meeting_highlights_provisional))
+			}
+		},
 		confirmButton = { TextButton(onClick = { confirm = false; library.startHighlights(speech.savedProfile) }) { Text(stringResource(R.string.meeting_live_highlights)) } },
 		dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
 }

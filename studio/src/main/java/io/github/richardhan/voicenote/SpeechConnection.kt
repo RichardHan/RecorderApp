@@ -133,6 +133,8 @@ class SpeechConnection internal constructor(
 	internal var offlineSupplement by mutableStateOf(true)
 	/** After each live cloud chunk, ask the text model to tidy sentence breaks and mixed Chinese/English at the join. */
 	internal var refineBoundaries by mutableStateOf(true)
+	/** Live key points may use on-device text for audio the cloud has not confirmed yet. */
+	internal var provisionalHighlights by mutableStateOf(true)
 	internal var warnLength by mutableStateOf(true)
 	internal var compressAudio by mutableStateOf(false)
 	internal var retrySegments by mutableStateOf(false)
@@ -177,6 +179,7 @@ class SpeechConnection internal constructor(
 				correctLive = it.optBoolean("correctLive")
 				offlineSupplement = it.optBoolean("offlineSupplement", true)
 				refineBoundaries = it.optBoolean("refineBoundaries", true)
+				provisionalHighlights = it.optBoolean("provisionalHighlights", true)
 				warnLength = it.optBoolean("warnLength", true)
 				compressAudio = it.optBoolean("mp3")
 				retrySegments = it.optBoolean("retrySegments")
@@ -195,7 +198,7 @@ class SpeechConnection internal constructor(
 			.put("effort", effort).put("speakerLabels", speakerLabels)
 			.put("seconds", segmentSeconds).put("concurrent", concurrentRequests).put("skipSilence", skipSilence)
 		data.put("followSpeechForHighlights",followSpeechForHighlights).put("highlightPrompt", highlightPrompt).put("cloudFirst",cloudFirst).put("liveSeconds", liveSeconds).put("overlap", overlapSeconds).put("highlights", highlightSeconds).put("first", firstHighlightSeconds)
-			.put("mp3", compressAudio).put("correctLive", correctLive).put("offlineSupplement", offlineSupplement).put("refineBoundaries", refineBoundaries).put("warnLength", warnLength).put("retrySegments", retrySegments)
+			.put("mp3", compressAudio).put("correctLive", correctLive).put("offlineSupplement", offlineSupplement).put("refineBoundaries", refineBoundaries).put("provisionalHighlights", provisionalHighlights).put("warnLength", warnLength).put("retrySegments", retrySegments)
 			.put("defaultSummary", defaultSummary).put("summaryNotes", summaryNotes).put("defaultCloud", defaultCloud)
 		val profile = profileId()
 		withContext(Dispatchers.IO) { vault.save(data) }

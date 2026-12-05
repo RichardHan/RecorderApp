@@ -78,4 +78,6 @@
 	<string name="ai_offline_supplement">云端尚未返回前，先显示本机识别文字</string>
 	<string name="ai_refine_boundaries">用 %1$s 修顺实时云端片段之间的断句与中英混杂</string>
 	<string name="live_refine_confirm">每个片段的文字也会发送到 %1$s，以 %2$s 修顺断句：每段多一次文字请求，可能收费。</string>
+	<string name="ai_provisional_highlights">实时要点可先采用尚未经云端确认的本机识别文字</string>
+	<string name="meeting_highlights_provisional">云端尚未确认前，这些更新可能一并送出本机识别文字。这不会增加请求次数。</string>
 </resources>

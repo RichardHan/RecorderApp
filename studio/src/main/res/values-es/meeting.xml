@@ -53,4 +53,5 @@
 	<string name="meeting_estimate_tokens">Tokens de entrada estimados · %1$d aprox.</string>
 	<string name="meeting_estimate_price">Coste de entrada estimado a la tarifa guardada · USD %1$s</string>
 	<string name="meeting_model_price">USD de entrada por millón de tokens (opcional)</string>
+	<string name="meeting_no_highlights">No hay puntos clave</string>
 </resources>

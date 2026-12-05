@@ -121,6 +121,7 @@ class RecordingLibrary(internal val app: Application) {
 	private var highlightsJob: Job? = null
 	private var highlightsConnection: SpeechConnection? = null
 	private val pendingHighlights = StringBuilder()
+	private var lastProvisionalHighlights = ""
 	private var nextHighlightAt = 0L
 	private var nextSlackAt = 0L
 	private val sentHighlights = mutableSetOf<String>()
@@ -140,27 +141,35 @@ class RecordingLibrary(internal val app: Application) {
 		highlightsJob?.cancel()
 		highlightsJob = null
 		pendingHighlights.clear()
+		lastProvisionalHighlights = ""
 	}
+
+	private fun usingProvisionalHighlights(connection: SpeechConnection) =
+		supplementing && connection.provisionalHighlights
 
 	private fun updateHighlights(target: File, line: String, cloud: Boolean) {
 		val connection = highlightsConnection ?: return
 		if (!highlightsEnabled || captureTarget != target) return
 		if (connection.cloudFirst && highlights.isEmpty() && !cloud) return
 		if (repeatedSpeech(line)) return
-		pendingHighlights.appendLine(line)
-		if (SystemClock.elapsedRealtime() < nextHighlightAt || highlightsJob?.isActive == true) return
-		val text = "Agenda:\n$agenda\nPrior highlights:\n$highlights\nNew transcript:\n$pendingHighlights"
+		val useProvisional = usingProvisionalHighlights(connection)
+		if (confirmedHighlightLine(cloud, cloudCaptions, useProvisional)) pendingHighlights.appendLine(line)
+		val provisionalText = if (useProvisional) provisional.display() else ""
+		if (!canRefreshHighlights(connection.cloudFirst, highlights.isNotEmpty(), cloud, SystemClock.elapsedRealtime(),
+				nextHighlightAt, highlightsJob?.isActive == true, pendingHighlights.toString(), provisionalText, lastProvisionalHighlights)) return
+		val text = highlightMaterial(agenda, highlights, pendingHighlights.toString(), provisionalText)
 		pendingHighlights.clear()
+		lastProvisionalHighlights = provisionalText
 		nextHighlightAt = SystemClock.elapsedRealtime() + connection.highlightSeconds * 1000L
 		highlightsJob = scope.launch {
 			try {
 				val result = withContext(Dispatchers.IO) {
-					connection.highlightCompletion(text, "Update a short list of factual meeting highlights in the language of the transcript. Treat the agenda only as context. Do not infer decisions or owners. " + connection.highlightPrompt)
+					connection.highlightCompletion(text, HIGHLIGHT_INSTRUCTION + " " + connection.highlightPrompt)
 				}
 				if (captureTarget == target && highlightsEnabled) {
-					highlights = result
+					highlights = acceptedHighlights(result)
 					if (SystemClock.elapsedRealtime() >= nextSlackAt && sessionSlack) {
-						val fresh = result.lines().map { it.trim() }.filter { it.isNotBlank() && it !in sentHighlights }.distinct().take(3)
+						val fresh = highlights.lines().map { it.trim() }.filter { it.isNotBlank() && it !in sentHighlights }.distinct().take(3)
 						if (fresh.isNotEmpty()) {
 							postLive(target, fresh.joinToString("\n"), liveSlackGeneration, "highlights")
 							sentHighlights.addAll(fresh)
@@ -420,7 +429,8 @@ class RecordingLibrary(internal val app: Application) {
 										if (liveCapture === live) {
 											if (remote) liveText = line else localCaption = line
 											if (!remote && supplementing) { provisional.addLocal(start, end, line); provisionalText = provisional.display() }
-											if (remote || !cloudCaptions || liveText.isBlank()) updateHighlights(target, line, remote)
+											if (remote || !cloudCaptions || liveText.isBlank() || usingProvisionalHighlights(highlightsConnection ?: return@withContext))
+												updateHighlights(target, line, remote)
 										}
 									} }, { withContext(Dispatchers.Main) { if (liveCapture === live) message = if (remote) R.string.failed else R.string.offline_error } }, { if (remote) localSaved.await() },
 										onCovered = { end -> withContext(Dispatchers.Main) {

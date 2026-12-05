@@ -78,4 +78,6 @@
 	<string name="ai_offline_supplement">লাইভ ক্লাউড ধরে না ফেলা পর্যন্ত ডিভাইসের লেখা দেখান</string>
 	<string name="ai_refine_boundaries">%1$s দিয়ে লাইভ ক্লাউড অংশগুলোর মাঝে বাক্য-বিরতি ও মিশ্র চীনা/ইংরেজি ঠিক করুন</string>
 	<string name="live_refine_confirm">প্রতিটি অংশের লেখা বাক্য-বিরতি ঠিক করতে %2$s দিয়ে %1$s-এও পাঠানো হয়: প্রতি অংশে একটি বাড়তি লেখা অনুরোধ, যার খরচ হতে পারে।</string>
+	<string name="ai_provisional_highlights">ক্লাউড নিশ্চিত না করা পর্যন্ত লাইভ মূল পয়েন্ট ডিভাইসের লেখা ব্যবহার করতে পারে</string>
+	<string name="meeting_highlights_provisional">ক্লাউড ধরে না ফেলা পর্যন্ত একই আপডেটে অনিশ্চিত ডিভাইস লেখা থাকতে পারে। বাড়তি অনুরোধ হয় না।</string>
 </resources>

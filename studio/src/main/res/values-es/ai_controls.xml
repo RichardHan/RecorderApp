@@ -78,4 +78,6 @@
 	<string name="ai_offline_supplement">Mostrar el texto del dispositivo hasta que la nube en directo se ponga al día</string>
 	<string name="ai_refine_boundaries">Ordenar con %1$s las pausas de frase y el chino/inglés mezclado entre segmentos en la nube</string>
 	<string name="live_refine_confirm">El texto de cada segmento también se envía a %1$s con %2$s para ordenar las frases: una solicitud de texto adicional por segmento, que puede tener coste.</string>
+	<string name="ai_provisional_highlights">Los puntos clave en directo pueden usar el texto del dispositivo hasta que la nube lo confirme</string>
+	<string name="meeting_highlights_provisional">El texto no confirmado del dispositivo puede incluirse en estas mismas actualizaciones hasta que la nube se ponga al día. No añade solicitudes extra.</string>
 </resources>

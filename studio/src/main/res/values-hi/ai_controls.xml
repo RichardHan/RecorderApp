@@ -78,4 +78,6 @@
 	<string name="ai_offline_supplement">लाइव क्लाउड के पकड़ने तक डिवाइस का टेक्स्ट दिखाएँ</string>
 	<string name="ai_refine_boundaries">%1$s से लाइव क्लाउड खंडों के बीच वाक्य-विराम और मिली-जुली चीनी/अंग्रेज़ी ठीक करें</string>
 	<string name="live_refine_confirm">हर खंड का टेक्स्ट वाक्य-विराम ठीक करने के लिए %2$s के साथ %1$s को भी भेजा जाता है: हर खंड पर एक अतिरिक्त टेक्स्ट अनुरोध, जिसका शुल्क लग सकता है।</string>
+	<string name="ai_provisional_highlights">क्लाउड पुष्टि होने तक लाइव मुख्य बिंदु डिवाइस के टेक्स्ट का उपयोग कर सकते हैं</string>
+	<string name="meeting_highlights_provisional">क्लाउड के पकड़ने तक इन्हीं अपडेट में बिना पुष्टि का डिवाइस टेक्स्ट शामिल हो सकता है। इससे अतिरिक्त अनुरोध नहीं बढ़ते।</string>
 </resources>

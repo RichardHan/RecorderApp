@@ -53,4 +53,5 @@
 	<string name="meeting_estimate_tokens">Geschätzte Eingabetokens · etwa %1$d</string>
 	<string name="meeting_estimate_price">Geschätzte Eingabekosten zum gespeicherten Tarif · USD %1$s</string>
 	<string name="meeting_model_price">USD pro Million Eingabetokens (optional)</string>
+	<string name="meeting_no_highlights">Derzeit keine Höhepunkte</string>
 </resources>

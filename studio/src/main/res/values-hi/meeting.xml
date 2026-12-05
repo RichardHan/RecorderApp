@@ -53,4 +53,5 @@
 	<string name="meeting_estimate_tokens">अनुमानित इनपुट टोकन · लगभग %1$d</string>
 	<string name="meeting_estimate_price">सहेजी दर पर अनुमानित इनपुट शुल्क · USD %1$s</string>
 	<string name="meeting_model_price">प्रति दस लाख इनपुट टोकन USD (वैकल्पिक)</string>
+	<string name="meeting_no_highlights">अभी कोई मुख्य बिंदु नहीं</string>
 </resources>

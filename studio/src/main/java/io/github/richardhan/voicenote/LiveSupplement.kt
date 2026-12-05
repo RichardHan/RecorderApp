@@ -95,3 +95,52 @@ internal fun refineLine(transcript: LiveTranscript, index: Int, complete: (Strin
 	val merged = acceptRefinement(original, reply)
 	return merged.takeIf { it != original && transcript.replace(index, original, it) }
 }
+
+
+internal const val HIGHLIGHT_INSTRUCTION =
+	"Update a short list of factual meeting highlights in the language of the transcript. " +
+	"Treat the agenda only as context. Prefer confirmed transcript text over provisional on-device text, " +
+	"and drop provisional points once confirmed text covers the same audio. " +
+	"Do not invent timestamps, speakers, owners, decisions or anything that is not clearly in the transcript. " +
+	"If there are no factual highlights, return an empty result."
+
+internal const val PROVISIONAL_HIGHLIGHT_HEADING =
+	"Provisional on-device transcript (unconfirmed; use only for audio not yet in the transcript above; " +
+	"discard once confirmed text replaces it; do not invent timestamps, speakers, owners or decisions):"
+
+/** Confirmed lines become the main new transcript; uncovered on-device text is a separate, clearly labelled block. */
+internal fun highlightMaterial(agenda: String, prior: String, confirmed: String, provisional: String) = buildString {
+	append("Agenda:\n").append(agenda)
+	append("\nPrior highlights:\n").append(prior)
+	append("\nNew transcript:\n").append(confirmed.trim())
+	val extra = provisional.trim()
+	if (extra.isNotEmpty()) append("\n").append(PROVISIONAL_HIGHLIGHT_HEADING).append("\n").append(extra)
+}
+
+/** Local lines are only confirmed when there is no live cloud, or provisional highlights are off. */
+internal fun confirmedHighlightLine(cloudLine: Boolean, cloudCaptions: Boolean, useProvisional: Boolean) =
+	cloudLine || !cloudCaptions || !useProvisional
+
+internal fun canRefreshHighlights(
+	cloudFirst: Boolean,
+	hasHighlights: Boolean,
+	cloudLine: Boolean,
+	now: Long,
+	nextAt: Long,
+	busy: Boolean,
+	confirmed: String,
+	provisional: String,
+	lastProvisional: String,
+): Boolean {
+	if (cloudFirst && !hasHighlights && !cloudLine) return false
+	if (now < nextAt || busy) return false
+	return confirmed.isNotBlank() || (provisional.isNotBlank() && provisional != lastProvisional)
+}
+
+/** Blank or a bare "no highlights" placeholder is shown as none; anything else is kept as the model wrote it. */
+internal fun acceptedHighlights(result: String): String {
+	val text = result.trim()
+	if (text.isEmpty()) return ""
+	val compact = text.filterNot(Char::isWhitespace)
+	return if (compact == "目前無重點" || compact.equals("Nohighlights", true) || compact.equals("Nokeypoints", true)) "" else text
+}
