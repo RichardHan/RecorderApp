@@ -52,15 +52,15 @@ internal fun RecordingContextOptions(library: RecordingLibrary) {
 	val location = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
 		library.contextOption("location", it)
 	}
-	FlowRow {
-		FilterChip(selected = library.callPause, label = { Text(stringResource(R.string.call_pause)) }, onClick = {
-			if (library.callPause || context.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED)
-				library.contextOption("callPause", !library.callPause)
+	androidx.compose.foundation.layout.Column {
+		StudioToggle(label = stringResource(R.string.call_pause), checked = library.callPause, onCheckedChange = { requested ->
+			if (!requested || context.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED)
+				library.contextOption("callPause", requested)
 			else phone.launch(Manifest.permission.READ_PHONE_STATE)
 		})
-		FilterChip(selected = library.tagLocation, label = { Text(stringResource(R.string.tag_location)) }, onClick = {
-			if (library.tagLocation || context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
-				library.contextOption("location", !library.tagLocation)
+		StudioToggle(label = stringResource(R.string.tag_location), checked = library.tagLocation, onCheckedChange = { requested ->
+			if (!requested || context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+				library.contextOption("location", requested)
 			else location.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
 		})
 	}

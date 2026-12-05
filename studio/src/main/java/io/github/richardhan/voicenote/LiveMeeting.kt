@@ -22,7 +22,8 @@ internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection) {
 			dismissButton = { TextButton(onClick = { edit = false }) { Text(stringResource(R.string.cancel)) } })
 	}
 	if (recording == null) {
-		FilterChip(selected = library.liveReady, onClick = { library.readyForLive(!library.liveReady) }, label = { Text(stringResource(R.string.ai_ready)) })
+		StudioToggle(label = stringResource(R.string.live_captions_switch), checked = library.liveReady,
+			detail = stringResource(R.string.live_captions_hint), onCheckedChange = library::readyForLive)
 		return
 	}
 	if (!library.aiCapture) {
@@ -32,12 +33,12 @@ internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection) {
 	val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as StudioApplication
 	var approveCloud by remember { mutableStateOf(false) }
 	var approveSlack by remember { mutableStateOf(false) }
-	FlowRow {
-		if (app.offline.installed) FilterChip(selected = library.localCaptions, onClick = { library.setLocalCaptions(!library.localCaptions) }, label = { Text(stringResource(R.string.live_asr)) })
+	Column {
+		if (app.offline.installed) StudioToggle(label = stringResource(R.string.live_asr), checked = library.localCaptions, onCheckedChange = { library.setLocalCaptions(it) })
 		if (library.allowRemote && speech.valid() && speech.protocol != SpeechProtocol.Multipart && speech.hasSavedConnection && speech.savedProfile == speech.profileId()) {
-			FilterChip(selected = library.cloudCaptions, onClick = { if (library.cloudCaptions) library.setCloudCaptions(false, "") else approveCloud = true }, label = { Text(stringResource(R.string.live_cloud)) })
+			StudioToggle(label = stringResource(R.string.live_cloud), checked = library.cloudCaptions, onCheckedChange = { if (it) approveCloud = true else library.setCloudCaptions(false, "") })
 		}
-		if (library.allowRemote && app.slackPrefs().contains("generation")) FilterChip(selected = library.sessionSlack, onClick = { if (library.sessionSlack) library.setSessionSlack(false) else approveSlack = true }, label = { Text("Slack") })
+		if (library.allowRemote && app.slackPrefs().contains("generation")) StudioToggle(label = "Slack", checked = library.sessionSlack, onCheckedChange = { if (it) approveSlack = true else library.setSessionSlack(false) })
 	}
 	if (approveCloud || approveSlack) AlertDialog(onDismissRequest = { approveCloud = false; approveSlack = false }, text = {
 		Column {

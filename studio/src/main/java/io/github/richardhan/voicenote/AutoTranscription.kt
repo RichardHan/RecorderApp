@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.work.*
 import kotlinx.coroutines.*
@@ -103,23 +106,24 @@ internal fun AutoPanel(speech: SpeechConnection) {
 	var notify by remember { mutableStateOf(prefs.getBoolean("notify", true)) }
 	var mask by remember { mutableStateOf(prefs.getBoolean("mask", false)) }
 	var title by remember { mutableStateOf(prefs.getBoolean("title", false)) }
-	TextButton(enabled = enabled || (speech.valid() && speech.hasSavedConnection && speech.savedProfile == speech.profileId()), onClick = {
-		if (enabled) {
+	StudioToggle(label = stringResource(R.string.auto_transcribe_switch), checked = enabled,
+		enabled = enabled || (speech.valid() && speech.hasSavedConnection && speech.savedProfile == speech.profileId()), onCheckedChange = { requested ->
+		if (!requested) {
 			prefs.edit().remove("consent").apply()
 			WorkManager.getInstance(context).cancelAllWorkByTag("studio-auto-transcript")
 			enabled = false
 		} else confirm = true
-	}) { Text(stringResource(if (enabled) R.string.auto_off else R.string.auto_on)) }
+	})
 	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, text = {
-		Column {
+		Column(Modifier.verticalScroll(rememberScrollState())) {
 			Text(stringResource(R.string.auto_disclosure, speech.base, speech.model))
-			FilterChip(selected = notify, onClick = { notify = !notify }, label = { Text(stringResource(R.string.ai_notify)) })
-			FilterChip(selected = wifi, onClick = { wifi = !wifi }, label = { Text(stringResource(R.string.wifi_only)) })
+			StudioToggle(label = stringResource(R.string.ai_notify), checked = notify, onCheckedChange = { notify = it })
+			StudioToggle(label = stringResource(R.string.wifi_only), checked = wifi, onCheckedChange = { wifi = it })
 			if (speech.canAnalyze()) {
 				Text(speech.textDestination)
-				FilterChip(selected = summary, onClick = { summary = !summary; if (!summary) title = false }, label = { Text(stringResource(R.string.auto_summary, speech.chatModel)) })
-				FilterChip(selected = mask, onClick = { mask = !mask }, label = { Text(stringResource(R.string.mask_contacts)) })
-				FilterChip(enabled = summary, selected = title && summary, onClick = { title = !title }, label = { Text(stringResource(R.string.auto_title, speech.chatModel)) })
+				StudioToggle(label = stringResource(R.string.auto_summary, speech.chatModel), checked = summary, onCheckedChange = { summary = it; if (!summary) title = false })
+				StudioToggle(label = stringResource(R.string.mask_contacts), checked = mask, onCheckedChange = { mask = it })
+				StudioToggle(label = stringResource(R.string.auto_title, speech.chatModel), checked = title && summary, enabled = summary, onCheckedChange = { title = it })
 			}
 		}
 	}, confirmButton = { TextButton(onClick = {

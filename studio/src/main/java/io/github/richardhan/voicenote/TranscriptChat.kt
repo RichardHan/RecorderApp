@@ -151,7 +151,7 @@ internal fun TranscriptChat(file: File, transcript: String, speech: SpeechConnec
 				Text(stringResource(R.string.meeting_estimate_tokens, tokens))
 				estimate?.let { Text(stringResource(R.string.meeting_estimate_price, it)) }
 				if (transcript.length > sourceLimit) Text(stringResource(R.string.meeting_chat_cut, sourceLimit, transcript.length))
-				FilterChip(selected = mask, onClick = { mask = !mask }, label = { Text(stringResource(R.string.mask_contacts)) })
+				StudioToggle(label = stringResource(R.string.mask_contacts), checked = mask, onCheckedChange = { mask = it })
 			}
 		}, confirmButton = { TextButton(onClick = { confirm = false; speech.ask(file, transcript, question.trim(), mask, summary, sourceLimit) }) { Text(stringResource(R.string.send_question)) } },
 			dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })

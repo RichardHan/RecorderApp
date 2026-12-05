@@ -33,9 +33,9 @@ internal fun CaptureSettings(library: RecordingLibrary, modelInstalled: Boolean)
 	val supported = remember { supportedCaptureFormats() }
 	var formatMenu by remember { mutableStateOf(false) }
 	var rateMenu by remember { mutableStateOf(false) }
-	FilterChip(selected = library.hideOnLockScreen, onClick = { library.lockScreenPrivacy(!library.hideOnLockScreen) }, label = { Text(stringResource(R.string.ai_hide_locked)) })
-	if (modelInstalled) FilterChip(selected = library.cloudReplacesCaption, onClick = { library.replaceLocalCaption(!library.cloudReplacesCaption) }, label = { Text(stringResource(R.string.ai_replace_captions)) })
-	if (modelInstalled) FilterChip(selected = library.liveEnabled, onClick = { library.enableLive(!library.liveEnabled) }, label = { Text(stringResource(R.string.live_asr)) })
+	StudioToggle(label = stringResource(R.string.ai_hide_locked), checked = library.hideOnLockScreen, onCheckedChange = { library.lockScreenPrivacy(it) })
+	if (modelInstalled) StudioToggle(label = stringResource(R.string.ai_replace_captions), checked = library.cloudReplacesCaption, onCheckedChange = { library.replaceLocalCaption(it) })
+	if (modelInstalled) StudioToggle(label = stringResource(R.string.live_asr), checked = library.liveEnabled, onCheckedChange = { library.enableLive(it) })
 	if (!library.liveReady && (!modelInstalled || !library.liveEnabled)) FlowRow {
 		Box {
 			FilledTonalButton(onClick = { formatMenu = true }) { Text(library.format.label) }
@@ -55,19 +55,19 @@ internal fun CaptureSettings(library: RecordingLibrary, modelInstalled: Boolean)
 		}
 	}
 	if (!library.liveReady && !library.liveEnabled && library.format in setOf(CaptureFormat.AAC, CaptureFormat.OPUS))
-		FilterChip(selected = library.stereo, onClick = { library.stereo(!library.stereo) }, label = { Text(stringResource(R.string.stereo_capture)) })
-	FilterChip(selected = library.collectContext, onClick = { library.collectContext(!library.collectContext) }, label = { Text(stringResource(R.string.collect_context)) })
+		StudioToggle(label = stringResource(R.string.stereo_capture), checked = library.stereo, onCheckedChange = { library.stereo(it) })
+	StudioToggle(label = stringResource(R.string.collect_context), checked = library.collectContext, onCheckedChange = { library.collectContext(it) })
 	val context = androidx.compose.ui.platform.LocalContext.current
 	val bluetoothPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
 		library.bluetooth(it)
 		if (!it) library.message = R.string.permission
 	}
-	FilterChip(selected = library.bluetooth, onClick = {
-		if (!library.bluetooth && android.os.Build.VERSION.SDK_INT >= 31 && context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+	StudioToggle(label = stringResource(R.string.bt_capture), checked = library.bluetooth, onCheckedChange = { requested ->
+		if (requested && android.os.Build.VERSION.SDK_INT >= 31 && context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED)
 			bluetoothPermission.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
-		else library.bluetooth(!library.bluetooth)
-	}, label = { Text(stringResource(R.string.bt_capture)) })
-	FilterChip(selected = library.publicAudio, onClick = { library.publicAudio(!library.publicAudio) }, label = { Text(stringResource(R.string.android_library)) })
+		else library.bluetooth(requested)
+	})
+	StudioToggle(label = stringResource(R.string.android_library), checked = library.publicAudio, onCheckedChange = { library.publicAudio(it) })
 	RecordingContextOptions(library)
 	FileDefaultsPanel(library.names)
 	AndroidRecordingSettings()

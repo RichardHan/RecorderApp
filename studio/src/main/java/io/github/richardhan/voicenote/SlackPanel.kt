@@ -44,11 +44,11 @@ internal fun SlackPanel() {
 			if (enabled) {
 				TextButton(onClick = { prefs.edit().putString("channelLabel", label.trim()).apply() }) { Text(stringResource(R.string.ai_save_label)) }
 				var mask by remember { mutableStateOf(prefs.getBoolean("mask", false)) }
-				FilterChip(selected = mask, onClick = { mask = !mask; prefs.edit().putBoolean("mask", mask).apply() }, label = { Text(stringResource(R.string.mask_contacts)) })
+				StudioToggle(label = stringResource(R.string.mask_contacts), checked = mask, onCheckedChange = { mask = it; prefs.edit().putBoolean("mask", mask).apply() })
 				val sent = prefs.getLong("sentAt", 0)
 				if (sent > 0) Text(stringResource(R.string.ai_last_sync, java.text.DateFormat.getDateTimeInstance().format(java.util.Date(sent))))
-				FilterChip(selected = updates, label = { Text(stringResource(R.string.slack_live)) }, onClick = {
-					updates = !updates
+				StudioToggle(label = stringResource(R.string.slack_live), checked = updates, onCheckedChange = {
+					updates = it
 					if (!updates) {
 						val editor = prefs.edit(); prefs.all.keys.filter { it.startsWith("approved/") }.forEach(editor::remove); editor.apply()
 						(context.applicationContext as StudioApplication).library.setSessionSlack(false)
@@ -57,7 +57,7 @@ internal fun SlackPanel() {
 				})
 				for ((kind, label) in listOf("start" to R.string.ai_slack_start, "highlights" to R.string.meeting_live_highlights, "final" to R.string.ai_slack_recap)) {
 					var on by remember { mutableStateOf(prefs.getBoolean(kind, true)) }
-					FilterChip(selected = on, onClick = { on = !on; prefs.edit().putBoolean(kind, on).apply() }, label = { Text(stringResource(label)) })
+					StudioToggle(label = stringResource(label), checked = on, onCheckedChange = { on = it; prefs.edit().putBoolean(kind, on).apply() })
 				}
 				var minutes by remember { mutableStateOf(prefs.getInt("minutes", 5)) }
 				Text(stringResource(R.string.ai_slack_interval, minutes))
