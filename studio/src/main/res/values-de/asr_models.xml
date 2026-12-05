@@ -1,0 +1,16 @@
+<resources>
+	<string name="asr_recommended">Empfohlen</string>
+	<string name="asr_ram_low">Aktuell nicht genug freier Speicher</string>
+	<string name="asr_ram_need">Benötigt %1$s freien Arbeitsspeicher</string>
+	<string name="asr_download">%1$s laden</string>
+	<string name="asr_installed">Installiert</string>
+	<string name="asr_not_installed">Nicht installiert</string>
+	<string name="asr_script_simplified">Ausgabe in vereinfachtem Chinesisch</string>
+	<string name="asr_more_languages">+%1$d weitere</string>
+	<string name="asr_hint_fast">Schnell</string>
+	<string name="asr_hint_accurate">Genauer, langsamer</string>
+	<string name="asr_hint_experimental">Experimentell, genauer, langsamer</string>
+	<string name="asr_hint_aed">Vollständiges AED-Modell, langsamer</string>
+	<string name="asr_hint_light">Leicht, weniger genau</string>
+	<string name="asr_taiwan_traditional">Geräteinterne Transkripte ins traditionelle Chinesisch (Taiwan) umwandeln</string>
+</resources>

@@ -1,0 +1,32 @@
+<resources>
+	<string name="naming_settings">Nombres de archivo y artista</string>
+	<string name="naming_record">Prefijo del archivo de grabación</string>
+	<string name="naming_clip">Prefijo del fragmento editado</string>
+	<string name="naming_count">Número secuencial</string>
+	<string name="naming_date">Fecha y hora</string>
+	<string name="naming_artist">Artista predeterminado</string>
+	<string name="naming_artist_value">Artista · %1$s</string>
+	<string name="naming_tag_failed">El artista se guardó en Studio, pero no se pudo etiquetar el archivo.</string>
+	<string name="naming_invalid">Usa un prefijo de hasta 64 bytes UTF-8, sin separadores de ruta ni caracteres reservados.</string>
+	<string name="drive_folder_current">Carpeta de copia · %1$s</string>
+	<string name="drive_root">Mi unidad (nivel superior)</string>
+	<string name="drive_folder_title">Carpeta de copia en Drive</string>
+	<string name="drive_pick_folder">Elegir una carpeta existente de Drive</string>
+	<string name="drive_folder_error">Comprueba la carpeta de copia de Drive y vuelve a intentarlo.</string>
+	<string name="drive_picker_error">No se pudo seleccionar una carpeta con permiso de escritura. Comprueba que Google Picker API esté habilitada para Studio.</string>
+	<string name="drive_disconnected">Google Drive · Sin conexión</string>
+	<string name="drive_checking">Verificando la conexión con Google Drive…</string>
+	<string name="drive_connected">Google Drive · Conectado</string>
+	<string name="drive_check">Verificar conexión</string>
+	<string name="drive_check_failed">No se pudo verificar la conexión con Google Drive. Comprueba la red e inténtalo de nuevo.</string>
+	<string name="drive_check_cancelled">Se canceló la autorización de Google Drive.</string>
+	<string name="drive_last_verified">Última verificación · %1$s</string>
+	<string name="drive_auth_developer">La configuración de desarrollador de Google Drive es incorrecta. En Google Cloud, registra un cliente OAuth de Android para io.github.richardhan.voicenote con el SHA-1 del certificado de esta instalación.</string>
+	<string name="drive_auth_sign_in">Vuelve a iniciar sesión en Google Drive.</string>
+	<string name="drive_auth_account">Esta cuenta de Google no se puede usar con Drive. Prueba con otra cuenta.</string>
+	<string name="drive_auth_network">No se pudo conectar con Google. Comprueba la red e inténtalo de nuevo.</string>
+	<string name="drive_auth_timeout">La solicitud de Google Drive ha caducado. Inténtalo de nuevo.</string>
+	<string name="drive_auth_play_services">Actualiza o activa los servicios de Google Play e inténtalo de nuevo.</string>
+	<string name="drive_auth_denied">Esta cuenta de Google todavía no puede usar la aplicación. Si la pantalla de consentimiento de OAuth está en modo de prueba, añade la cuenta como usuario de prueba.</string>
+	<string name="drive_auth_status">Código %1$s</string>
+</resources>

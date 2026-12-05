@@ -1,0 +1,24 @@
+<resources>
+	<string name="battery_settings">बैकग्राउंड रिकॉर्डिंग के लिए बैटरी ऑप्टिमाइज़ेशन</string>
+	<string name="battery_unrestricted">बैटरी सेटिंग · कोई पाबंदी नहीं</string>
+	<string name="ai_export_backup">इस रिकॉर्डिंग के AI परिणाम निर्यात करें</string>
+	<string name="ai_restore_backup">इस रिकॉर्डिंग में AI बैकअप बहाल करें</string>
+	<string name="ai_restore_done">AI परिणाम बहाल हो गए।</string>
+	<string name="ai_export_done">AI बैकअप सहेजा गया।</string>
+	<string name="ai_restore_wrong">यह बैकअप दूसरी ऑडियो फ़ाइल का है। पहले मूल फ़ाइल आयात करें।</string>
+	<string name="ai_restore_conflict">इस रिकॉर्डिंग में अलग परिणाम मौजूद हैं। बैकअप बहाल करने के लिए ऑडियो की नई प्रति आयात करें।</string>
+	<string name="ai_drive_include">Drive बैकअप में AI परिणाम और रिकॉर्डिंग के सवाल-जवाब शामिल करें (हर 6 घंटे में अपडेट)</string>
+	<string name="ai_drive_done">AI परिणाम Google Drive में सहेजे गए।</string>
+	<string name="ai_drive_failed">Drive में AI बैकअप फिर आज़माएँ।</string>
+	<string name="collection_backup">कई रिकॉर्डिंग के सवाल-जवाब निर्यात करें</string>
+	<string name="collection_restore">कई रिकॉर्डिंग के सवाल-जवाब बहाल करें</string>
+	<string name="app_language">ऐप की भाषा</string>
+	<string name="android_settings_failed">Android सेटिंग नहीं खुल सकी।</string>
+	<string name="recent_recordings_widget">हाल की रिकॉर्डिंग</string>
+	<string name="previous_page">पिछला पृष्ठ</string>
+	<string name="next_page">अगला पृष्ठ</string>
+	<string name="refresh_recordings">रीफ़्रेश करें</string>
+	<string name="legacy_import">पुरानी RecorderApp की ZIP आयात करें</string>
+	<string name="legacy_pair">%1$s से मेल खाने वाली पुरानी रिकॉर्डिंग चुनें</string>
+	<string name="legacy_chat">पुरानी रिकॉर्डिंग के सवाल-जवाब</string>
+</resources>

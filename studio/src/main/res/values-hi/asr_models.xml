@@ -1,0 +1,16 @@
+<resources>
+	<string name="asr_recommended">सुझाया गया</string>
+	<string name="asr_ram_low">अभी खाली मेमोरी पर्याप्त नहीं है</string>
+	<string name="asr_ram_need">%1$s खाली मेमोरी चाहिए</string>
+	<string name="asr_download">%1$s डाउनलोड करें</string>
+	<string name="asr_installed">इंस्टॉल है</string>
+	<string name="asr_not_installed">इंस्टॉल नहीं है</string>
+	<string name="asr_script_simplified">सरलीकृत चीनी आउटपुट</string>
+	<string name="asr_more_languages">+%1$d और</string>
+	<string name="asr_hint_fast">तेज़</string>
+	<string name="asr_hint_accurate">अधिक सटीक, धीमा</string>
+	<string name="asr_hint_experimental">प्रायोगिक, अधिक सटीक, धीमा</string>
+	<string name="asr_hint_aed">पूर्ण AED मॉडल, धीमा</string>
+	<string name="asr_hint_light">हल्का, कम सटीक</string>
+	<string name="asr_taiwan_traditional">डिवाइस की ट्रांसक्रिप्ट को पारंपरिक चीनी (ताइवान) में बदलें</string>
+</resources>

@@ -1,0 +1,32 @@
+<resources>
+	<string name="naming_settings">檔名與作者</string>
+	<string name="naming_record">錄音檔名前綴</string>
+	<string name="naming_clip">剪輯檔名前綴</string>
+	<string name="naming_count">流水號</string>
+	<string name="naming_date">日期時間</string>
+	<string name="naming_artist">預設作者</string>
+	<string name="naming_artist_value">作者 · %1$s</string>
+	<string name="naming_tag_failed">作者已存於 Studio，無法寫入音檔標籤。</string>
+	<string name="naming_invalid">請使用不含路徑分隔符號或保留字元的前綴，最多 64 個 UTF-8 位元組。</string>
+	<string name="drive_folder_current">備份資料夾 · %1$s</string>
+	<string name="drive_root">我的雲端硬碟（最上層）</string>
+	<string name="drive_folder_title">Drive 備份資料夾</string>
+	<string name="drive_pick_folder">選擇現有的 Drive 資料夾</string>
+	<string name="drive_folder_error">請檢查 Drive 備份資料夾後重試</string>
+	<string name="drive_picker_error">無法選擇可寫入的資料夾，請確認 Studio 的 Google Picker API 已啟用。</string>
+	<string name="drive_disconnected">Google Drive · 未連線</string>
+	<string name="drive_checking">正在確認 Google Drive 連線…</string>
+	<string name="drive_connected">Google Drive · 已連線</string>
+	<string name="drive_check">驗證連線</string>
+	<string name="drive_check_failed">無法確認 Google Drive 連線。請檢查網路，再試一次。</string>
+	<string name="drive_check_cancelled">已取消 Google Drive 授權。</string>
+	<string name="drive_last_verified">上次驗證 · %1$s</string>
+	<string name="drive_auth_developer">Google Drive 開發者設定不正確。請在 Google Cloud 為 io.github.richardhan.voicenote 登記此安裝版的 SHA-1。</string>
+	<string name="drive_auth_sign_in">需要重新登入 Google Drive。</string>
+	<string name="drive_auth_account">這個 Google 帳戶無法用於 Drive，請改試其他帳戶。</string>
+	<string name="drive_auth_network">連不上 Google，請檢查網路後再試。</string>
+	<string name="drive_auth_timeout">Google Drive 要求逾時，請再試一次。</string>
+	<string name="drive_auth_play_services">請先更新或啟用 Google Play 服務，再試一次。</string>
+	<string name="drive_auth_denied">這個 Google 帳戶目前無法使用本應用程式。若同意畫面還在測試模式，請把這個帳戶加到測試使用者。</string>
+	<string name="drive_auth_status">狀態碼 %1$s</string>
+</resources>
