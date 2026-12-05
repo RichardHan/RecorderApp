@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="studio_toggle_on">开</string>
+	<string name="studio_toggle_off">关</string>
+	<string name="live_captions_switch">录音时可开关实时字幕</string>
+	<string name="live_captions_hint">以 16 kHz WAV 录音。不必停止录音即可开关本地或云端字幕；云端只处理开启后的音频。</string>
+	<string name="drive_ai_switch">备份 AI 结果</string>
+	<string name="drive_ai_interval_hint">约每 6 小时同步到 Drive。</string>
+	<string name="drive_network_switch">Drive 备份不用移动数据</string>
+	<string name="drive_network_hint">等待 Android 判定为不计量的网络，通常是 Wi-Fi。关闭后可使用移动数据。</string>
+	<string name="auto_transcribe_switch">自动云端转录</string>
+</resources>

@@ -99,7 +99,7 @@ class StudioActivity : ComponentActivity() {
 				}
 				if (sharedSources.isNotEmpty()) key(sharedSources) { SharedImportDialog(sharedSources, library) { sharedSources = emptyList() } }
 				Studio(library, speech, local, speakers, offline, drive, if (canLiveCloud) ({
-					FilterChip(selected = liveCloud, onClick = { liveCloud = !liveCloud }, label = { Text(stringResource(R.string.live_cloud)) })
+					StudioToggle(label = stringResource(R.string.live_cloud), checked = liveCloud, onCheckedChange = { liveCloud = it })
 				}) else null, destination, { destination = null }, heading = { StudioHeading(it, appearance, choose) }) {
 					if (library.started != 0L) controlCapture(CaptureAction.FINISH) else startSession()
 				}

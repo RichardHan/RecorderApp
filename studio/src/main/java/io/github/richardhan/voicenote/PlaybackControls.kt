@@ -24,9 +24,6 @@ internal fun PlaybackControls(library: RecordingLibrary) {
 		TextButton(onClick = { library.pausePlayback(!library.playbackPaused) }) { Text(stringResource(if (library.playbackPaused) R.string.play else R.string.pause_playback)) }
 		TextButton(onClick = { library.seekPlayback(library.playbackPosition() - 1000) }) { Text("−1 s") }
 		TextButton(onClick = { library.seekPlayback(library.playbackPosition() + 1000) }) { Text("+1 s") }
-		FilterChip(selected = library.muted, onClick = { library.mute(!library.muted) }, label = { Text(stringResource(R.string.play_mute)) })
-		FilterChip(selected = library.repeatTrack, onClick = { library.repeatTrack(!library.repeatTrack) }, label = { Text(stringResource(R.string.play_repeat)) })
-		FilterChip(selected = library.skipPlaybackSilence, onClick = { library.skipPlaybackSilence(!library.skipPlaybackSilence) }, label = { Text(stringResource(R.string.play_skip_silence)) })
 		var open by remember { mutableStateOf(false) }
 		Box {
 			TextButton(onClick = { open = true }) { Text("${library.playbackSpeed}×") }
@@ -41,4 +38,7 @@ internal fun PlaybackControls(library: RecordingLibrary) {
 			}
 		}
 	}
+	StudioToggle(label = stringResource(R.string.play_mute), checked = library.muted, onCheckedChange = { library.mute(it) })
+	StudioToggle(label = stringResource(R.string.play_repeat), checked = library.repeatTrack, onCheckedChange = { library.repeatTrack(it) })
+	StudioToggle(label = stringResource(R.string.play_skip_silence), checked = library.skipPlaybackSilence, onCheckedChange = { library.skipPlaybackSilence(it) })
 }

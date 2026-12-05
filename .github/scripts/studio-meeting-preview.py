@@ -37,10 +37,27 @@ def find(label, scroll=False):
     raise AssertionError(f"Missing {label!r}. Visible labels: {labels}")
 
 
-def tap(label, scroll=False):
-    node = find(label, scroll)
+def tap_node(node):
     left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
     adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
+def tap(label, scroll=False):
+    tap_node(find(label, scroll))
+
+
+def find_switch(label, checked, scroll=False):
+    for attempt in range(6):
+        for node in nodes():
+            if node.get("class") != "android.widget.Switch" or node.get("checked") != str(checked).lower():
+                continue
+            if any(label in (child.get("text") or "") or label in (child.get("content-desc") or "")
+                   for child in node.iter("node")):
+                return node
+        if scroll and attempt > 0:
+            adb("shell", "input", "swipe", "490", "1530", "490", "580", "450")
+        time.sleep(0.4)
+    raise AssertionError(f"Missing switch {label!r} in state {checked}")
 
 
 def enter_text(label, value):
@@ -75,6 +92,12 @@ screenshot("studio.png")
 assert not any(n.get("text") == "Meeting agenda and notes" for n in nodes())
 tap("Recording options")
 find("Meeting agenda and notes")
+caption = "Allow live captions during recording"
+tap_node(find_switch(caption, False))
+find_switch(caption, True)
+screenshot("recording-options.png")
+tap_node(find_switch(caption, True))
+find_switch(caption, False)
 adb("shell", "input", "keyevent", "KEYCODE_BACK")
 assert not any(n.get("text") == "Slack" for n in nodes())
 tap("Recordings")
@@ -131,6 +154,12 @@ find("Google Drive · Connected")
 find("studio-preview@example.invalid")
 find("Verify connection")
 screenshot("drive-connected.png")
+drive_network = "Back up on unmetered networks only"
+tap_node(find_switch(drive_network, False, scroll=True))
+find_switch(drive_network, True)
+screenshot("drive-backup-switches.png")
+tap_node(find_switch(drive_network, True))
+find_switch(drive_network, False)
 tap("Disconnect Drive", scroll=True)
 find("Google Drive · Not connected")
 tap("Record")
