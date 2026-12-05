@@ -197,6 +197,10 @@
 	<string name="auto_disclosure">প্রতিটি নতুন সংরক্ষিত রেকর্ডিং %2$s দিয়ে %1$s-এ পাঠাবেন? ঐচ্ছিক সারাংশ ও শিরোনামসহ প্রতিটি অনুরোধে খরচ হতে পারে।</string>
 	<string name="auto_summary">সারাংশ তৈরি করুন · %1$s</string>
 	<string name="auto_title">শিরোনাম প্রস্তাব ও সংরক্ষণ করুন · %1$s</string>
+	<string name="title_display">শিরোনাম প্রদর্শন</string>
+	<string name="title_display_off">মূল নাম</string>
+	<string name="title_display_replace">প্রতিস্থাপন</string>
+	<string name="title_display_append">যোগ</string>
 	<string name="auto_retry">স্বয়ংক্রিয় প্রতিলিপি আবার চেষ্টা করুন</string>
 	<string name="transcript_ready">প্রতিলিপি প্রস্তুত</string>
 	<string name="get_started">রেকর্ড করুন বা অডিও আমদানি করুন। নোট, বুকমার্ক ও শেয়ার করার জন্য বিবরণ খুলুন। প্রতিলিপির জন্য অফলাইন মডেল নামান বা পরিষেবা বেছে নিন।</string>

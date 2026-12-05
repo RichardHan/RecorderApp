@@ -208,7 +208,7 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 			}
 			if (existing != null && (!ai || existing.optBoolean("trashed"))) { status("failed"); return@withContext Result.failure() }
 			val mime = if (ai) "application/json" else audioTypes.getValue(file.extension)
-			val title = withContext(Dispatchers.Main) { library.catalog.value(file, "title") }.ifBlank { file.nameWithoutExtension }
+			val title = withContext(Dispatchers.Main) { sanitizeExportName(library.catalog.title(file)) }
 			val data = JSONObject().put("name", if (ai) "$title.studio-ai.json" else "$title.${file.extension}").put("mimeType", mime)
 			if (existing == null) {
 				data.put("id", id)

@@ -95,6 +95,7 @@ class AutoTranscriptWorker(context: Context, params: WorkerParameters) : Corouti
 @Composable
 internal fun AutoPanel(speech: SpeechConnection) {
 	val context = LocalContext.current
+	val catalog = (context.applicationContext as StudioApplication).library.catalog
 	val prefs = context.autoPrefs()
 	var enabled by remember { mutableStateOf(prefs.contains("consent")) }
 	var confirm by remember { mutableStateOf(false) }
@@ -103,12 +104,16 @@ internal fun AutoPanel(speech: SpeechConnection) {
 	var notify by remember { mutableStateOf(prefs.getBoolean("notify", true)) }
 	var mask by remember { mutableStateOf(prefs.getBoolean("mask", false)) }
 	var title by remember { mutableStateOf(prefs.getBoolean("title", false)) }
+	var displayMode by remember { mutableStateOf(TitleDisplayMode.Append) }
 	TextButton(enabled = enabled || (speech.valid() && speech.hasSavedConnection && speech.savedProfile == speech.profileId()), onClick = {
 		if (enabled) {
 			prefs.edit().remove("consent").apply()
 			WorkManager.getInstance(context).cancelAllWorkByTag("studio-auto-transcript")
 			enabled = false
-		} else confirm = true
+		} else {
+			displayMode = TitleDisplayMode.Append
+			confirm = true
+		}
 	}) { Text(stringResource(if (enabled) R.string.auto_off else R.string.auto_on)) }
 	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, text = {
 		Column {
@@ -119,12 +124,18 @@ internal fun AutoPanel(speech: SpeechConnection) {
 				Text(speech.textDestination)
 				FilterChip(selected = summary, onClick = { summary = !summary; if (!summary) title = false }, label = { Text(stringResource(R.string.auto_summary, speech.chatModel)) })
 				FilterChip(selected = mask, onClick = { mask = !mask }, label = { Text(stringResource(R.string.mask_contacts)) })
-				FilterChip(enabled = summary, selected = title && summary, onClick = { title = !title }, label = { Text(stringResource(R.string.auto_title, speech.chatModel)) })
+				FilterChip(enabled = summary, selected = title && summary, onClick = {
+					title = !title
+					if (title) displayMode = TitleDisplayMode.Append
+				}, label = { Text(stringResource(R.string.auto_title, speech.chatModel)) })
+				if (title && summary) TitleDisplayModeRow(displayMode) { displayMode = it }
 			}
 		}
 	}, confirmButton = { TextButton(onClick = {
+		val nameTitles = summary && title && speech.chatModel.isNotBlank()
 		prefs.edit().putString("consent", UUID.randomUUID().toString()).putString("profile", speech.profileId())
-			.putBoolean("notify", notify).putBoolean("mask", mask).putBoolean("wifi", wifi).putBoolean("summary", summary && speech.chatModel.isNotBlank()).putBoolean("title", summary && title && speech.chatModel.isNotBlank()).apply()
+			.putBoolean("notify", notify).putBoolean("mask", mask).putBoolean("wifi", wifi).putBoolean("summary", summary && speech.chatModel.isNotBlank()).putBoolean("title", nameTitles).apply()
+		if (nameTitles) catalog.updateTitleMode(displayMode)
 		enabled = true; confirm = false
 	}) { Text(stringResource(R.string.auto_on)) } }, dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
 }

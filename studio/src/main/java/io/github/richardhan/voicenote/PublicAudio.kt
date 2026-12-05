@@ -39,7 +39,7 @@ class PublicAudioWorker(context: Context, params: WorkerParameters) : CoroutineW
 				check(edit.commit())
 				return@withContext Result.success()
 			}
-			val displayName = title.replace(Regex("""[/\\\p{Cntrl}]"""), "_").take(160).ifBlank { file.nameWithoutExtension } + "." + file.extension
+			val displayName = sanitizeExportName(title) + "." + file.extension
 			val values = ContentValues().apply { put(MediaStore.Audio.Media.DISPLAY_NAME, displayName) }
 			val existing = uri?.let { resolver.query(it, arrayOf(MediaStore.Audio.Media._ID), null, null, null)?.use { rows -> rows.moveToFirst() } } == true
 			if (!existing) {

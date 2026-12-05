@@ -274,7 +274,8 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 		ModalBottomSheet(onDismissRequest = { expanded = null }) {
 			Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
 				.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
-				Text(library.catalog.title(file), style = MaterialTheme.typography.titleLarge)
+				Text(library.catalog.title(file), style = MaterialTheme.typography.titleLarge, maxLines = 2,
+					overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 				RecordingActions(file, library)
 				if (file.extension in audioTypes) PhotoActions(library, file, addPhoto)
 				TrimAction(file, library)

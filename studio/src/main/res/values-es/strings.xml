@@ -197,6 +197,10 @@
 	<string name="auto_disclosure">¿Enviar cada nueva grabación guardada a %1$s con %2$s? El proveedor puede cobrar por cada solicitud, incluidos resúmenes y títulos opcionales.</string>
 	<string name="auto_summary">Generar resumen · %1$s</string>
 	<string name="auto_title">Sugerir y guardar título · %1$s</string>
+	<string name="title_display">Visualización del título</string>
+	<string name="title_display_off">Nombre original</string>
+	<string name="title_display_replace">Reemplazar</string>
+	<string name="title_display_append">Anexar</string>
 	<string name="auto_retry">Reintentar transcripción automática</string>
 	<string name="transcript_ready">Transcripción lista</string>
 	<string name="get_started">Graba o importa un archivo. Abre sus detalles para añadir notas y marcadores o compartirlo. Para transcribir, descarga un modelo sin conexión o configura un proveedor.</string>

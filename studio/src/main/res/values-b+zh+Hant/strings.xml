@@ -198,6 +198,10 @@
 	<string name="auto_disclosure">每段新錄音儲存後都要傳到 %1$s 並使用 %2$s 嗎？每次請求均可能收費，包含選用的摘要和命名。</string>
 	<string name="auto_summary">自動摘要 · %1$s</string>
 	<string name="auto_title">自動命名 · %1$s</string>
+	<string name="title_display">標題顯示方式</string>
+	<string name="title_display_off">原檔名</string>
+	<string name="title_display_replace">取代</string>
+	<string name="title_display_append">附加</string>
 	<string name="auto_retry">重試自動轉錄</string>
 	<string name="transcript_ready">逐字稿已完成</string>
 	<string name="get_started">按「開始錄音」或從清單匯入音檔。在錄音詳細資料可寫筆記、管理書籤與分享。下載語音模型即可離線轉錄，也可在「模型與連線」設定雲端服務。</string>

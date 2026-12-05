@@ -11,7 +11,16 @@ internal data class RecordingMarker(val ms: Long, val label: String)
 internal class LibraryCatalog(private val context: Context) {
 	private val prefs = context.getSharedPreferences("studio_library", Context.MODE_PRIVATE)
 	private val values = mutableStateMapOf<String, String>().apply {
-		prefs.all.forEach { (key, value) -> if (value is String) put(key, value) }
+		prefs.all.forEach { (key, value) -> if (value is String && key != TITLE_MODE_PREF) put(key, value) }
+	}
+
+	var titleMode by mutableStateOf(parseTitleDisplayMode(prefs.getString(TITLE_MODE_PREF, null)))
+		private set
+	fun updateTitleMode(mode: TitleDisplayMode) {
+		if (mode == titleMode) return
+		titleMode = mode
+		prefs.edit().putString(TITLE_MODE_PREF, mode.storage).apply()
+		File(context.filesDir, "audio").listFiles()?.forEach { context.syncPublicAudio(it) }
 	}
 
 	var categoryNames by mutableStateOf(prefs.getStringSet("categories", emptySet()).orEmpty().toSet())

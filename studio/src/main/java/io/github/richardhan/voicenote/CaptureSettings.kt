@@ -70,5 +70,6 @@ internal fun CaptureSettings(library: RecordingLibrary, modelInstalled: Boolean)
 	FilterChip(selected = library.publicAudio, onClick = { library.publicAudio(!library.publicAudio) }, label = { Text(stringResource(R.string.android_library)) })
 	RecordingContextOptions(library)
 	FileDefaultsPanel(library.names)
+	TitleDisplayModeRow(library.catalog.titleMode) { library.catalog.updateTitleMode(it) }
 	AndroidRecordingSettings()
 }

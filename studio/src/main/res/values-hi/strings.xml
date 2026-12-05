@@ -197,6 +197,10 @@
 	<string name="auto_disclosure">हर नई सहेजी रिकॉर्डिंग %2$s से %1$s को भेजें? वैकल्पिक सारांश और शीर्षक सहित हर अनुरोध पर शुल्क लग सकता है।</string>
 	<string name="auto_summary">सारांश बनाएँ · %1$s</string>
 	<string name="auto_title">शीर्षक सुझाएँ और सहेजें · %1$s</string>
+	<string name="title_display">शीर्षक प्रदर्शन</string>
+	<string name="title_display_off">मूल नाम</string>
+	<string name="title_display_replace">बदलें</string>
+	<string name="title_display_append">जोड़ें</string>
 	<string name="auto_retry">स्वचालित प्रतिलेखन फिर आज़माएँ</string>
 	<string name="transcript_ready">प्रतिलेख तैयार</string>
 	<string name="get_started">रिकॉर्ड करें या ऑडियो आयात करें। नोट्स, बुकमार्क और साझा करने के लिए विवरण खोलें। प्रतिलेख के लिए ऑफ़लाइन मॉडल डाउनलोड करें या कोई सेवा चुनें।</string>

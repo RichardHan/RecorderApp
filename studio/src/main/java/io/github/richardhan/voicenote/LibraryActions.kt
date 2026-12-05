@@ -22,8 +22,14 @@ import java.io.File
 import java.text.DateFormat
 import java.util.Date
 
-internal fun LibraryCatalog.title(file: File) = value(file, "title").ifBlank {
+internal fun LibraryCatalog.originalName(file: File) =
 	if (value(file, "generated") == "1") file.nameWithoutExtension else DateFormat.getDateTimeInstance().format(Date(file.lastModified()))
+
+internal fun LibraryCatalog.title(file: File) = displayTitle(originalName(file), value(file, "title"), titleMode)
+
+internal fun LibraryCatalog.exportFileName(file: File, extension: String = file.extension): String {
+	val stem = sanitizeExportName(title(file))
+	return if (extension.isBlank()) stem else "$stem.$extension"
 }
 
 @Composable
@@ -144,7 +150,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 						if (file.extension == "youtube") send.setType("text/plain").putExtra(Intent.EXTRA_TEXT, file.readText())
 						else {
 							applyArtistTag(context, file)
-							val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file, catalog.title(file).replace('/', '_') + "." + file.extension)
+							val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file, catalog.exportFileName(file))
 							send.setType(audioTypes.getValue(file.extension)).putExtra(Intent.EXTRA_STREAM, uri)
 							send.clipData = ClipData.newRawUri(file.name, uri)
 							send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

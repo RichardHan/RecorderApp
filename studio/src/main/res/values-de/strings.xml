@@ -197,6 +197,10 @@
 	<string name="auto_disclosure">Jede neu gespeicherte Aufnahme mit %2$s an %1$s senden? Jede Anfrage kann Kosten verursachen, auch optionale Zusammenfassungen und Titel.</string>
 	<string name="auto_summary">Zusammenfassung erstellen · %1$s</string>
 	<string name="auto_title">Titel vorschlagen und speichern · %1$s</string>
+	<string name="title_display">Titelanzeige</string>
+	<string name="title_display_off">Originalname</string>
+	<string name="title_display_replace">Ersetzen</string>
+	<string name="title_display_append">Anhängen</string>
 	<string name="auto_retry">Automatische Transkription erneut versuchen</string>
 	<string name="transcript_ready">Transkript fertig</string>
 	<string name="get_started">Nimm Audio auf oder importiere eine Datei. In den Details kannst du Notizen und Lesezeichen hinzufügen oder die Aufnahme teilen. Lade für Transkripte ein Offline-Modell herunter oder richte einen Anbieter ein.</string>

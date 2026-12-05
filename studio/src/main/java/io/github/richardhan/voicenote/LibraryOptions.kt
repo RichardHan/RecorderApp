@@ -83,8 +83,7 @@ internal fun LibraryOptions(order: LibraryOrder, ascending: Boolean, period: Dat
 internal fun shareAudio(context: Context, files: List<File>, library: RecordingLibrary) {
 	if (files.isEmpty()) return
 	val uris = ArrayList(files.map { file ->
-		val name = library.catalog.title(file).replace(Regex("""[/\\\p{Cntrl}]"""), "_").take(160).ifBlank { "Recording" }
-		FileProvider.getUriForFile(context, context.packageName + ".files", file, name + "." + file.extension)
+		FileProvider.getUriForFile(context, context.packageName + ".files", file, library.catalog.exportFileName(file))
 	})
 	val multiple = uris.size > 1
 	val send = Intent(if (multiple) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND).setType("audio/*")

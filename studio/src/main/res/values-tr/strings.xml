@@ -197,6 +197,10 @@
 	<string name="auto_disclosure">Yeni kaydedilen her ses %2$s ile %1$s hedefine gönderilsin mi? İsteğe bağlı özet ve başlıklar dahil her istek ücretli olabilir.</string>
 	<string name="auto_summary">Özet oluştur · %1$s</string>
 	<string name="auto_title">Başlık öner ve kaydet · %1$s</string>
+	<string name="title_display">Başlık görünümü</string>
+	<string name="title_display_off">Orijinal ad</string>
+	<string name="title_display_replace">Değiştir</string>
+	<string name="title_display_append">Ekle</string>
 	<string name="auto_retry">Otomatik dökümü yeniden dene</string>
 	<string name="transcript_ready">Döküm hazır</string>
 	<string name="get_started">Ses kaydedin veya dosya içe aktarın. Not, yer imi ve paylaşım için kayıt ayrıntılarını açın. Yazıya dökmek için çevrimdışı model indirin veya bir sağlayıcı seçin.</string>

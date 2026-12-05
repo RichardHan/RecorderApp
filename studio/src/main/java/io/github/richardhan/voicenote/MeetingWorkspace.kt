@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -70,11 +71,11 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 					Box {
 						Row(Modifier.fillMaxWidth().clickable { choose = true }.heightIn(min = 48.dp),
 							verticalAlignment = Alignment.CenterVertically) {
-							Text(library.catalog.title(file), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+							Text(library.catalog.title(file), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
 							Icon(painterResource(R.drawable.ic_down), stringResource(R.string.meeting_choose))
 						}
 						DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
-							for (entry in library.files) DropdownMenuItem(text = { Text(library.catalog.title(entry)) }, onClick = { name = entry.name; choose = false })
+							for (entry in library.files) DropdownMenuItem(text = { Text(library.catalog.title(entry), maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = { name = entry.name; choose = false })
 						}
 					}
 					RecordingMetadata(file)
