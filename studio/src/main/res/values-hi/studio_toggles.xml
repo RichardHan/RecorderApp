@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="studio_toggle_on">चालू</string>
+	<string name="studio_toggle_off">बंद</string>
+	<string name="live_captions_switch">रिकॉर्डिंग के दौरान लाइव कैप्शन की अनुमति दें</string>
+	<string name="live_captions_hint">16 kHz WAV में रिकॉर्ड करता है। रिकॉर्डिंग रोके बिना डिवाइस या क्लाउड कैप्शन चालू या बंद कर सकते हैं। क्लाउड कैप्शन केवल चालू करने के बाद की ऑडियो प्रोसेस करते हैं।</string>
+	<string name="drive_ai_switch">AI परिणामों का बैकअप लें</string>
+	<string name="drive_ai_interval_hint">लगभग हर 6 घंटे में Drive के साथ सिंक होता है।</string>
+	<string name="drive_network_switch">केवल बिना सीमा वाले नेटवर्क पर बैकअप लें</string>
+	<string name="drive_network_hint">Android जिसे बिना सीमा वाला नेटवर्क मानता है, आमतौर पर Wi-Fi, उसका इंतज़ार करता है। मोबाइल डेटा सामान्यतः छोड़ दिया जाता है।</string>
+	<string name="auto_transcribe_switch">स्वचालित क्लाउड ट्रांसक्रिप्शन</string>
+</resources>

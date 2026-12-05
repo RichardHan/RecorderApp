@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="studio_toggle_on">Sí</string>
+	<string name="studio_toggle_off">No</string>
+	<string name="live_captions_switch">Permitir subtítulos en vivo durante la grabación</string>
+	<string name="live_captions_hint">Graba en WAV de 16 kHz. Puedes activar o desactivar los subtítulos del dispositivo o de la nube sin detener la grabación. Los subtítulos en la nube solo procesan el audio posterior a su activación.</string>
+	<string name="drive_ai_switch">Copia de seguridad de resultados de IA</string>
+	<string name="drive_ai_interval_hint">Se sincroniza con Drive aproximadamente cada 6 horas.</string>
+	<string name="drive_network_switch">Copia solo en redes sin límite de datos</string>
+	<string name="drive_network_hint">Espera una red que Android marque como sin límite de datos, normalmente Wi-Fi. Los datos móviles suelen omitirse.</string>
+	<string name="auto_transcribe_switch">Transcripción automática en la nube</string>
+</resources>

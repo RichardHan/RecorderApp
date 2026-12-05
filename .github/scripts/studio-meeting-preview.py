@@ -46,18 +46,39 @@ def tap(label, scroll=False):
     tap_node(find(label, scroll))
 
 
+def bounds_of(node):
+    return tuple(map(int, re.findall(r"\d+", node.get("bounds") or "0 0 0 0")))
+
+
+def labelled(node, label):
+    return label in (node.get("text") or "") or label in (node.get("content-desc") or "")
+
+
 def find_switch(label, checked, scroll=False):
+    """Find the switch row labelled `label` in the given state.
+
+    Compose may expose the label on the switch node itself, on a child, or as a sibling text node that sits
+    inside the switch bounds, so accept any of those.
+    """
+    seen = []
     for attempt in range(6):
-        for node in nodes():
-            if node.get("class") != "android.widget.Switch" or node.get("checked") != str(checked).lower():
+        tree = nodes()
+        switches = [n for n in tree if n.get("class") == "android.widget.Switch" or n.get("checkable") == "true"]
+        seen = [(n.get("class"), n.get("checked"), n.get("text"), n.get("content-desc"), n.get("bounds")) for n in switches]
+        texts = [n for n in tree if labelled(n, label)]
+        for node in switches:
+            if node.get("checked") != str(checked).lower():
                 continue
-            if any(label in (child.get("text") or "") or label in (child.get("content-desc") or "")
-                   for child in node.iter("node")):
+            left, top, right, bottom = bounds_of(node)
+            if any(labelled(child, label) for child in node.iter("node")) or any(
+                    left <= bounds_of(t)[0] and top <= bounds_of(t)[1] and bounds_of(t)[2] <= right and bounds_of(t)[3] <= bottom
+                    for t in texts):
                 return node
         if scroll and attempt > 0:
             adb("shell", "input", "swipe", "490", "1530", "490", "580", "450")
         time.sleep(0.4)
-    raise AssertionError(f"Missing switch {label!r} in state {checked}")
+    raise AssertionError(f"Missing switch {label!r} in state {checked}. Switches: {seen}. "
+                         f"Texts: {[n.get('text') for n in nodes() if n.get('text')]}")
 
 
 def enter_text(label, value):
@@ -93,7 +114,7 @@ assert not any(n.get("text") == "Meeting agenda and notes" for n in nodes())
 tap("Recording options")
 find("Meeting agenda and notes")
 caption = "Allow live captions during recording"
-tap_node(find_switch(caption, False))
+tap_node(find_switch(caption, False, scroll=True))
 find_switch(caption, True)
 screenshot("recording-options.png")
 tap_node(find_switch(caption, True))

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="studio_toggle_on">চালু</string>
+	<string name="studio_toggle_off">বন্ধ</string>
+	<string name="live_captions_switch">রেকর্ডিংয়ের সময় লাইভ ক্যাপশনের অনুমতি দিন</string>
+	<string name="live_captions_hint">16 kHz WAV-এ রেকর্ড করে। রেকর্ডিং না থামিয়েই ডিভাইস বা ক্লাউড ক্যাপশন চালু বা বন্ধ করা যায়। ক্লাউড ক্যাপশন শুধু চালু করার পরের অডিও প্রক্রিয়া করে।</string>
+	<string name="drive_ai_switch">AI ফলাফলের ব্যাকআপ নিন</string>
+	<string name="drive_ai_interval_hint">প্রায় প্রতি ৬ ঘণ্টায় Drive-এর সঙ্গে সিঙ্ক হয়।</string>
+	<string name="drive_network_switch">শুধু সীমাহীন নেটওয়ার্কে ব্যাকআপ নিন</string>
+	<string name="drive_network_hint">Android যে নেটওয়ার্ককে সীমাহীন হিসেবে চিহ্নিত করে, সাধারণত Wi-Fi, তার জন্য অপেক্ষা করে। মোবাইল ডেটা সাধারণত বাদ দেওয়া হয়।</string>
+	<string name="auto_transcribe_switch">স্বয়ংক্রিয় ক্লাউড ট্রান্সক্রিপশন</string>
+</resources>
