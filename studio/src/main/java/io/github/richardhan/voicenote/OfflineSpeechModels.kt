@@ -98,8 +98,8 @@ internal fun OfflineModelPanel(models: OfflineSpeechModels, transcribing: Boolea
 	val installedIds = remember(menu, models.installed, models.busy) { models.entries.filter { it.installed(context) }.map { it.id }.toSet() }
 	val choices = remember(memory, installedIds, models.entries) { modelChoices(models.entries, memory, installedIds) }
 	val current = choices.first { it.entry.id == models.selected.id }
-	FilterChip(selected = models.taiwanTraditional, onClick = { models.convertToTaiwanTraditional(!models.taiwanTraditional) },
-		label = { Text(stringResource(R.string.asr_taiwan_traditional)) })
+	StudioToggle(label = stringResource(R.string.asr_taiwan_traditional), checked = models.taiwanTraditional,
+		onCheckedChange = { models.convertToTaiwanTraditional(it) })
 	androidx.compose.foundation.layout.Box {
 		TextButton(enabled = !models.busy && !transcribing, onClick = { menu = true }) { ModelTitle(current) }
 		DropdownMenu(menu, { menu = false }) {

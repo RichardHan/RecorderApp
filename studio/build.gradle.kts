@@ -16,7 +16,7 @@ android {
 		ndk.abiFilters += if (arm64Only) listOf("arm64-v8a") else listOf("arm64-v8a", "x86_64")
 		minSdk = 29
 		targetSdk = 37
-		versionCode = 11
+		versionCode = 12
 		versionName = "0.7.0"
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 	}
