@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="studio_toggle_on">オン</string>
+	<string name="studio_toggle_off">オフ</string>
+	<string name="live_captions_switch">録音中にリアルタイム字幕を切り替える</string>
+	<string name="live_captions_hint">16 kHz WAV で録音します。録音を続けたまま端末またはクラウドの字幕を切り替えられます。クラウドは有効化した後の音声だけを処理します。</string>
+	<string name="drive_ai_switch">AI の結果をバックアップ</string>
+	<string name="drive_ai_interval_hint">約 6 時間ごとに Drive と同期します。</string>
+	<string name="drive_network_switch">従量制ではない回線でのみ Drive へバックアップ</string>
+	<string name="drive_network_hint">Android が従量制ではないと判断した回線（通常は Wi-Fi）を待ちます。オフにするとモバイルデータ通信も使用できます。</string>
+	<string name="auto_transcribe_switch">クラウドで自動文字起こし</string>
+</resources>

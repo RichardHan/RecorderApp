@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.work.WorkManager
 import com.google.android.gms.auth.api.identity.Identity
 import kotlinx.coroutines.*
@@ -158,14 +159,13 @@ internal fun DrivePanel(drive: DriveConnection) {
 		var auto by remember(account) { mutableStateOf(prefs.getBoolean("auto", false)) }
 		val ai = booleanPreference(prefs, "ai/$account")
 		var wifi by remember(account) { mutableStateOf(prefs.getBoolean("wifi", false)) }
-		FlowRow {
-			FilterChip(selected = auto, onClick = { auto = !auto; prefs.edit().putBoolean("auto", auto).apply() }, label = { Text(stringResource(R.string.drive_auto)) })
-			FilterChip(selected = ai, onClick = {
-				val enable = !ai
+		Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+			StudioToggle(label = stringResource(R.string.drive_auto), checked = auto, onCheckedChange = { auto = it; prefs.edit().putBoolean("auto", auto).apply() })
+			StudioToggle(label = stringResource(R.string.drive_ai_switch), checked = ai, detail = stringResource(R.string.drive_ai_interval_hint), onCheckedChange = { enable ->
 				prefs.edit().putBoolean("ai/$account", enable).apply()
 				if (enable) context.includeSavedAiBackups(account) else WorkManager.getInstance(context).cancelAllWorkByTag("ai/$account")
-			}, label = { Text(stringResource(R.string.ai_drive_include)) })
-			FilterChip(selected = wifi, onClick = { wifi = !wifi; prefs.edit().putBoolean("wifi", wifi).apply() }, label = { Text(stringResource(R.string.wifi_only)) })
+			})
+			StudioToggle(label = stringResource(R.string.drive_network_switch), checked = wifi, detail = stringResource(R.string.drive_network_hint), onCheckedChange = { wifi = it; prefs.edit().putBoolean("wifi", wifi).apply() })
 			TextButton(enabled = !drive.busy, onClick = {
 				drive.finish(0)
 				prefs.edit().remove("verified/$account").remove("authNeeded/$account").remove("account").remove("auto").remove("ai/$account").apply()

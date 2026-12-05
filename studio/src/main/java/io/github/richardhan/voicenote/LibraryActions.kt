@@ -58,7 +58,7 @@ internal fun LibraryTrashButton(library: RecordingLibrary) {
 	TextButton(onClick = { trash = true }) { Text(stringResource(R.string.trash)) }
 	if (trash) AlertDialog(onDismissRequest = { trash = false }, title = { Text(stringResource(R.string.trash)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
-			FilterChip(selected = automatic, onClick = { automatic = !automatic; context.automaticTrash(automatic) }, label = { Text(stringResource(R.string.auto_trash)) })
+			StudioToggle(label = stringResource(R.string.auto_trash), checked = automatic, onCheckedChange = { automatic = it; context.automaticTrash(automatic) })
 			if (library.trashedFiles.isEmpty()) Text(stringResource(R.string.empty))
 			for (file in library.trashedFiles) {
 				Text(library.catalog.title(file))

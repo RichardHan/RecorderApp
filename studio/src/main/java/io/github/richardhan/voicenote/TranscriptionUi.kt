@@ -32,10 +32,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 		text = {
 			Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 				Text(if (speech.custom) stringResource(R.string.custom) else stringResource(R.string.standard))
-				Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-					Switch(checked = speech.custom, onCheckedChange = { speech.setCustomMode(it) }, enabled = !speech.busy)
-					Text(stringResource(R.string.custom))
-				}
+				StudioToggle(label = stringResource(R.string.custom), checked = speech.custom, enabled = !speech.busy, onCheckedChange = speech::setCustomMode)
 				FlowRow {
 					for (mode in SpeechProtocol.entries.filter { speech.custom || it != SpeechProtocol.Gemini }) {
 						FilterChip(selected = speech.protocol == mode, onClick = { speech.protocol = mode }, label = { Text(mode.label) })
@@ -44,7 +41,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 				if (speech.custom) OutlinedTextField(speech.base, speech::changeBase, singleLine = true,
 					label = { Text(stringResource(R.string.base)) })
 				var reveal by remember { mutableStateOf(false) }
-				FilterChip(selected = reveal, onClick = { reveal = !reveal }, label = { Text(stringResource(R.string.ai_show_key)) })
+				StudioToggle(label = stringResource(R.string.ai_show_key), checked = reveal, onCheckedChange = { reveal = it })
 				OutlinedTextField(speech.key, { speech.key = it }, singleLine = true, visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
 					label = { Text(stringResource(R.string.key)) })
 				OutlinedTextField(speech.model, { speech.model = it }, singleLine = true, label = { Text(stringResource(R.string.model_id)) })
@@ -52,7 +49,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 					SecondsField(R.string.ai_segment_seconds, speech.segmentSeconds, cloudSegmentSeconds) { speech.segmentSeconds = it }
 					Text(stringResource(R.string.parallel_requests, speech.concurrentRequests))
 					FlowRow { for (count in 1..6) TextButton(onClick = { speech.concurrentRequests = count }) { Text(count.toString()) } }
-					FilterChip(selected = speech.skipSilence, onClick = { speech.skipSilence = !speech.skipSilence }, label = { Text(stringResource(R.string.skip_silence)) })
+					StudioToggle(label = stringResource(R.string.skip_silence), checked = speech.skipSilence, onCheckedChange = { speech.skipSilence = it })
 				}
 				OutlinedTextField(speech.vocabulary, { speech.vocabulary = it }, label = { Text(stringResource(R.string.vocabulary)) })
 				OutlinedTextField(speech.people, { speech.people = it }, label = { Text(stringResource(R.string.person_names)) })
@@ -61,7 +58,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 						TextButton(onClick = { speech.model = id; speech.speakerLabels = id == "gemini-3.5-transcribe" }) { Text(id) }
 					}
 				}
-				FilterChip(selected = speech.separateText, onClick = { speech.separateText = !speech.separateText }, label = { Text(stringResource(R.string.ai_separate)) })
+				StudioToggle(label = stringResource(R.string.ai_separate), checked = speech.separateText, onCheckedChange = { speech.separateText = it })
 				if (speech.separateText) {
 					OutlinedTextField(speech.textBase, speech::setTextAddress, singleLine = true, label = { Text(stringResource(R.string.ai_text_endpoint)) })
 					OutlinedTextField(speech.textKey, { speech.textKey = it }, singleLine = true, visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(), label = { Text(stringResource(R.string.ai_text_key)) })
@@ -78,7 +75,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 						TextButton(onClick = { speech.chatModel = id }) { Text(id) }
 					}
 				}
-				if (speech.protocol != SpeechProtocol.Multipart) FilterChip(selected = speech.speakerLabels, onClick = { speech.speakerLabels = !speech.speakerLabels }, label = { Text(stringResource(R.string.meeting_speaker_labels)) })
+				if (speech.protocol != SpeechProtocol.Multipart) StudioToggle(label = stringResource(R.string.meeting_speaker_labels), checked = speech.speakerLabels, onCheckedChange = { speech.speakerLabels = it })
 				if (speech.protocol != SpeechProtocol.Gemini) {
 					Text(stringResource(R.string.meeting_reasoning))
 					FlowRow {
@@ -197,10 +194,7 @@ internal fun TranscriptionRow(file: File, recordedAt: String, speech: SpeechConn
 					OutlinedTextField(videoModel, { videoModel = it }, singleLine = true, label = { Text(stringResource(R.string.video_model)) })
 				} else {
 					Text(stringResource(R.string.disclose, speech.base, speech.model))
-					if (speech.protocol == SpeechProtocol.Multipart) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-						Checkbox(checked = timestamps, onCheckedChange = { timestamps = it })
-						Text(stringResource(R.string.turn_timing))
-					}
+					if (speech.protocol == SpeechProtocol.Multipart) StudioToggle(label = stringResource(R.string.turn_timing), checked = timestamps, onCheckedChange = { timestamps = it })
 				}
 			}
 		},

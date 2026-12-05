@@ -217,7 +217,7 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 			for ((index, label) in levels.withIndex()) FilterChip(selected = level == index,
 				onClick = { level = index }, label = { Text(stringResource(label)) })
 		}
-		if (tool == MeetingTool.Summary) FilterChip(selected = showTimes, onClick = { showTimes = !showTimes }, label = { Text(stringResource(R.string.ai_summary_timestamps)) })
+		if (tool == MeetingTool.Summary) StudioToggle(label = stringResource(R.string.ai_summary_timestamps), checked = showTimes, onCheckedChange = { showTimes = it })
 		if (tool == MeetingTool.Summary && style == styles.lastIndex) OutlinedTextField(custom, { custom = it }, label = { Text(stringResource(R.string.ai_custom_summary)) })
 		if (tool == MeetingTool.Outline && result == null) {
 			Text(stringResource(if (summary.isBlank()) R.string.ai_need_summary else R.string.ai_local_outline))
@@ -243,7 +243,7 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 				Text(stringResource(if (contextMenu) R.string.ai_outline_disclose else R.string.meeting_disclose, speech.textDestination, speech.chatModel))
 				if (tool == MeetingTool.Summary && speech.summaryNotes) Text(stringResource(R.string.ai_use_agenda))
 				Text(stringResource(R.string.receipt_requests, if (contextMenu) 1 else meetingBatches(tool, passages).size))
-				FilterChip(selected = mask, onClick = { mask = !mask }, label = { Text(stringResource(R.string.mask_contacts)) })
+				StudioToggle(label = stringResource(R.string.mask_contacts), checked = mask, onCheckedChange = { mask = it })
 			}
 		}, confirmButton = { TextButton(onClick = { confirm = false; speech.generateMeetingNotes(file, transcript, tool, option, language, mask) }) { Text(stringResource(R.string.meeting_generate)) } },
 			dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
