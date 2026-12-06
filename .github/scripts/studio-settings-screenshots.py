@@ -306,6 +306,7 @@ def fresh_install(app_locale):
     if "Success" not in out:
         raise AssertionError("Install failed: " + out)
     adb("shell", "cmd", "locale", "set-app-locales", PACKAGE, "--user", "0", "--locales", app_locale)
+    adb("shell", "am", "broadcast", "-a", "com.android.systemui.demo", "-e", "command", "clock", "-e", "hhmm", "0941")
 
 
 def launch():
@@ -390,7 +391,7 @@ def run_locale(code, directory, app_locale, title):
     vanished("AMR-NB")
 
     tap_node(bring_into_view(s("naming_settings"), "page"))
-    gallery.series("file-names", "File names and artist dialog", [s("naming_record"), s("naming_clip"), s("naming_artist")], "dialog")
+    gallery.series("file-names", "File names and artist dialog", [s("naming_record"), s("naming_clip"), s("naming_artist")], "dialog", scroll=False)
     tap_node(next(n for n in matching(s("cancel"), nodes())))
     vanished(s("naming_record"))
     tap_node(bring_into_view(s("nav_capture_settings"), "page"))  # collapse
@@ -399,7 +400,7 @@ def run_locale(code, directory, app_locale, title):
            [s("get_started"), s("capture_guide")])
     tap_node(bring_into_view(s("studio_help"), "page"))
     tap_node(bring_into_view(s("capture_guide"), "page"))
-    gallery.series("recording-guide", "Recording guide dialog, first step", [s("guide_next")], "dialog")
+    gallery.series("recording-guide", "Recording guide dialog, first step", [s("guide_next")], "dialog", scroll=False)
     tap_node(next(n for n in matching(s("cancel"), nodes())))
     vanished(s("guide_next"))
     tap_node(bring_into_view(s("studio_help"), "page"))
