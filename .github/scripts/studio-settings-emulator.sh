@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # Runs inside android-emulator-runner. Prepares a locked-down emulator, then captures Studio's settings screens.
-set -euo pipefail
+set -euxo pipefail
 
 # The Google APIs image is userdebug. Fail before installing the app if either firewall cannot be applied.
-adb root
-adb wait-for-device
+adb root || true
+# adbd restarts after `adb root`; wait until it answers as uid 0 instead of racing it.
+for attempt in $(seq 1 60); do
+    adb wait-for-device || true
+    if [ "$(adb shell id -u 2>/dev/null | tr -d '\r')" = 0 ]; then break; fi
+    sleep 1
+done
 test "$(adb shell id -u | tr -d '\r')" = 0
 for firewall in iptables ip6tables; do
     adb shell "$firewall -I OUTPUT 1 ! -o lo -j REJECT"
