@@ -2,7 +2,7 @@ name: Android Build CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, ci/studio-settings-screenshots ] # TEMP: verify the screenshot job on this workflow
   pull_request:
     branches: [ main ]
 
