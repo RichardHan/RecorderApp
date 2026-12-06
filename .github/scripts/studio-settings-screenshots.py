@@ -244,7 +244,7 @@ class Gallery:
         self.entries = []
         self.number = 0
 
-    def series(self, slug, description, anchors, kind="page", must_see=()):
+    def series(self, slug, description, anchors, kind="page", must_see=(), scroll=True):
         """Check the anchors, then take overlapping frames down the whole scrollable area."""
         tree = wait_for(anchors)
         self.number += 1
@@ -261,6 +261,8 @@ class Gallery:
             (self.directory / name).write_bytes(shot)
             frames.append(name)
             previous_shot, previous_sig = shot, signature(tree)
+            if not scroll:
+                break
             x, top, bottom = scroll_region(tree, kind)
             span = bottom - top
             swipe(x, top + int(span * 0.78), top + int(span * 0.28))
@@ -383,7 +385,7 @@ def run_locale(code, directory, app_locale, title):
     if encoder is None:
         raise AssertionError("Encoder button not found")
     tap_node(encoder)
-    gallery.series("encoder-menu", "Recording format menu (AAC, Opus, AMR-NB, AMR-WB)", ["AMR-WB", "AMR-NB"], "dialog")
+    gallery.series("encoder-menu", "Recording format menu (AAC, Opus, AMR-NB, AMR-WB)", ["AMR-WB", "AMR-NB"], "dialog", scroll=False)
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
     vanished("AMR-NB")
 
