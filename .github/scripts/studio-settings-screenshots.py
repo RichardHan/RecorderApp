@@ -410,8 +410,8 @@ def run_locale(code, directory, app_locale, title):
     tap_node(next(n for n in nodes() if s("configure") in label_of(n)))
     gallery.series("connection-dialog", "Model and connection dialog: provider, API key and model fields (empty), chat model, "
                    "save button, Recording AI preferences, automatic cloud transcription switch (off, disabled until a connection is saved)",
-                   [s("key"), s("model_id"), s("save_connection")], "dialog",
-                   [s("chat_model"), s("ai_advanced"), s("auto_transcribe_switch")])
+                   [s("key"), s("model_id")], "dialog",
+                   [s("chat_model"), s("save_connection"), s("ai_advanced"), s("auto_transcribe_switch")])
     tap_node(bring_into_view(s("ai_advanced"), "dialog", exact=False))
     wait_for([s("ai_live_interval")])
     bring_into_view(s("ai_advanced"), "dialog", exact=False, to_top=True)
@@ -420,7 +420,7 @@ def run_locale(code, directory, app_locale, title):
                    [s("ai_live_interval"), s("ai_overlap")], "dialog",
                    [s("meeting_live_highlights"), s("ai_first"), s("ai_provisional_highlights"), s("ai_compress"), s("ai_custom_summary")])
     tap_node(next(n for n in matching(s("done"), nodes())))
-    vanished(s("save_connection"))
+    vanished(s("model_id"))
 
     # Slack dialog
     scroll_to_top("page")
