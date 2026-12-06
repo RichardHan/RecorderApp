@@ -1,6 +1,9 @@
 # Studio 設定畫面自動截圖（GitHub Actions）
 
-Android Build CI、PR APK、Manual APK build 三個工作流程在 APK **建置成功之後**，都會呼叫同一個可重用工作流程 `.github/workflows/studio-settings-screenshots.yml`。它在 API 36（Google APIs、x86_64、Pixel 7 外觀）的模擬器上安裝剛建好的 APK，逐頁截下 Studio 的設定畫面，打包成 artifact `studio-settings-screenshots`（保留 14 天）。截圖只放 CI artifact，不進 git。
+Android Build CI、PR APK、Manual APK build 三個工作流程在 APK **建置成功之後**，都會呼叫同一個可重用工作流程 `.github/workflows/studio-settings-screenshots.yml`。它在 API 36（Google APIs、x86_64、Pixel 7 外觀）的模擬器上安裝剛建好的 APK，逐頁截下 Studio 的設定畫面，打包成 artifact `studio-settings-screenshots`（保留 14 天）。截圖只放 CI artifact，不進 git。畫面只有全新設定檔的介面文字，沒有個人資料，所以公開 repo 也照常上傳。
+
+## 耗時
+模擬器在 CI 上很慢（無 GPU），兩種語言全部跑完約 20 分鐘；工作上限 40 分鐘。它是建置之後的獨立工作，不影響 APK 工作本身是否成功，但整個 workflow run 會因此變長。
 
 ## 安全與可重現
 - 先用建置工作的 SHA-256 核對下載的 APK，不一致就失敗；安裝的是原封不動的同一個檔案（PR APK 與手動建置是 arm64，靠模擬器映像的 ARM 轉譯）。
