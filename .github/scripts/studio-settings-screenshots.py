@@ -379,7 +379,7 @@ def run_locale(code, directory, app_locale, title):
     tap_node(bring_into_view(s("nav_capture_settings"), "page"))
     bring_into_view(s("nav_capture_settings"), "page", to_top=True)
     wait_for([s("ai_hide_locked")])
-    encoder = next((n for n in nodes() if label_of(n) in ("AAC", "Opus", "AMR-NB", "AMR-WB") and n.get("clickable") == "true"), None)
+    encoder = next((n for n in nodes() if label_of(n) in ("AAC", "Opus", "AMR-NB", "AMR-WB")), None)
     if encoder is None:
         raise AssertionError("Encoder button not found")
     tap_node(encoder)
@@ -404,7 +404,7 @@ def run_locale(code, directory, app_locale, title):
 
     # Model and connection dialog, including the advanced AI block.
     scroll_to_top("page")
-    tap_node(next(n for n in nodes() if s("configure") in label_of(n) and n.get("clickable") == "true"))
+    tap_node(next(n for n in nodes() if s("configure") in label_of(n)))
     gallery.series("connection-dialog", "Model and connection dialog: provider, API key and model fields (empty), chat model, "
                    "save button, Recording AI preferences, automatic cloud transcription switch (off, disabled until a connection is saved)",
                    [s("key"), s("model_id"), s("save_connection")], "dialog",
@@ -421,7 +421,7 @@ def run_locale(code, directory, app_locale, title):
 
     # Slack dialog
     scroll_to_top("page")
-    tap_node(next(n for n in matching("Slack", nodes()) if n.get("clickable") == "true"))
+    tap_node(matching("Slack", nodes())[0])
     gallery.series("slack-dialog", "Slack dialog: webhook URL field (empty, hidden), webhook help link, optional channel name",
                    ["Incoming webhook URL", s("ai_channel_label")], "dialog", [s("ai_webhook_help")])
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
