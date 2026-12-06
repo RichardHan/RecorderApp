@@ -1,0 +1,32 @@
+<resources>
+	<string name="naming_settings">फ़ाइल नाम और कलाकार</string>
+	<string name="naming_record">रिकॉर्डिंग फ़ाइल का उपसर्ग</string>
+	<string name="naming_clip">संपादित क्लिप का उपसर्ग</string>
+	<string name="naming_count">क्रम संख्या</string>
+	<string name="naming_date">तारीख और समय</string>
+	<string name="naming_artist">डिफ़ॉल्ट कलाकार</string>
+	<string name="naming_artist_value">कलाकार · %1$s</string>
+	<string name="naming_tag_failed">कलाकार का नाम Studio में सहेजा गया। ऑडियो फ़ाइल में टैग नहीं लिखा जा सका।</string>
+	<string name="naming_invalid">अधिकतम 64 UTF-8 बाइट का उपसर्ग दें। पथ विभाजक या आरक्षित चिह्न न रखें।</string>
+	<string name="drive_folder_current">बैकअप फ़ोल्डर · %1$s</string>
+	<string name="drive_root">मेरी ड्राइव (शीर्ष स्तर)</string>
+	<string name="drive_folder_title">Drive बैकअप फ़ोल्डर</string>
+	<string name="drive_pick_folder">मौजूदा Drive फ़ोल्डर चुनें</string>
+	<string name="drive_folder_error">Drive बैकअप फ़ोल्डर जाँचकर फिर प्रयास करें।</string>
+	<string name="drive_picker_error">लिखने योग्य फ़ोल्डर नहीं चुना जा सका। जाँचें कि Studio के लिए Google Picker API चालू है।</string>
+	<string name="drive_disconnected">Google Drive · कनेक्ट नहीं है</string>
+	<string name="drive_checking">Google Drive कनेक्शन की जाँच हो रही है…</string>
+	<string name="drive_connected">Google Drive · कनेक्ट है</string>
+	<string name="drive_check">कनेक्शन जाँचें</string>
+	<string name="drive_check_failed">Google Drive कनेक्शन की पुष्टि नहीं हुई। नेटवर्क जाँचें और फिर कोशिश करें।</string>
+	<string name="drive_check_cancelled">Google Drive की अनुमति रद्द की गई।</string>
+	<string name="drive_last_verified">पिछली जाँच · %1$s</string>
+	<string name="drive_auth_developer">Google Drive की डेवलपर सेटिंग गलत है। Google Cloud में io.github.richardhan.voicenote के लिए इस इंस्टॉल के साइनिंग प्रमाणपत्र का SHA-1 दर्ज करें।</string>
+	<string name="drive_auth_sign_in">Google Drive में फिर से साइन इन करें।</string>
+	<string name="drive_auth_account">यह Google खाता Drive के लिए इस्तेमाल नहीं हो सकता। कोई अन्य खाता आज़माएँ।</string>
+	<string name="drive_auth_network">Google से संपर्क नहीं हो सका। नेटवर्क जाँचें और फिर कोशिश करें।</string>
+	<string name="drive_auth_timeout">Google Drive अनुरोध का समय समाप्त हो गया। फिर कोशिश करें।</string>
+	<string name="drive_auth_play_services">Google Play सेवाएँ अपडेट या चालू करें, फिर कोशिश करें।</string>
+	<string name="drive_auth_denied">इस Google खाते को अभी ऐप इस्तेमाल करने की अनुमति नहीं है। यदि OAuth सहमति स्क्रीन Testing मोड में है, तो इस खाते को टेस्ट उपयोगकर्ता के रूप में जोड़ें।</string>
+	<string name="drive_auth_status">स्थिति कोड %1$s</string>
+</resources>

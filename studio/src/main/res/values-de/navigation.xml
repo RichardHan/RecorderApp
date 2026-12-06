@@ -1,0 +1,17 @@
+<resources>
+	<string name="nav_record">Aufnahme</string>
+	<string name="nav_settings">Einstellungen</string>
+	<string name="nav_connections">Verbindungen</string>
+	<string name="nav_offline_models">Offline-Modelle</string>
+	<string name="nav_capture_settings">Aufnahmeeinstellungen</string>
+	<string name="nav_settings_after_recording">Die Aufnahmeeinstellungen sind nach Ende der Aufnahme verfügbar.</string>
+	<string name="nav_filter_manage">Filter und Werkzeuge</string>
+	<string name="nav_more">Mehr</string>
+	<string name="nav_less">Weniger</string>
+	<string name="nav_back">Zurück</string>
+	<string name="session_options">Aufnahmeoptionen</string>
+	<string name="studio_help">Kurzanleitung</string>
+	<string name="detail_audio">Audio</string>
+	<string name="detail_ai">AI</string>
+	<string name="detail_choose_tool">KI-Werkzeug auswählen</string>
+</resources>

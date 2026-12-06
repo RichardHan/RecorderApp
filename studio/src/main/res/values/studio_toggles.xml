@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="studio_toggle_on">On</string>
+	<string name="studio_toggle_off">Off</string>
+	<string name="live_captions_switch">Allow live captions during recording</string>
+	<string name="live_captions_hint">Records in 16 kHz WAV. You can turn device or cloud captions on or off without stopping. Cloud captions use only audio after you turn them on.</string>
+	<string name="drive_ai_switch">Back up AI results</string>
+	<string name="drive_ai_interval_hint">Syncs to Drive about every 6 hours.</string>
+	<string name="drive_network_switch">Back up on unmetered networks only</string>
+	<string name="drive_network_hint">Waits for a network Android marks as unmetered, usually Wi-Fi. Mobile data is normally skipped.</string>
+	<string name="auto_transcribe_switch">Automatic cloud transcription</string>
+</resources>

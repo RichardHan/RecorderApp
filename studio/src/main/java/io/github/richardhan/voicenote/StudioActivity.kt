@@ -6,6 +6,9 @@ import android.os.BadParcelableException
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -13,27 +16,29 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import java.text.DateFormat
-import java.util.Date
-import java.util.Locale
 
 class StudioActivity : ComponentActivity() {
-	private val library: RecordingLibrary by viewModels()
+	private val library get() = (application as StudioApplication).library
+	private val drive: DriveConnection by viewModels()
 	private val speakers: SpeakerAnalysis by viewModels()
 	private val local: LocalSummary by viewModels()
+	private val offline get() = (application as StudioApplication).offline
 	private val speech: SpeechConnection by viewModels()
+	private var destination by mutableStateOf<String?>(null)
 	private var sharedSources by mutableStateOf(emptyList<Uri>())
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,17 +48,60 @@ class StudioActivity : ComponentActivity() {
 				?: listOfNotNull(savedInstanceState.getString("pendingImport")?.let(Uri::parse))
 		} else if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) receiveShare(intent)
 		setContent {
-			StudioTheme { appearance, dark, choose ->
-				val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-					if (it) library.start() else library.message = R.string.permission
+			StudioTheme { appearance, choose ->
+				var approveCloud by rememberSaveable { mutableStateOf(false) }
+				var liveCloud by rememberSaveable(speech.defaultCloud) { mutableStateOf(speech.defaultCloud) }
+				var localOnly by rememberSaveable { mutableStateOf(false) }
+				var approvedCloud by rememberSaveable { mutableStateOf<String?>(null) }
+				val canLiveCloud = speech.protocol != SpeechProtocol.Multipart && speech.hasSavedConnection && speech.savedProfile == speech.profileId()
+				val useCloud = liveCloud && canLiveCloud
+				var slackSession by rememberSaveable { mutableStateOf<String?>(null) }
+				val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+					if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) controlCapture(CaptureAction.START, slackSession, approvedCloud, localOnly)
+					else library.message = R.string.permission
+					slackSession = null
+				}
+				fun begin(cloud: String? = null, onlyOnDevice: Boolean = false) {
+					val prefs = slackPrefs()
+					val generation = if (!onlyOnDevice && prefs.getBoolean("live", false)) prefs.getString("generation", null) else null
+					localOnly = onlyOnDevice
+					approvedCloud = cloud
+					slackSession = generation
+					val needed = buildList {
+						if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) add(Manifest.permission.RECORD_AUDIO)
+						if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+							!getPreferences(MODE_PRIVATE).getBoolean("askedNotification", false)) {
+							add(Manifest.permission.POST_NOTIFICATIONS)
+							getPreferences(MODE_PRIVATE).edit().putBoolean("askedNotification", true).apply()
+						}
+					}
+					if (needed.isEmpty()) { controlCapture(CaptureAction.START, generation, cloud, onlyOnDevice); slackSession = null }
+					else permission.launch(needed.toTypedArray())
+				}
+				if (approveCloud) AlertDialog(onDismissRequest = { approveCloud = false }, text = {
+					Column {
+						if (useCloud) Text(stringResource(R.string.live_cloud_confirm, speech.base, speech.model))
+						if (useCloud && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
+						if (useCloud && speech.refineBoundaries && speech.canAnalyze()) Text(stringResource(R.string.live_refine_confirm, speech.textDestination, speech.chatModel))
+					}
+				},
+					confirmButton = { TextButton(onClick = { approveCloud = false; begin(cloud = speech.savedProfile.takeIf { useCloud }) }) { Text(stringResource(R.string.slack_allow)) } },
+					dismissButton = { TextButton(onClick = { approveCloud = false; begin(onlyOnDevice = true) }) { Text(stringResource(R.string.record_local)) } })
+				fun startSession() {
+					if (useCloud) approveCloud = true else begin()
+				}
+				val app = application as StudioApplication
+				LaunchedEffect(app.requestWidgetCapture) {
+					if (app.requestWidgetCapture) {
+						app.requestWidgetCapture = false
+						if (library.started == 0L) startSession()
+					}
 				}
 				if (sharedSources.isNotEmpty()) key(sharedSources) { SharedImportDialog(sharedSources, library) { sharedSources = emptyList() } }
-				Studio(library, speech, local, speakers, dark, heading = { StudioHeading(appearance, choose) }) {
-					when {
-						library.started != 0L -> library.finish()
-						checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED -> library.start()
-						else -> permission.launch(Manifest.permission.RECORD_AUDIO)
-					}
+				Studio(library, speech, local, speakers, offline, drive, if (canLiveCloud) ({
+					StudioToggle(label = stringResource(R.string.live_cloud), checked = liveCloud, onCheckedChange = { liveCloud = it })
+				}) else null, destination, { destination = null }, heading = { StudioHeading(it, appearance, choose) }) {
+					if (library.started != 0L) controlCapture(CaptureAction.FINISH) else startSession()
 				}
 			}
 		}
@@ -64,6 +112,20 @@ class StudioActivity : ComponentActivity() {
 	}
 
 	private fun receiveShare(intent: Intent) {
+		if (intent.action == OPEN_LAST_PLAYED) {
+			destination = OPEN_LIBRARY
+			val last = getSharedPreferences("playback_shortcut", MODE_PRIVATE).getString("file", null)
+			library.files.firstOrNull { it.name == last }?.let { playRecording(it, 0L) }
+			return
+		}
+		if (intent.action == OPEN_RECORDER || intent.action == OPEN_LIBRARY) {
+			destination = intent.action
+			return
+		}
+		if (intent.action == Intent.ACTION_VIEW && intent.data?.scheme == "content") {
+			sharedSources = listOfNotNull(intent.data)
+			return
+		}
 		if (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_SEND_MULTIPLE) return
 		sharedSources = try { intent.sharedImportSources() } catch (_: BadParcelableException) { emptyList() }
 		if (sharedSources.isEmpty()) library.message = R.string.import_error
@@ -74,120 +136,246 @@ class StudioActivity : ComponentActivity() {
 		outState.putStringArrayList("pendingImports", ArrayList(sharedSources.map(Uri::toString)))
 	}
 
-	override fun onStop() {
-		if (!isChangingConfigurations) {
-			library.stopPlayback()
-			library.finish()
-		}
-		super.onStop()
-	}
 }
 
+private enum class StudioTab(val label: Int, val icon: Int) {
+	Recorder(R.string.nav_record, R.drawable.ic_wave), Library(R.string.library, R.drawable.ic_library), Settings(R.string.nav_settings, R.drawable.ic_sliders)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Studio(
 	library: RecordingLibrary,
 	speech: SpeechConnection,
 	local: LocalSummary,
 	speakers: SpeakerAnalysis,
-	dark: Boolean,
-	heading: @Composable () -> Unit,
+	offline: OfflineSpeechModels,
+	drive: DriveConnection,
+	liveCloudOption: (@Composable () -> Unit)?,
+	destination: String?,
+	onNavigated: () -> Unit,
+	heading: @Composable (Int) -> Unit,
 	toggle: () -> Unit
 ) {
+	var aiOpen by rememberSaveable { mutableStateOf(false) }
+	var detailPage by rememberSaveable { mutableStateOf(RecordingPage.Ai) }
+	var aiRecording by rememberSaveable { mutableStateOf<String?>(null) }
+	var tab by rememberSaveable { mutableStateOf(StudioTab.Recorder) }
+	val addPhoto = rememberPhotoIntake(library)
+	DriveAuthorizationResult(drive)
+	val recorderList = androidx.compose.foundation.rememberScrollState()
+	val filesList = rememberLazyListState()
+	val settingsList = rememberLazyListState()
+	val pageState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+	LaunchedEffect(destination) {
+		when (destination) {
+			OPEN_RECORDER -> { tab = StudioTab.Recorder; recorderList.scrollTo(0) }
+			OPEN_LIBRARY -> { tab = StudioTab.Library; filesList.scrollToItem(0) }
+			else -> return@LaunchedEffect
+		}
+		aiOpen = false
+		onNavigated()
+	}
+	if (aiOpen && destination == null) {
+		MeetingWorkspace(library, speech, offline, local, aiRecording, detailPage) { aiOpen = false }
+		return
+	}
+	BackHandler(enabled = tab != StudioTab.Recorder) { tab = StudioTab.Recorder }
+	fun openRecording(name: String?, page: RecordingPage) { aiRecording = name; detailPage = page; aiOpen = true }
+	Surface(Modifier.fillMaxSize()) {
+		Column(Modifier.safeDrawingPadding()) {
+			Box(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
+				heading(if (tab == StudioTab.Recorder) R.string.studio else tab.label)
+			}
+			if (library.message != 0) Text(stringResource(library.message), Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.error)
+			if (speech.busy) Row(verticalAlignment = Alignment.CenterVertically) {
+				LinearProgressIndicator(Modifier.weight(1f))
+				TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) }
+			}
+			Box(Modifier.fillMaxWidth().weight(1f)) {
+				pageState.SaveableStateProvider(tab.name) {
+					when (tab) {
+						StudioTab.Recorder -> RecorderHome(library, speech, recorderList, liveCloudOption, addPhoto, toggle) { openRecording(null, RecordingPage.Ai) }
+						StudioTab.Library -> StudioLibrary(library, speech, speakers, filesList, { openRecording(it, RecordingPage.Audio) }, addPhoto)
+						StudioTab.Settings -> LazyColumn(state = settingsList, contentPadding = PaddingValues(20.dp),
+							verticalArrangement = Arrangement.spacedBy(16.dp)) {
+							item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); DrivePanel(drive); SlackPanel() } }
+							item { StudioSection(R.string.nav_offline_models, collapsible = true) {
+								OfflineModelPanel(offline, speech.busy || library.recognizing.isNotEmpty())
+								SummaryModelPanel(local)
+							} }
+							item { StudioSection(R.string.nav_capture_settings, collapsible = true) {
+								if (library.started == 0L) CaptureSettings(library, offline.installed)
+								else Text(stringResource(R.string.nav_settings_after_recording))
+							} }
+							item { StudioSection(R.string.studio_help, collapsible = true) { Text(stringResource(R.string.get_started)); RecordingGuide() } }
+						}
+					}
+				}
+			}
+			NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0), containerColor = MaterialTheme.colorScheme.surface) {
+				for (page in StudioTab.entries) NavigationBarItem(selected = tab == page, onClick = { tab = page },
+					icon = { Icon(painterResource(page.icon), contentDescription = null) },
+					label = { Text(stringResource(page.label)) })
+			}
+		}
+	}
+}
+
+@Composable
+internal fun StudioSection(label: Int, collapsible: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+	var expanded by rememberSaveable { mutableStateOf(false) }
+	Card(Modifier.fillMaxWidth()) {
+		if (collapsible) StudioActionRow(label, null, if (expanded) R.drawable.ic_up else R.drawable.ic_down) { expanded = !expanded }
+		if (!collapsible || expanded) Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+			if (!collapsible) Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
+			content()
+		}
+	}
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, speakers: SpeakerAnalysis,
+	list: LazyListState, meeting: (String) -> Unit, addPhoto: AddPhoto) {
+	val context = androidx.compose.ui.platform.LocalContext.current
 	var input by rememberSaveable { mutableStateOf("") }
+	var imports by rememberSaveable { mutableStateOf(false) }
+	var filters by rememberSaveable { mutableStateOf(false) }
+	var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+	var pendingTrash by rememberSaveable { mutableStateOf<String?>(null) }
+	val revision = speech.revision + library.transcriptRevision
 	val query = input.trim()
-	val hits = transcriptHits(library.files, query, speech.revision)
+	var category by rememberSaveable { mutableStateOf("") }
+	var favorites by rememberSaveable { mutableStateOf(false) }
+	val prefs = remember { context.getSharedPreferences("library_order", 0) }
+	var order by remember { mutableStateOf(LibraryOrder.entries.firstOrNull { it.name == prefs.getString("order", null) } ?: LibraryOrder.Date) }
+	var ascending by remember { mutableStateOf(prefs.getBoolean("ascending", false)) }
+	var period by rememberSaveable { mutableStateOf(DateFilter.All) }
+	var selecting by rememberSaveable { mutableStateOf(false) }
+	var selected by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+	val candidates = library.files.filter {
+		(category.isEmpty() || library.catalog.value(it, "category") == category) &&
+			(!favorites || library.catalog.value(it, "favorite").isNotEmpty())
+	}
+	val names = candidates.associateWith(library.catalog::title)
+	val recordedDate = candidates.associateWith { legacyRecordingTime(library.catalog.value(it, "recordedAt")) }
+	val visibleFiles by produceState(candidates, names, recordedDate, order, ascending, period) {
+		value = withContext(Dispatchers.IO) {
+			val rows = names.map { (file, title) -> LibraryEntry(file, title, recordedDate[file] ?: createdAt(file), file.length(),
+				if (order == LibraryOrder.Duration) recordingDurationMs(file) else null) }
+			arrangeRecordings(rows, order, ascending, period)
+		}
+	}
+	val hits = transcriptHits(visibleFiles, query, revision)
+	val named = if (query.isEmpty()) visibleFiles else visibleFiles.filter { file ->
+		names[file].orEmpty().contains(query, true) || file.name.contains(query, true) || library.catalog.value(file, "sourceName").contains(query, true)
+	}
+	library.files.firstOrNull { it.name == expanded }?.let { file ->
+		ModalBottomSheet(onDismissRequest = { expanded = null }) {
+			Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())
+				.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+				Text(library.catalog.title(file), style = MaterialTheme.typography.titleLarge, maxLines = 2,
+					overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+				TextButton(onClick = { expanded = null; pendingTrash = file.name }) {
+					Text(stringResource(R.string.move_trash), color = MaterialTheme.colorScheme.error)
+				}
+				RecordingActions(file, library)
+				if (file.extension in audioTypes) PhotoActions(library, file, addPhoto)
+				TrimAction(file, library)
+				SpeakerAction(file, speakers, revision, library)
+			}
+		}
+	}
+	library.files.firstOrNull { it.name == pendingTrash }?.let { file ->
+		AlertDialog(
+			onDismissRequest = { pendingTrash = null },
+			title = { Text(stringResource(R.string.move_trash)) },
+			text = { Text(library.catalog.title(file)) },
+			confirmButton = {
+				TextButton(onClick = { pendingTrash = null; library.trash(file) }) {
+					Text(stringResource(R.string.move_trash), color = MaterialTheme.colorScheme.error)
+				}
+			},
+			dismissButton = { TextButton(onClick = { pendingTrash = null }) { Text(stringResource(R.string.cancel)) } }
+		)
+	}
 	var selectedName by rememberSaveable(query) { mutableStateOf<String?>(null) }
 	selectedName?.let { name ->
 		library.files.firstOrNull { it.name == name }?.let { file ->
-			MatchedTranscript(file, query, speech.revision) { selectedName = null }
+			MatchedTranscript(file, query, revision) { selectedName = null }
 		}
 	}
-	val active = library.started != 0L
-	val paused = library.isPaused
-	val elapsed by produceState(0L, library.started, paused) {
-		value = library.recordedDurationMs() / 1000
-		while (active && !paused) {
-			delay(250)
-			value = library.recordedDurationMs() / 1000
+	LazyColumn(state = list, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+		item {
+			OutlinedTextField(
+				value = input,
+				onValueChange = {
+					if (library.playingFile != null && it.isNotBlank()) library.stopPlayback()
+					input = it
+				},
+				modifier = Modifier.fillMaxWidth(), singleLine = true,
+				shape = RoundedCornerShape(28.dp),
+				leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+				label = { Text(stringResource(R.string.search_recordings_all)) },
+				trailingIcon = if (input.isEmpty()) null else ({
+					TextButton(onClick = { input = "" }) { Text(stringResource(R.string.clear_query)) }
+				})
+			)
 		}
-	}
-	Surface(Modifier.fillMaxSize()) {
-		LazyColumn(
-			modifier = Modifier.safeDrawingPadding(),
-			contentPadding = PaddingValues(20.dp),
-			verticalArrangement = Arrangement.spacedBy(14.dp)
-		) {
-			item { heading() }
-			item {
-				val panel = if (dark) MaterialTheme.colorScheme.surfaceContainer else Color(0xFF30213F)
-				val accent = if (dark) MaterialTheme.colorScheme.primary else Color(0xFFD1F4A1)
-				Surface(color = panel, contentColor = Color.White, shape = RoundedCornerShape(24.dp)) {
-					Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-						Text(stringResource(when {
-							paused -> R.string.recording_paused
-							active -> R.string.active
-							else -> R.string.ready
-						}))
-						Text(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
-							style = MaterialTheme.typography.displayMedium, fontFamily = FontFamily.Monospace)
-						LiveWaveform(library, accent)
-						FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-							Button(onClick = toggle, colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF201917))) {
-								Text(stringResource(if (active) R.string.stop else R.string.record))
-							}
-							if (active) {
-								TextButton(onClick = { library.setPaused(!paused) },
-									colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-									Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording))
-								}
-							}
+		item {
+			FlowRow {
+				OutlinedButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
+				TextButton(onClick = { filters = !filters }) { Text(stringResource(R.string.nav_filter_manage)) }
+				LibraryTrashButton(library)
+			}
+			if (imports || library.importing) { ImportActions(library); DeviceRecordings(library); StudioTransferImport(library) }
+			if (filters) {
+				LibraryFilters(library, category, { category = it }, favorites) { favorites = !favorites }
+				LibraryOptions(order, ascending, period, { order = it; prefs.edit().putString("order", it.name).apply() },
+					{ ascending = !ascending; prefs.edit().putBoolean("ascending", ascending).apply() }, { period = it })
+				TextButton(onClick = { selecting = !selecting; selected = arrayListOf() }) { Text(stringResource(if (selecting) R.string.done else R.string.select_audio)) }
+				LibraryReview(library, speech, revision)
+			}
+			if (selecting) SelectedActions(library.files.filter { it.name in selected }, library) { selected = arrayListOf(); selecting = false }
+		}
+		if (query.isEmpty() || named.isNotEmpty()) {
+				if (named.isEmpty()) item { Text(stringResource(R.string.empty)) }
+				items(named, key = { "audio/" + it.name }) { file ->
+					val playing = library.playingFile == file
+					Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+						if (selecting) Checkbox(file.name in selected, onCheckedChange = {
+							selected = ArrayList(if (it) selected + file.name else selected - file.name)
+						})
+						val action = stringResource(if (playing) R.string.stop_playback else R.string.play)
+						if (file.extension in audioTypes) FilledTonalIconButton(
+							onClick = { context.playRecording(file) }, enabled = library.started == 0L) {
+							Icon(painterResource(if (playing) R.drawable.ic_stop else R.drawable.ic_play), action)
 						}
-						Text(stringResource(R.string.foreground), style = MaterialTheme.typography.bodySmall)
+						Column(Modifier.weight(1f).clickable { meeting(file.name) }
+							.heightIn(min = 64.dp).padding(horizontal = 10.dp, vertical = 6.dp),
+							verticalArrangement = Arrangement.Center) {
+							Text(library.catalog.title(file), style = MaterialTheme.typography.titleMedium, maxLines = 2,
+								overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+							RecordingMetadata(file)
+							library.catalog.value(file, "category").takeIf(String::isNotBlank)?.let { CategoryLabel(library.catalog, it) }
+							AiRecordingStatus(file, revision)
+						}
+						IconButton(onClick = { expanded = file.name }) {
+							Icon(painterResource(R.drawable.ic_more), stringResource(R.string.nav_more))
+						}
 					}
+					if (playing) PlaybackControls(library)
+					if (file in library.recognizing) LinearProgressIndicator()
+					HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 				}
 			}
-			if (library.message != 0) item { Text(stringResource(library.message), color = MaterialTheme.colorScheme.error) }
-			item { ConnectionPanel(speech) }
-			item { SummaryModelPanel(local) }
-			if (speech.busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-			item { Text(stringResource(R.string.library), style = MaterialTheme.typography.titleLarge) }
-			item { ImportActions(library) }
-			item {
-				OutlinedTextField(
-					value = input,
-					onValueChange = {
-						if (library.playingFile != null && it.isNotBlank()) library.stopPlayback()
-						input = it
-					},
-					modifier = Modifier.fillMaxWidth(), singleLine = true,
-					label = { Text(stringResource(R.string.search_transcripts)) },
-					trailingIcon = if (input.isEmpty()) null else ({
-						TextButton(onClick = { input = "" }) { Text(stringResource(R.string.clear_query)) }
-					})
-				)
-			}
-			when {
-				query.isEmpty() -> {
-					if (library.files.isEmpty()) item { Text(stringResource(R.string.empty)) }
-					items(library.files, key = { it.name }) { file ->
-						val recordedAt = DateFormat.getDateTimeInstance().format(Date(file.lastModified()))
-						Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-							Text(recordedAt, Modifier.weight(1f))
-							if (file.extension in audioTypes) TextButton(onClick = { library.togglePlayback(file) }, enabled = !active) {
-								Text(stringResource(if (library.playingFile == file) R.string.stop_playback else R.string.play))
-							}
-						}
-						TrimAction(file, library)
-						SpeakerAction(file, speakers, speech.revision, library)
-						TranscriptionRow(file, recordedAt, speech, local)
-						HorizontalDivider()
-					}
-				}
-				hits == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-				hits.isEmpty() -> item { Text(stringResource(R.string.no_matches)) }
-				else -> items(hits, key = { it.recording.name }) { hit ->
-					SearchResult(hit) { selectedName = hit.recording.name }
-				}
+		if (query.isNotEmpty()) when {
+			hits == null -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+			hits.isEmpty() -> if (named.isEmpty()) item { Text(stringResource(R.string.no_matches)) }
+			else -> {
+				item { LibraryReview(library, speech, revision, hits.map { it.recording }) }
+				items(hits, key = { it.recording.name }) { hit -> SearchResult(hit) { selectedName = hit.recording.name } }
 			}
 		}
 	}

@@ -1,0 +1,32 @@
+<resources>
+	<string name="naming_settings">Dateinamen und Interpret</string>
+	<string name="naming_record">Dateipräfix für Aufnahmen</string>
+	<string name="naming_clip">Dateipräfix für Ausschnitte</string>
+	<string name="naming_count">Laufende Nummer</string>
+	<string name="naming_date">Datum und Uhrzeit</string>
+	<string name="naming_artist">Standardinterpret</string>
+	<string name="naming_artist_value">Interpret · %1$s</string>
+	<string name="naming_tag_failed">Interpret in Studio gespeichert. Die Audiodatei konnte nicht mit dem Tag versehen werden.</string>
+	<string name="naming_invalid">Verwende ein Präfix mit höchstens 64 UTF-8-Bytes ohne Pfadtrenner oder reservierte Zeichen.</string>
+	<string name="drive_folder_current">Sicherungsordner · %1$s</string>
+	<string name="drive_root">Meine Ablage (oberste Ebene)</string>
+	<string name="drive_folder_title">Drive-Sicherungsordner</string>
+	<string name="drive_pick_folder">Vorhandenen Drive-Ordner auswählen</string>
+	<string name="drive_folder_error">Drive-Sicherungsordner prüfen und erneut versuchen.</string>
+	<string name="drive_picker_error">Kein beschreibbarer Ordner ausgewählt. Prüfe, ob die Google Picker API für Studio aktiviert ist.</string>
+	<string name="drive_disconnected">Google Drive · Nicht verbunden</string>
+	<string name="drive_checking">Verbindung zu Google Drive wird geprüft…</string>
+	<string name="drive_connected">Google Drive · Verbunden</string>
+	<string name="drive_check">Verbindung prüfen</string>
+	<string name="drive_check_failed">Die Verbindung zu Google Drive konnte nicht geprüft werden. Bitte das Netzwerk prüfen und erneut versuchen.</string>
+	<string name="drive_check_cancelled">Google-Drive-Autorisierung abgebrochen.</string>
+	<string name="drive_last_verified">Zuletzt geprüft · %1$s</string>
+	<string name="drive_auth_developer">Die Google-Drive-Entwicklereinstellung ist falsch. Registrieren Sie in Google Cloud einen Android-OAuth-Client für io.github.richardhan.voicenote mit der SHA-1-Signatur dieses Installationszertifikats.</string>
+	<string name="drive_auth_sign_in">Melden Sie sich erneut bei Google Drive an.</string>
+	<string name="drive_auth_account">Dieses Google-Konto kann nicht für Drive verwendet werden. Versuchen Sie ein anderes Konto.</string>
+	<string name="drive_auth_network">Google ist nicht erreichbar. Bitte das Netzwerk prüfen und erneut versuchen.</string>
+	<string name="drive_auth_timeout">Die Google-Drive-Anfrage ist abgelaufen. Bitte erneut versuchen.</string>
+	<string name="drive_auth_play_services">Bitte Google Play-Dienste aktualisieren oder aktivieren und erneut versuchen.</string>
+	<string name="drive_auth_denied">Dieses Google-Konto darf die App noch nicht verwenden. Wenn der OAuth-Zustimmungsbildschirm im Testmodus ist, fügen Sie das Konto als Testnutzer hinzu.</string>
+	<string name="drive_auth_status">Status %1$s</string>
+</resources>

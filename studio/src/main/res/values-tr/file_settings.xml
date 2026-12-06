@@ -1,0 +1,32 @@
+<resources>
+	<string name="naming_settings">Dosya adları ve sanatçı</string>
+	<string name="naming_record">Kayıt dosyası öneki</string>
+	<string name="naming_clip">Düzenlenen klibin dosya öneki</string>
+	<string name="naming_count">Sıra numarası</string>
+	<string name="naming_date">Tarih ve saat</string>
+	<string name="naming_artist">Varsayılan sanatçı</string>
+	<string name="naming_artist_value">Sanatçı · %1$s</string>
+	<string name="naming_tag_failed">Sanatçı Studio’ya kaydedildi. Ses dosyası etiketlenemedi.</string>
+	<string name="naming_invalid">Yol ayırıcıları ve ayrılmış karakterler olmadan en fazla 64 UTF-8 baytlık bir önek kullanın.</string>
+	<string name="drive_folder_current">Yedekleme klasörü · %1$s</string>
+	<string name="drive_root">Drive’ım (en üst düzey)</string>
+	<string name="drive_folder_title">Drive yedekleme klasörü</string>
+	<string name="drive_pick_folder">Var olan bir Drive klasörünü seç</string>
+	<string name="drive_folder_error">Drive yedekleme klasörünü kontrol edip yeniden deneyin.</string>
+	<string name="drive_picker_error">Yazılabilir bir klasör seçilemedi. Studio için Google Picker API’nin etkin olduğunu kontrol edin.</string>
+	<string name="drive_disconnected">Google Drive · Bağlı değil</string>
+	<string name="drive_checking">Google Drive bağlantısı doğrulanıyor…</string>
+	<string name="drive_connected">Google Drive · Bağlı</string>
+	<string name="drive_check">Bağlantıyı doğrula</string>
+	<string name="drive_check_failed">Google Drive bağlantısı doğrulanamadı. Ağınızı kontrol edip tekrar deneyin.</string>
+	<string name="drive_check_cancelled">Google Drive yetkilendirmesi iptal edildi.</string>
+	<string name="drive_last_verified">Son doğrulama · %1$s</string>
+	<string name="drive_auth_developer">Google Drive geliştirici ayarı yanlış. Google Cloud\'da io.github.richardhan.voicenote için bu yüklemenin imza sertifikası SHA-1 değerini kaydedin.</string>
+	<string name="drive_auth_sign_in">Google Drive\'da yeniden oturum açın.</string>
+	<string name="drive_auth_account">Bu Google hesabı Drive için kullanılamıyor. Başka bir hesap deneyin.</string>
+	<string name="drive_auth_network">Google\'a ulaşılamadı. Ağınızı kontrol edip tekrar deneyin.</string>
+	<string name="drive_auth_timeout">Google Drive isteği zaman aşımına uğradı. Tekrar deneyin.</string>
+	<string name="drive_auth_play_services">Google Play hizmetlerini güncelleyin veya etkinleştirin, ardından tekrar deneyin.</string>
+	<string name="drive_auth_denied">Bu Google hesabının uygulamayı kullanmasına henüz izin verilmiyor. OAuth izin ekranı Test modundaysa hesabı test kullanıcısı olarak ekleyin.</string>
+	<string name="drive_auth_status">Durum kodu %1$s</string>
+</resources>

@@ -1,0 +1,24 @@
+<resources>
+	<string name="battery_settings">Optimización de batería para grabar en segundo plano</string>
+	<string name="battery_unrestricted">Batería · sin restricciones</string>
+	<string name="ai_export_backup">Exportar copia de los resultados de IA</string>
+	<string name="ai_restore_backup">Restaurar resultados de IA en esta grabación</string>
+	<string name="ai_restore_done">Resultados de IA restaurados.</string>
+	<string name="ai_export_done">Copia de IA guardada.</string>
+	<string name="ai_restore_wrong">Esta copia corresponde a otro archivo de audio. Importa el original.</string>
+	<string name="ai_restore_conflict">Esta grabación ya contiene resultados diferentes. Importa otra copia del audio para restaurar la copia de seguridad.</string>
+	<string name="ai_drive_include">Incluir resultados de IA y preguntas de la grabación en Drive (actualizar cada 6 horas)</string>
+	<string name="ai_drive_done">Resultados de IA guardados en Google Drive.</string>
+	<string name="ai_drive_failed">Vuelve a intentar la copia de IA en Drive.</string>
+	<string name="collection_backup">Exportar preguntas y respuestas de varias grabaciones</string>
+	<string name="collection_restore">Restaurar preguntas y respuestas de varias grabaciones</string>
+	<string name="app_language">Idioma de la aplicación</string>
+	<string name="android_settings_failed">No se pudieron abrir los ajustes de Android.</string>
+	<string name="recent_recordings_widget">Grabaciones recientes</string>
+	<string name="previous_page">Página anterior</string>
+	<string name="next_page">Página siguiente</string>
+	<string name="refresh_recordings">Actualizar</string>
+	<string name="legacy_import">Importar ZIP de RecorderApp anterior</string>
+	<string name="legacy_pair">Elige la grabación anterior que corresponda a %1$s</string>
+	<string name="legacy_chat">Preguntas y respuestas de la grabación anterior</string>
+</resources>

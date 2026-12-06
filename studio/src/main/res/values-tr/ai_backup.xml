@@ -1,0 +1,24 @@
+<resources>
+	<string name="battery_settings">Arka planda kayıt için pil optimizasyonu</string>
+	<string name="battery_unrestricted">Pil ayarları · kısıtlama yok</string>
+	<string name="ai_export_backup">Kaydın yapay zekâ sonuçlarını dışa aktar</string>
+	<string name="ai_restore_backup">Bu kayda yapay zekâ yedeğini geri yükle</string>
+	<string name="ai_restore_done">Yapay zekâ sonuçları geri yüklendi.</string>
+	<string name="ai_export_done">Yapay zekâ yedeği kaydedildi.</string>
+	<string name="ai_restore_wrong">Bu yedek başka bir ses dosyasına ait. Önce özgün dosyayı içe aktarın.</string>
+	<string name="ai_restore_conflict">Bu kayıtta farklı sonuçlar var. Yedeği geri yüklemek için ses dosyasının yeni bir kopyasını içe aktarın.</string>
+	<string name="ai_drive_include">Yapay zekâ sonuçlarını ve kayıtla ilgili soruları Drive yedeğine ekle (6 saatte bir güncelle)</string>
+	<string name="ai_drive_done">Yapay zekâ sonuçları Google Drive’a kaydedildi.</string>
+	<string name="ai_drive_failed">Drive yapay zekâ yedeklemesini yeniden deneyin.</string>
+	<string name="collection_backup">Birden fazla kaydın sorularını ve yanıtlarını dışa aktar</string>
+	<string name="collection_restore">Birden fazla kaydın sorularını ve yanıtlarını geri yükle</string>
+	<string name="app_language">Uygulama dili</string>
+	<string name="android_settings_failed">Android ayarları açılamadı.</string>
+	<string name="recent_recordings_widget">Son kayıtlar</string>
+	<string name="previous_page">Önceki sayfa</string>
+	<string name="next_page">Sonraki sayfa</string>
+	<string name="refresh_recordings">Yenile</string>
+	<string name="legacy_import">Eski RecorderApp ZIP dosyasını içe aktar</string>
+	<string name="legacy_pair">%1$s ile eşleşen eski kaydı seçin</string>
+	<string name="legacy_chat">Eski kaydın soruları ve yanıtları</string>
+</resources>

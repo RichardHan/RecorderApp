@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="studio_toggle_on">Açık</string>
+	<string name="studio_toggle_off">Kapalı</string>
+	<string name="live_captions_switch">Kayıt sırasında canlı altyazıya izin ver</string>
+	<string name="live_captions_hint">16 kHz WAV olarak kaydeder. Kaydı durdurmadan cihaz veya bulut altyazısını açıp kapatabilirsiniz. Bulut altyazısı yalnızca açıldıktan sonraki sesi işler.</string>
+	<string name="drive_ai_switch">Yapay zekâ sonuçlarını yedekle</string>
+	<string name="drive_ai_interval_hint">Drive ile yaklaşık 6 saatte bir eşitlenir.</string>
+	<string name="drive_network_switch">Yalnızca sınırsız ağlarda yedekle</string>
+	<string name="drive_network_hint">Android\'in sınırsız olarak işaretlediği, genellikle Wi-Fi olan bir ağı bekler. Mobil veri normalde atlanır.</string>
+	<string name="auto_transcribe_switch">Otomatik bulut yazıya dökme</string>
+</resources>

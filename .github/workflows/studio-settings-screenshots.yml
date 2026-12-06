@@ -1,0 +1,69 @@
+# Reusable job: install the exact APK a build job produced on a fresh, offline emulator and capture Studio's
+# settings screens. Called after Android Build CI, PR APK and Manual APK build succeed. See docs/ci/studio-settings-screenshots.md.
+name: Studio settings screenshots
+
+on:
+  workflow_call:
+    inputs:
+      apk-artifact:
+        description: Name of the workflow artifact that holds the built APK
+        type: string
+        required: true
+      apk-sha256:
+        description: SHA-256 the build job computed for that APK
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SCREENSHOT_API: '36'
+      APK_SHA256: ${{ inputs.apk-sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.apk-artifact }}
+          path: apk-input
+      - name: Verify the APK is the one the build job produced
+        run: |
+          set -euo pipefail
+          mapfile -d '' apks < <(find apk-input -type f -name '*.apk' -print0)
+          test "${#apks[@]}" -eq 1
+          printf '%s  %s\n' "$APK_SHA256" "${apks[0]}" | sha256sum --check
+          echo "SCREENSHOT_APK=${apks[0]}" >> "$GITHUB_ENV"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install the APK offline and capture settings
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: bash .github/scripts/studio-settings-emulator.sh
+      - name: Upload Studio settings screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-settings-screenshots
+          path: settings-gallery/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Summarize
+        if: always()
+        run: |
+          if [ -f settings-gallery/summary.md ]; then cat settings-gallery/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else echo 'No screenshots were produced; see the emulator step log.' >> "$GITHUB_STEP_SUMMARY"; fi

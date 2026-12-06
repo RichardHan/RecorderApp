@@ -1,0 +1,24 @@
+<resources>
+	<string name="battery_settings">后台录音的电池优化设置</string>
+	<string name="battery_unrestricted">电池设置 · 当前不受限制</string>
+	<string name="ai_export_backup">导出这段录音的 AI 备份</string>
+	<string name="ai_restore_backup">将 AI 备份恢复到这段录音</string>
+	<string name="ai_restore_done">已恢复 AI 成果。</string>
+	<string name="ai_export_done">已保存 AI 备份。</string>
+	<string name="ai_restore_wrong">此备份属于其他音频，请先导入原音频。</string>
+	<string name="ai_restore_conflict">这段录音已有不同成果。请再导入一份原音频，将备份恢复到新副本。</string>
+	<string name="ai_drive_include">Drive 同时备份 AI 成果与单条问答（每六小时更新）</string>
+	<string name="ai_drive_done">AI 成果已保存到 Google Drive</string>
+	<string name="ai_drive_failed">AI 备份需要处理，请重试 Drive 备份。</string>
+	<string name="collection_backup">导出跨录音问答</string>
+	<string name="collection_restore">恢复跨录音问答</string>
+	<string name="app_language">应用语言</string>
+	<string name="android_settings_failed">无法打开 Android 设置。</string>
+	<string name="recent_recordings_widget">最近录音</string>
+	<string name="previous_page">上一页</string>
+	<string name="next_page">下一页</string>
+	<string name="refresh_recordings">刷新</string>
+	<string name="legacy_import">导入旧版 RecorderApp ZIP</string>
+	<string name="legacy_pair">请选择与“%1$s”对应的旧版录音</string>
+	<string name="legacy_chat">旧版录音问答</string>
+</resources>

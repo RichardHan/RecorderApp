@@ -1,0 +1,17 @@
+<resources>
+	<string name="nav_record">錄音</string>
+	<string name="nav_settings">設定</string>
+	<string name="nav_connections">服務連線</string>
+	<string name="nav_offline_models">離線模型</string>
+	<string name="nav_capture_settings">錄音偏好</string>
+	<string name="nav_settings_after_recording">錄音結束後即可調整錄音偏好。</string>
+	<string name="nav_filter_manage">篩選與管理</string>
+	<string name="nav_more">更多操作</string>
+	<string name="nav_less">收合</string>
+	<string name="nav_back">返回</string>
+	<string name="session_options">錄音選項</string>
+	<string name="studio_help">使用說明</string>
+	<string name="detail_audio">音訊</string>
+	<string name="detail_ai">AI</string>
+	<string name="detail_choose_tool">選擇 AI 工具</string>
+</resources>

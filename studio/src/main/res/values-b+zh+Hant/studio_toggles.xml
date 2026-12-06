@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="studio_toggle_on">開</string>
+	<string name="studio_toggle_off">關</string>
+	<string name="live_captions_switch">錄音中可開關即時字幕</string>
+	<string name="live_captions_hint">以 16 kHz WAV 錄音。錄音不必停止，就能開關本機或雲端字幕；雲端只處理開啟後的音訊。</string>
+	<string name="drive_ai_switch">備份 AI 成果</string>
+	<string name="drive_ai_interval_hint">約每 6 小時同步到 Drive。</string>
+	<string name="drive_network_switch">Drive 備份只用不計量網路</string>
+	<string name="drive_network_hint">通常會等 Wi-Fi。關閉後也能用行動數據備份。</string>
+	<string name="auto_transcribe_switch">自動雲端轉錄</string>
+</resources>

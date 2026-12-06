@@ -1,0 +1,17 @@
+<resources>
+	<string name="nav_record">Kayıt</string>
+	<string name="nav_settings">Ayarlar</string>
+	<string name="nav_connections">Bağlantılar</string>
+	<string name="nav_offline_models">Çevrimdışı modeller</string>
+	<string name="nav_capture_settings">Kayıt tercihleri</string>
+	<string name="nav_settings_after_recording">Kayıt sona erdiğinde kayıt tercihlerini değiştirebilirsiniz.</string>
+	<string name="nav_filter_manage">Filtreler ve araçlar</string>
+	<string name="nav_more">Diğer</string>
+	<string name="nav_less">Daha az göster</string>
+	<string name="nav_back">Geri</string>
+	<string name="session_options">Kayıt seçenekleri</string>
+	<string name="studio_help">Hızlı başlangıç</string>
+	<string name="detail_audio">Ses</string>
+	<string name="detail_ai">AI</string>
+	<string name="detail_choose_tool">Yapay zekâ aracı seç</string>
+</resources>

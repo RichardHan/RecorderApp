@@ -1,0 +1,24 @@
+<resources>
+	<string name="battery_settings">ব্যাকগ্রাউন্ড রেকর্ডিংয়ের ব্যাটারি অপ্টিমাইজেশন</string>
+	<string name="battery_unrestricted">ব্যাটারি সেটিংস · কোনো সীমাবদ্ধতা নেই</string>
+	<string name="ai_export_backup">এই রেকর্ডিংয়ের AI ফলাফল রপ্তানি করুন</string>
+	<string name="ai_restore_backup">এই রেকর্ডিংয়ে AI ব্যাকআপ পুনরুদ্ধার করুন</string>
+	<string name="ai_restore_done">AI ফলাফল পুনরুদ্ধার হয়েছে।</string>
+	<string name="ai_export_done">AI ব্যাকআপ সংরক্ষিত হয়েছে।</string>
+	<string name="ai_restore_wrong">এই ব্যাকআপ অন্য অডিওর। আগে মূল অডিও ফাইল আমদানি করুন।</string>
+	<string name="ai_restore_conflict">এই রেকর্ডিংয়ে ভিন্ন ফলাফল রয়েছে। ব্যাকআপ পুনরুদ্ধার করতে অডিওর নতুন কপি আমদানি করুন।</string>
+	<string name="ai_drive_include">Drive ব্যাকআপে AI ফলাফল ও রেকর্ডিংয়ের প্রশ্নোত্তর রাখুন (৬ ঘণ্টা পরপর আপডেট)</string>
+	<string name="ai_drive_done">AI ফলাফল Google Drive-এ সংরক্ষিত হয়েছে।</string>
+	<string name="ai_drive_failed">Drive-এ AI ব্যাকআপ আবার চেষ্টা করুন।</string>
+	<string name="collection_backup">একাধিক রেকর্ডিংয়ের প্রশ্নোত্তর রপ্তানি করুন</string>
+	<string name="collection_restore">একাধিক রেকর্ডিংয়ের প্রশ্নোত্তর পুনরুদ্ধার করুন</string>
+	<string name="app_language">অ্যাপের ভাষা</string>
+	<string name="android_settings_failed">Android সেটিংস খোলা যায়নি।</string>
+	<string name="recent_recordings_widget">সাম্প্রতিক রেকর্ডিং</string>
+	<string name="previous_page">আগের পৃষ্ঠা</string>
+	<string name="next_page">পরের পৃষ্ঠা</string>
+	<string name="refresh_recordings">রিফ্রেশ করুন</string>
+	<string name="legacy_import">পুরোনো RecorderApp-এর ZIP আমদানি করুন</string>
+	<string name="legacy_pair">%1$s-এর সঙ্গে মেলে এমন পুরোনো রেকর্ডিং বেছে নিন</string>
+	<string name="legacy_chat">পুরোনো রেকর্ডিংয়ের প্রশ্নোত্তর</string>
+</resources>

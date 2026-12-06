@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="studio_toggle_on">Ein</string>
+	<string name="studio_toggle_off">Aus</string>
+	<string name="live_captions_switch">Live-Untertitel während der Aufnahme zulassen</string>
+	<string name="live_captions_hint">Nimmt als 16-kHz-WAV auf. Geräte- oder Cloud-Untertitel lassen sich ein- oder ausschalten, ohne die Aufnahme zu beenden. Cloud-Untertitel verarbeiten nur Audio nach dem Einschalten.</string>
+	<string name="drive_ai_switch">KI-Ergebnisse sichern</string>
+	<string name="drive_ai_interval_hint">Wird etwa alle 6 Stunden mit Drive synchronisiert.</string>
+	<string name="drive_network_switch">Nur in nicht getakteten Netzwerken sichern</string>
+	<string name="drive_network_hint">Wartet auf ein Netzwerk, das Android als nicht getaktet einstuft, meist WLAN. Mobile Daten werden normalerweise übersprungen.</string>
+	<string name="auto_transcribe_switch">Automatische Cloud-Transkription</string>
+</resources>
