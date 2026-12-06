@@ -13,6 +13,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      apk-sha256: ${{ steps.apk-digest.outputs.sha256 }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -56,3 +58,18 @@ jobs:
           path: studio/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Record the APK checksum for the screenshot job
+        id: apk-digest
+        run: |
+          set -euo pipefail
+          apks=(studio/build/outputs/apk/debug/*.apk)
+          test "${#apks[@]}" -eq 1
+          echo "sha256=$(sha256sum "${apks[0]}" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  settings-screenshots:
+    needs: build
+    uses: ./.github/workflows/studio-settings-screenshots.yml
+    with:
+      apk-artifact: OpenRouter-Recorder-preview
+      apk-sha256: ${{ needs.build.outputs.apk-sha256 }}

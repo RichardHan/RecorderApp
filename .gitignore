@@ -19,3 +19,4 @@ build/
 *.jks
 *.keystore
 .junie
+/settings-gallery/
