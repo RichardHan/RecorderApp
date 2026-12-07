@@ -81,6 +81,25 @@ class LocalServiceTest {
 		}
 	}
 
+	@Test fun driveRecordsPreviouslyQueuedAudioWhenAuthorizationExpires() = runBlocking {
+		val prefs = app.drivePrefs()
+		val account = "auth-resume-test@example.invalid"
+		prefs.edit().putString("account", account).putBoolean("auto", true).commit()
+		try {
+			val worker = TestListenableWorkerBuilder<DriveWorker>(app,
+				inputData = workDataOf("account" to account, "file" to audio.name, "folder" to "", "auto" to true)).build()
+			val field = driveStatusField(account, "")
+			assertEquals(Result.failure(), worker.upload(open) { null })
+			assertEquals("auth", app.library.catalog.value(audio, field))
+			assertEquals("automatic", app.library.catalog.value(audio, "$field/resume"))
+			assertTrue(prefs.getBoolean("authNeeded/$account", false))
+			assertEquals(0, server.requestCount)
+		} finally {
+			prefs.edit().remove("account").remove("auto").remove("authNeeded/$account").commit()
+			app.library.catalog.forget(audio)
+		}
+	}
+
 	@Test fun driveRetryReusesIdAndChecksCompletedUpload() = runBlocking {
 		val prefs = app.drivePrefs()
 		val account = "studio-test@example.invalid"

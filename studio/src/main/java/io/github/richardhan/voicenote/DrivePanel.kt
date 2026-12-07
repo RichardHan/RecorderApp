@@ -76,6 +76,7 @@ internal class DriveConnection(app: Application) : AndroidViewModel(app) {
 		viewModelScope.launch {
 			try {
 				withContext(Dispatchers.IO) { verifyDriveConnection(prefs, token) }
+				getApplication<Application>().resumeDriveAfterVerification()
 				finish(0)
 			} catch (e: CancellationException) { throw e }
 			catch (e: Exception) {

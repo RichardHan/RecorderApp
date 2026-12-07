@@ -125,6 +125,20 @@ internal fun Context.queueDrive(file: File, automatic: Boolean) {
 	WorkManager.getInstance(this).enqueueUniqueWork(driveWorkKey(account, destination, file.name), ExistingWorkPolicy.KEEP, work)
 }
 
+// Only failed jobs which were already authorized to upload can be resumed.
+internal fun Context.resumeDriveAfterVerification() {
+	val prefs = drivePrefs()
+	val account = prefs.getString("account", null) ?: return
+	if (prefs.getBoolean("authNeeded/$account", false) || !prefs.getBoolean("auto", false)) return
+	val folder = prefs.getString("folder/$account", "").orEmpty()
+	val library = (applicationContext as StudioApplication).library
+	val field = driveStatusField(account, folder)
+	for (file in library.files) {
+		if (library.catalog.value(file, field) != "auth") continue
+		if (library.catalog.value(file, "$field/resume") == "automatic") queueDrive(file, automatic = true)
+	}
+}
+
 internal fun Context.includeSavedAiBackups(account: String) {
 	val prefs = drivePrefs()
 	if (!prefs.getBoolean("ai/$account", false)) return
@@ -171,7 +185,11 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 		val selected = inputData.getString("folder")
 		val ai = inputData.getBoolean("ai", false)
 		fun enabled() = (!ai || prefs.getBoolean("ai/$account", false)) && (selected == null || selected == prefs.getString("folder/$account", "").orEmpty()) && prefs.getString("account", null) == account && (!inputData.getBoolean("auto", false) || prefs.getBoolean("auto", false))
-		suspend fun status(value: String) = withContext(Dispatchers.Main) { library.catalog.update(file, (driveStatusField(account, selected ?: "root") + if (ai) "/ai" else "") to value) }
+		val field = driveStatusField(account, selected ?: "root") + if (ai) "/ai" else ""
+		suspend fun status(value: String) = withContext(Dispatchers.Main) {
+			val resume = if (!ai && selected != null && value == "auth" && inputData.getBoolean("auto", false)) "automatic" else ""
+			library.catalog.update(file, field to value, "$field/resume" to resume)
+		}
 		if (!enabled() || withContext(Dispatchers.Main) { file !in library.files }) return@withContext Result.success()
 		if (prefs.getBoolean("wifi", false) && context.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered) return@withContext Result.retry()
 		suspend fun completed(): Result {
