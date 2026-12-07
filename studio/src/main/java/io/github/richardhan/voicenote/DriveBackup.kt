@@ -112,6 +112,8 @@ private suspend fun defaultFolderId(context: Context, account: String, token: St
 
 internal fun driveStatusField(account: String, destination: String) = "drive/$account/$destination"
 
+internal fun driveWorkKey(account: String, destination: String, fileName: String) = "drive:$account:$destination:$fileName"
+
 internal fun Context.queueDrive(file: File, automatic: Boolean) {
 	val prefs = drivePrefs()
 	val account = prefs.getString("account", null) ?: return
@@ -120,7 +122,7 @@ internal fun Context.queueDrive(file: File, automatic: Boolean) {
 	val destination = prefs.getString("folder/$account", "").orEmpty()
 	val work = OneTimeWorkRequestBuilder<DriveWorker>().setInputData(workDataOf("file" to file.name, "account" to account, "auto" to automatic, "folder" to destination))
 		.setConstraints(constraints).addTag("drive-backup").build()
-	WorkManager.getInstance(this).enqueueUniqueWork("drive:$account:$destination:${file.name}", ExistingWorkPolicy.KEEP, work)
+	WorkManager.getInstance(this).enqueueUniqueWork(driveWorkKey(account, destination, file.name), ExistingWorkPolicy.KEEP, work)
 }
 
 internal fun Context.includeSavedAiBackups(account: String) {

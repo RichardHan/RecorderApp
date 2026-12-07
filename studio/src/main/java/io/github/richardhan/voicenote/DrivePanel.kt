@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.google.android.gms.auth.api.identity.Identity
 import kotlinx.coroutines.*
@@ -160,7 +161,7 @@ internal fun DrivePanel(drive: DriveConnection) {
 		val ai = booleanPreference(prefs, "ai/$account")
 		var wifi by remember(account) { mutableStateOf(prefs.getBoolean("wifi", false)) }
 		Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-			StudioToggle(label = stringResource(R.string.drive_auto), checked = auto, onCheckedChange = { auto = it; prefs.edit().putBoolean("auto", auto).apply() })
+			StudioToggle(label = stringResource(R.string.drive_auto), checked = auto, detail = stringResource(R.string.drive_auto_scope), onCheckedChange = { auto = it; prefs.edit().putBoolean("auto", auto).apply() })
 			StudioToggle(label = stringResource(R.string.drive_ai_switch), checked = ai, detail = stringResource(R.string.drive_ai_interval_hint), onCheckedChange = { enable ->
 				prefs.edit().putBoolean("ai/$account", enable).apply()
 				if (enable) context.includeSavedAiBackups(account) else WorkManager.getInstance(context).cancelAllWorkByTag("ai/$account")
@@ -185,15 +186,18 @@ internal fun DriveAction(library: RecordingLibrary, file: File) {
 	val field = driveStatusField(account, destination)
 	val status = library.catalog.value(file, field)
 	val aiStatus = library.catalog.value(file, "$field/ai")
-	TextButton(onClick = { library.catalog.update(file, field to "pending"); context.queueDrive(file, false) }) {
-		Text(stringResource(when (status) {
-			"pending" -> R.string.drive_pending
-			"done" -> R.string.drive_done
-			"failed" -> R.string.drive_retry
-			"auth" -> R.string.drive_auth_error
-			"folder" -> R.string.drive_folder_error
-			else -> R.string.drive_upload
-		}))
+	val workKey = driveWorkKey(account, destination, file.name)
+	val work = remember(context, workKey) { WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(workKey) }
+	val workInfos by work.collectAsState(initial = emptyList())
+	val running = workInfos.any { it.state == WorkInfo.State.RUNNING }
+	val queued = workInfos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
+	val needsAuth = booleanPreference(prefs, "authNeeded/$account")
+	val restricted = booleanPreference(prefs, "wifi")
+	val statusLabel = driveAudioBackupStatus(status, running, queued, needsAuth, workInfos.any { it.state == WorkInfo.State.FAILED })
+	Text(stringResource(statusLabel), style = MaterialTheme.typography.bodyMedium)
+	if (queued && restricted) Text(stringResource(R.string.drive_waiting_network), style = MaterialTheme.typography.bodySmall)
+	if (!running && !queued && statusLabel != R.string.drive_done && !needsAuth) TextButton(onClick = { context.queueDrive(file, false) }) {
+		Text(stringResource(if (statusLabel == R.string.drive_upload_failed || status == "folder" || status == "auth") R.string.drive_retry else R.string.drive_upload))
 	}
 	if (booleanPreference(prefs, "ai/$account") && aiStatus.isNotEmpty()) Text(stringResource(
 		when (aiStatus) { "done" -> R.string.ai_drive_done; "pending" -> R.string.drive_pending; else -> R.string.ai_drive_failed }

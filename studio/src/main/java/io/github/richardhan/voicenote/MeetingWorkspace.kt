@@ -118,6 +118,9 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 						SelectionContainer { Text(link) }
 					}
 				}
+				if (file.extension in audioTypes && driveAccount(context.drivePrefs()) != null) {
+					StudioSection(R.string.drive_audio_backup) { DriveAction(library, file) }
+				}
 			} else item(key = file.name) {
 				val loadedTranscript by produceState<String?>(null, file, revision) { value = withContext(Dispatchers.IO) { readTranscript(file) } }
 				if (page == RecordingPage.Ai) library.catalog.value(file, "highlights").takeIf(String::isNotBlank)?.let {

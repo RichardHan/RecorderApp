@@ -1,0 +1,9 @@
+<resources>
+	<string name="drive_audio_backup">Google Drive audio backup</string>
+	<string name="drive_uploading">Uploading audio to Google Drive…</string>
+	<string name="drive_upload_failed">Audio backup failed. Your recording is still on this device.</string>
+	<string name="drive_not_backed_up">This audio backup has not been confirmed.</string>
+	<string name="drive_waiting_network">If you are on mobile data, this upload may wait for an unmetered network (usually Wi-Fi).</string>
+	<string name="drive_auto_scope">Applies when new recordings are saved. For older audio, open the recording and choose Upload to Google Drive.</string>
+	<string name="record_local_backup_hint">Choosing Record locally also skips automatic Drive backup and Slack for this recording.</string>
+</resources>

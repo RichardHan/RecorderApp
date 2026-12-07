@@ -81,6 +81,7 @@ class StudioActivity : ComponentActivity() {
 				if (approveCloud) AlertDialog(onDismissRequest = { approveCloud = false }, text = {
 					Column {
 						if (useCloud) Text(stringResource(R.string.live_cloud_confirm, speech.base, speech.model))
+						Text(stringResource(R.string.record_local_backup_hint))
 						if (useCloud && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
 						if (useCloud && speech.refineBoundaries && speech.canAnalyze()) Text(stringResource(R.string.live_refine_confirm, speech.textDestination, speech.chatModel))
 					}
