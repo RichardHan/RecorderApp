@@ -114,6 +114,33 @@ internal fun driveStatusField(account: String, destination: String) = "drive/$ac
 
 internal fun driveWorkKey(account: String, destination: String, fileName: String) = "drive:$account:$destination:$fileName"
 
+internal const val DRIVE_AUDIO_MOBILE_TAG = "drive-audio-mobile"
+
+internal fun driveWaitsForUnmetered(wifiOnly: Boolean, isAi: Boolean, allowMobileAudio: Boolean): Boolean =
+	wifiOnly && (isAi || !allowMobileAudio)
+
+// Keep the original WorkManager ID so a tap racing the scheduler cannot create a second uploader.
+internal suspend fun Context.allowMobileForQueuedAudio(file: File, account: String, destination: String) =
+	withContext(Dispatchers.IO) {
+		val prefs = drivePrefs()
+		if (prefs.getString("account", null) != account ||
+			prefs.getString("folder/$account", "").orEmpty() != destination ||
+			prefs.getBoolean("authNeeded/$account", false)) return@withContext
+		val manager = WorkManager.getInstance(this@allowMobileForQueuedAudio)
+		val pending = manager.getWorkInfosForUniqueWork(driveWorkKey(account, destination, file.name))
+			.get(15, TimeUnit.SECONDS).singleOrNull { !it.state.isFinished } ?: return@withContext
+		if (pending.state == WorkInfo.State.RUNNING || DRIVE_AUDIO_MOBILE_TAG in pending.tags) return@withContext
+		val request = OneTimeWorkRequestBuilder<DriveWorker>()
+			.setId(pending.id)
+			.setInputData(workDataOf("file" to file.name, "account" to account, "folder" to destination,
+				"auto" to false, "allowMobileAudio" to true))
+			.setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+			.addTag(DRIVE_AUDIO_MOBILE_TAG)
+		for (tag in pending.tags) request.addTag(tag)
+		manager.updateWork(request.build()).get(15, TimeUnit.SECONDS)
+		Unit
+	}
+
 internal fun Context.queueDrive(file: File, automatic: Boolean) {
 	val prefs = drivePrefs()
 	val account = prefs.getString("account", null) ?: return
@@ -191,10 +218,15 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 			library.catalog.update(file, field to value, "$field/resume" to resume)
 		}
 		if (!enabled() || withContext(Dispatchers.Main) { file !in library.files }) return@withContext Result.success()
-		if (prefs.getBoolean("wifi", false) && context.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered) return@withContext Result.retry()
+		val allowMobileAudio = !ai && inputData.getBoolean("allowMobileAudio", false)
+		if (driveWaitsForUnmetered(prefs.getBoolean("wifi", false), ai, allowMobileAudio) &&
+			context.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered) return@withContext Result.retry()
 		suspend fun completed(): Result {
 			status("done")
-			if (!ai && selected != null && enabled()) context.scheduleAiBackup(file, account, selected, inputData.getBoolean("auto", false))
+			if (!ai && selected != null && enabled() && (!allowMobileAudio || prefs.getBoolean("auto", false))) {
+				// The mobile permission is for audio only. AI follows normal automatic backup policy.
+				context.scheduleAiBackup(file, account, selected, allowMobileAudio || inputData.getBoolean("auto", false))
+			}
 			return Result.success()
 		}
 		var temporary: File? = null

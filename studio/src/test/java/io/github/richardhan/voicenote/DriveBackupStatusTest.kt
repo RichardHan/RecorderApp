@@ -4,6 +4,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DriveBackupStatusTest {
+	@Test fun cellularPermissionAppliesOnlyToTheSelectedAudioRequest() {
+		assertEquals(true, driveWaitsForUnmetered(true, false, false))
+		assertEquals(false, driveWaitsForUnmetered(true, false, true))
+		assertEquals(true, driveWaitsForUnmetered(true, true, true))
+		assertEquals(false, driveWaitsForUnmetered(false, true, false))
+	}
+
 	@Test fun onlyActiveWorkLooksQueuedOrUploading() {
 		assertEquals(R.string.drive_not_backed_up, driveAudioBackupStatus("pending", false, false, false, false))
 		assertEquals(R.string.drive_pending, driveAudioBackupStatus("", false, true, false, false))

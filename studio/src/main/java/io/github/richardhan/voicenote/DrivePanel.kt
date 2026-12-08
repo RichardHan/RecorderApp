@@ -196,7 +196,30 @@ internal fun DriveAction(library: RecordingLibrary, file: File) {
 	val restricted = booleanPreference(prefs, "wifi")
 	val statusLabel = driveAudioBackupStatus(status, running, queued, needsAuth, workInfos.any { it.state == WorkInfo.State.FAILED })
 	Text(stringResource(statusLabel), style = MaterialTheme.typography.bodyMedium)
-	if (queued && restricted) Text(stringResource(R.string.drive_waiting_network), style = MaterialTheme.typography.bodySmall)
+	val pendingMobile = workInfos.any { !it.state.isFinished && DRIVE_AUDIO_MOBILE_TAG in it.tags }
+	val mobileScope = rememberCoroutineScope()
+	var acceptingMobile by remember(workKey) { mutableStateOf(false) }
+	var mobileError by remember(workKey) { mutableStateOf(false) }
+	if (queued && pendingMobile) Text(stringResource(R.string.drive_audio_mobile_pending), style = MaterialTheme.typography.bodySmall)
+	if (queued && !pendingMobile && restricted) Text(stringResource(R.string.drive_waiting_network), style = MaterialTheme.typography.bodySmall)
+	if (queued && !running && !needsAuth && !pendingMobile && statusLabel != R.string.drive_done) {
+		TextButton(enabled = !acceptingMobile, onClick = {
+			acceptingMobile = true
+			mobileError = false
+			mobileScope.launch {
+				try {
+					context.allowMobileForQueuedAudio(file, account, destination)
+				} catch (e: CancellationException) {
+					throw e
+				} catch (_: Exception) {
+					mobileError = true
+				} finally {
+					acceptingMobile = false
+				}
+			}
+		}) { Text(stringResource(R.string.drive_audio_mobile_upload)) }
+		if (mobileError) Text(stringResource(R.string.drive_audio_mobile_error), style = MaterialTheme.typography.bodySmall)
+	}
 	if (!running && !queued && statusLabel != R.string.drive_done && !needsAuth) TextButton(onClick = { context.queueDrive(file, false) }) {
 		Text(stringResource(if (statusLabel == R.string.drive_upload_failed || status == "folder" || status == "auth") R.string.drive_retry else R.string.drive_upload))
 	}
