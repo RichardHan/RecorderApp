@@ -100,6 +100,35 @@ class LocalServiceTest {
 		}
 	}
 
+	@Test fun cellularOverrideOnlyAllowsTheSelectedAudioPastTheWorkerGate() = runBlocking {
+		val prefs = app.drivePrefs()
+		val account = "mobile-override-test@example.invalid"
+		prefs.edit().putString("account", account).putBoolean("wifi", true)
+			.putBoolean("ai/$account", true).commit()
+		try {
+			fun worker(allowMobile: Boolean, ai: Boolean = false) = TestListenableWorkerBuilder<DriveWorker>(
+				app, inputData = workDataOf("account" to account, "file" to audio.name, "folder" to "",
+					"allowMobileAudio" to allowMobile, "ai" to ai)
+			).build()
+			assertEquals(Result.retry(), worker(false).upload(open, metered = { true }) { error("Unselected audio reached auth") })
+			assertEquals(Result.retry(), worker(true, ai = true).upload(open, metered = { true }) { error("AI sidecar reached auth") })
+			var authChecks = 0
+			assertEquals(Result.failure(), worker(true).upload(open, metered = { true }) {
+				assertEquals(account, it)
+				authChecks++
+				null
+			})
+			assertEquals(1, authChecks)
+			assertEquals("auth", app.library.catalog.value(audio, driveStatusField(account, "")))
+			assertTrue(prefs.getBoolean("wifi", false))
+			assertEquals(0, server.requestCount)
+		} finally {
+			prefs.edit().remove("account").remove("wifi").remove("ai/$account")
+				.remove("authNeeded/$account").commit()
+			app.library.catalog.forget(audio)
+		}
+	}
+
 	@Test fun driveRetryReusesIdAndChecksCompletedUpload() = runBlocking {
 		val prefs = app.drivePrefs()
 		val account = "studio-test@example.invalid"

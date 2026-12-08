@@ -197,10 +197,15 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 		if (auth.hasResolution()) null else auth.accessToken
 	}
 
-	internal suspend fun upload(open: HttpsOpen, tokenFor: (String) -> String?): Result =
-		if (inputData.getBoolean("ai", false)) aiUploadLock.withLock { uploadFile(open, tokenFor) } else uploadFile(open, tokenFor)
+	internal suspend fun upload(
+		open: HttpsOpen,
+		metered: () -> Boolean = { applicationContext.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered },
+		tokenFor: (String) -> String?,
+	): Result = if (inputData.getBoolean("ai", false)) {
+		aiUploadLock.withLock { uploadFile(open, metered, tokenFor) }
+	} else uploadFile(open, metered, tokenFor)
 
-	private suspend fun uploadFile(open: HttpsOpen, tokenFor: (String) -> String?): Result = withContext(Dispatchers.IO) {
+	private suspend fun uploadFile(open: HttpsOpen, metered: () -> Boolean, tokenFor: (String) -> String?): Result = withContext(Dispatchers.IO) {
 		val context = applicationContext
 		val prefs = context.drivePrefs()
 		val account = inputData.getString("account") ?: return@withContext Result.failure()
@@ -220,7 +225,7 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 		if (!enabled() || withContext(Dispatchers.Main) { file !in library.files }) return@withContext Result.success()
 		val allowMobileAudio = !ai && inputData.getBoolean("allowMobileAudio", false)
 		if (driveWaitsForUnmetered(prefs.getBoolean("wifi", false), ai, allowMobileAudio) &&
-			context.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered) return@withContext Result.retry()
+			metered()) return@withContext Result.retry()
 		suspend fun completed(): Result {
 			status("done")
 			if (!ai && selected != null && enabled() && (!allowMobileAudio || prefs.getBoolean("auto", false))) {
