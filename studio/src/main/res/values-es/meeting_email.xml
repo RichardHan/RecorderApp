@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="meeting_email_review">Revisar borrador de correo</string>
+	<string name="meeting_email_to">Destinatarios (direcciones separadas por comas)</string>
+	<string name="meeting_email_manual">Introduce los destinatarios y revisa el texto. La grabadora no envía correos. Envía el mensaje desde tu aplicación de correo.</string>
+	<string name="meeting_email_open">Abrir aplicación de correo</string>
+	<string name="meeting_email_too_long">El borrador es demasiado largo para abrirlo en la aplicación de correo. Copia el texto.</string>
+	<string name="meeting_email_no_app">No hay ninguna aplicación de correo disponible.</string>
+	<string name="auto_no_recipient_sharing">La transcripción automática y los resúmenes no se envían por correo. Si activaste la copia de seguridad en Drive, funciona por separado.</string>
+</resources>

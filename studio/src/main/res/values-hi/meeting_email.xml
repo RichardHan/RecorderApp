@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="meeting_email_review">ईमेल के मसौदे की समीक्षा करें</string>
+	<string name="meeting_email_to">प्राप्तकर्ता (ईमेल पते कॉमा से अलग करें)</string>
+	<string name="meeting_email_manual">प्राप्तकर्ताओं के पते डालें और टेक्स्ट की समीक्षा करें। रिकॉर्डर ईमेल नहीं भेजता। अपने ईमेल ऐप से ख़ुद भेजें।</string>
+	<string name="meeting_email_open">ईमेल ऐप खोलें</string>
+	<string name="meeting_email_too_long">मसौदा इतना लंबा है कि उसे ईमेल ऐप में नहीं खोला जा सकता। इसके बजाय टेक्स्ट कॉपी करें।</string>
+	<string name="meeting_email_no_app">कोई ईमेल ऐप उपलब्ध नहीं है।</string>
+	<string name="auto_no_recipient_sharing">अपने-आप तैयार होने वाली ट्रांसक्रिप्ट और सारांश किसी को ईमेल नहीं किए जाते। Drive बैकअप चालू है तो वह अलग से काम करता है।</string>
+</resources>

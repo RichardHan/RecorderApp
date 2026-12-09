@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="meeting_email_review">E-Mail-Entwurf prüfen</string>
+	<string name="meeting_email_to">Empfänger (E-Mail-Adressen durch Kommas trennen)</string>
+	<string name="meeting_email_manual">Geben Sie die Empfänger ein und prüfen Sie den Text. Recorder versendet keine E-Mails. Senden Sie die Nachricht selbst in Ihrer E-Mail-App.</string>
+	<string name="meeting_email_open">E-Mail-App öffnen</string>
+	<string name="meeting_email_too_long">Dieser Entwurf ist zu lang für die E-Mail-App. Kopieren Sie stattdessen den Text.</string>
+	<string name="meeting_email_no_app">Keine E-Mail-App verfügbar.</string>
+	<string name="auto_no_recipient_sharing">Automatische Transkriptionen und Zusammenfassungen werden nicht per E-Mail versendet. Eine aktivierte Drive-Sicherung ist davon unabhängig.</string>
+</resources>
