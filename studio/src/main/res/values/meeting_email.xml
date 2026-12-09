@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="meeting_email_review">Review email draft</string>
+	<string name="meeting_email_to">Recipients (comma-separated email addresses)</string>
+	<string name="meeting_email_manual">Enter the recipients and review the text. Recorder does not send email; send it yourself in your email app.</string>
+	<string name="meeting_email_open">Open email app</string>
+	<string name="meeting_email_too_long">This draft is too long to open in an email app. Copy the text instead.</string>
+	<string name="meeting_email_no_app">No email app is available.</string>
+	<string name="auto_no_recipient_sharing">Automatic transcription and summaries never email anyone. Any enabled Drive backup is separate.</string>
+</resources>

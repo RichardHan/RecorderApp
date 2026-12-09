@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="meeting_email_review">メールの下書きを確認</string>
+	<string name="meeting_email_to">宛先（複数のメールアドレスはコンマ区切り）</string>
+	<string name="meeting_email_manual">宛先を入力し、内容を確認してください。このアプリは送信しません。メールアプリで送信してください。</string>
+	<string name="meeting_email_open">メールアプリを開く</string>
+	<string name="meeting_email_too_long">下書きが長すぎてメールアプリで開けません。テキストをコピーしてください。</string>
+	<string name="meeting_email_no_app">利用できるメールアプリがありません。</string>
+	<string name="auto_no_recipient_sharing">自動文字起こしや要約からメールが送信されることはありません。有効な Google ドライブのバックアップは別機能です。</string>
+</resources>

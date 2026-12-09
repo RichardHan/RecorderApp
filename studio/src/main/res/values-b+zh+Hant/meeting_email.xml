@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="meeting_email_review">預覽郵件草稿</string>
+	<string name="meeting_email_to">收件者（多個電子郵件地址用逗號分隔）</string>
+	<string name="meeting_email_manual">填寫收件者並確認內容。錄音 App 不會寄出郵件，請在郵件 App 裡自行送出。</string>
+	<string name="meeting_email_open">開啟郵件 App</string>
+	<string name="meeting_email_too_long">草稿太長，無法在郵件 App 開啟。請改用複製文字。</string>
+	<string name="meeting_email_no_app">找不到可用的郵件 App。</string>
+	<string name="auto_no_recipient_sharing">自動轉錄和摘要不會寄信給任何人。已開啟的 Google 雲端硬碟備份是另一項功能。</string>
+</resources>
