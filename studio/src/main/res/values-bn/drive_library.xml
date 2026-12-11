@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="drive_row_disconnected">Google Drive সংযুক্ত নয়</string>
+	<string name="drive_row_unconfirmed">Drive: ব্যাকআপ নিশ্চিত নয়</string>
+	<string name="drive_row_queued">Drive: সারিতে আছে</string>
+	<string name="drive_row_waiting">Drive: মিটারবিহীন নেটওয়ার্কের অপেক্ষায়</string>
+	<string name="drive_row_uploading">Drive: আপলোড হচ্ছে</string>
+	<string name="drive_row_auth">Drive: আবার সংযোগ করুন</string>
+	<string name="drive_row_failed">Drive: ব্যাকআপ ব্যর্থ। আবার চেষ্টা করতে রেকর্ডিং খুলুন</string>
+	<string name="drive_row_confirmed_without_time">Drive: ব্যাকআপ হয়েছে (সময় রেকর্ড করা হয়নি)</string>
+	<string name="drive_row_confirmed">Drive: ব্যাকআপ হয়েছে · %1$s-এ নিশ্চিত</string>
+</resources>

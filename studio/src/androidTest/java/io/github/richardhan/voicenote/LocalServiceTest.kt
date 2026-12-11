@@ -172,7 +172,7 @@ class LocalServiceTest {
 			nextRequest(); nextRequest()
 			val upload = JSONObject(nextRequest().body.readUtf8())
 			assertEquals("folder-one", upload.getJSONArray("parents").getString(0)); nextRequest()
-			reply(200, info); reply(200, """{"id":"audio-id","size":"${audio.length()}"}""")
+			reply(200, info); reply(200, """{"id":"audio-id","size":"${audio.length()}","parents":["folder-one"]}""")
 			assertEquals(Result.success(), worker.upload(open) { "local" })
 			assertTrue(nextRequest().path!!.contains("/folder-one?")); assertTrue(nextRequest().path!!.contains("/audio-id?"))
 			assertEquals(9, server.requestCount)
@@ -185,7 +185,8 @@ class LocalServiceTest {
 		prefs.edit().putString("account", account).putString("folder/$account", "meeting-folder").apply()
 		val worker = TestListenableWorkerBuilder<DriveWorker>(app, inputData = workDataOf("account" to account, "file" to audio.name, "folder" to "meeting-folder")).build()
 		try {
-			val info = """{"id":"meeting-folder","name":"Meetings","mimeType":"application/vnd.google-apps.folder","capabilities":{"canAddChildren":false}}"""
+			val field = driveStatusField(account, "meeting-folder")
+		val info = """{"id":"meeting-folder","name":"Meetings","mimeType":"application/vnd.google-apps.folder","capabilities":{"canAddChildren":false}}"""
 			reply(200, info)
 			assertEquals(Result.failure(), worker.upload(open) { "local" })
 			assertTrue(nextRequest().path!!.contains("/meeting-folder?"))
@@ -198,10 +199,41 @@ class LocalServiceTest {
 			assertEquals(audio.readText(), nextRequest().body.readUtf8())
 			prefs.edit().remove("folder/$account").apply()
 			assertEquals("", app.library.catalog.value(audio, driveStatusField(account, "")))
-			assertEquals("done", app.library.catalog.value(audio, driveStatusField(account, "meeting-folder")))
+			assertEquals("done", app.library.catalog.value(audio, field))
+			assertTrue((app.library.catalog.value(audio, audioDriveConfirmedAtField(field)).toLongOrNull() ?: 0L) > 0L)
 			assertEquals(Result.success(), worker.upload(open) { fail("Folder changed"); null })
 			assertEquals(6, server.requestCount)
 		} finally { prefs.edit().remove("account").remove("folder/$account").remove("fileId/$account/meeting-folder/${audio.name}").apply() }
+	}
+
+	@Test fun incompleteUploadAndRemoteFileMovedElsewhereCannotCreateAudioReceipt() = runBlocking {
+		val account = "receipt-test@example.invalid"
+		val prefs = app.drivePrefs()
+		val field = driveStatusField(account, "meeting-folder")
+		prefs.edit().putString("account", account).putString("folder/$account", "meeting-folder").commit()
+		val worker = TestListenableWorkerBuilder<DriveWorker>(app,
+			inputData = workDataOf("account" to account, "file" to audio.name, "folder" to "meeting-folder")).build()
+		val folder = """{"id":"meeting-folder","name":"Meetings","mimeType":"application/vnd.google-apps.folder","capabilities":{"canAddChildren":true}}"""
+		try {
+			reply(200, folder); reply(200, """{"ids":["receipt-id"]}"""); reply(404)
+			server.enqueue(MockResponse().setResponseCode(200).setHeader("Location", "https://www.googleapis.com/upload/receipt"))
+			reply(308)
+			assertEquals(Result.retry(), worker.upload(open) { "local-test-token" })
+			assertEquals("pending", app.library.catalog.value(audio, field))
+			assertEquals("", app.library.catalog.value(audio, audioDriveConfirmedAtField(field)))
+			repeat(5) { nextRequest() }
+
+			reply(200, folder)
+			reply(200, """{"id":"receipt-id","size":"${audio.length()}","parents":["somewhere-else"]}""")
+			assertEquals(Result.failure(), worker.upload(open) { "local-test-token" })
+			assertEquals("failed", app.library.catalog.value(audio, field))
+			assertEquals("", app.library.catalog.value(audio, audioDriveConfirmedAtField(field)))
+			assertEquals(7, server.requestCount)
+		} finally {
+			prefs.edit().remove("account").remove("folder/$account")
+				.remove("fileId/$account/meeting-folder/${audio.name}").commit()
+			app.library.catalog.forget(audio)
+		}
 	}
 
 	@Test fun driveAiBackupRequiresOptInAndUpdatesAnExistingBackupAfterEdits() = runBlocking {
@@ -224,7 +256,7 @@ class LocalServiceTest {
 			assertTrue(JSONObject(create.body.readUtf8()).getString("name").endsWith(".studio-ai.json"))
 			val bytes = nextRequest().body.readByteArray()
 			assertEquals("Version A", JSONObject(bytes.decodeToString()).getJSONObject("documents").getString("transcript"))
-			val remote = JSONObject().put("size", bytes.size).put("md5Checksum", java.security.MessageDigest.getInstance("MD5").digest(bytes).toHexString()).toString()
+			val remote = JSONObject().put("id", "snapshot-id").put("size", bytes.size).put("md5Checksum", java.security.MessageDigest.getInstance("MD5").digest(bytes).toHexString()).toString()
 			reply(200, remote)
 			assertEquals(Result.success(), worker.upload(open) { "local" })
 			assertEquals("GET", nextRequest().method)

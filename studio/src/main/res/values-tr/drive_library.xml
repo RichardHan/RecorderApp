@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="drive_row_disconnected">Google Drive bağlı değil</string>
+	<string name="drive_row_unconfirmed">Drive: yedekleme doğrulanmadı</string>
+	<string name="drive_row_queued">Drive: sırada</string>
+	<string name="drive_row_waiting">Drive: tarifesiz ağ bekleniyor</string>
+	<string name="drive_row_uploading">Drive: yükleniyor</string>
+	<string name="drive_row_auth">Drive: yeniden bağlanın</string>
+	<string name="drive_row_failed">Drive: yedekleme başarısız. Tekrar denemek için kaydı açın</string>
+	<string name="drive_row_confirmed_without_time">Drive: yedeklendi (saat kaydedilmedi)</string>
+	<string name="drive_row_confirmed">Drive: yedeklendi · %1$s tarihinde doğrulandı</string>
+</resources>

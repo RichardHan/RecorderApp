@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="drive_row_disconnected">Drive not connected</string>
+	<string name="drive_row_unconfirmed">Drive: backup not confirmed</string>
+	<string name="drive_row_queued">Drive: queued</string>
+	<string name="drive_row_waiting">Drive: waiting for an unmetered network</string>
+	<string name="drive_row_uploading">Drive: uploading</string>
+	<string name="drive_row_auth">Drive: reconnect to continue</string>
+	<string name="drive_row_failed">Drive: backup failed. Open to retry</string>
+	<string name="drive_row_confirmed_without_time">Drive: backed up (no time recorded)</string>
+	<string name="drive_row_confirmed">Drive: backed up · confirmed %1$s</string>
+</resources>

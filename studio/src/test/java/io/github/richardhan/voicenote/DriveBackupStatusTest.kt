@@ -28,4 +28,26 @@ class DriveBackupStatusTest {
 		assertEquals(R.string.drive_upload_failed, driveAudioBackupStatus("", false, false, false, true))
 		assertEquals(R.string.drive_upload_failed, driveAudioBackupStatus("failed", false, false, false, false))
 	}
+
+	@Test fun libraryBadgesRequireAnActualWorkStateAndAudioReceipt() {
+		fun state(status: String = "", running: Boolean = false, queued: Boolean = false,
+			meteredBlock: Boolean = false, needsAuth: Boolean = false, failed: Boolean = false) =
+			driveLibraryBackup(status, running, queued, meteredBlock, needsAuth, failed)
+
+		assertEquals(DriveLibraryBackup.Unconfirmed, state(status = "pending", meteredBlock = true))
+		assertEquals(DriveLibraryBackup.Queued, state(queued = true))
+		assertEquals(DriveLibraryBackup.WaitingForUnmetered, state(queued = true, meteredBlock = true))
+		assertEquals(DriveLibraryBackup.Uploading, state(running = true))
+		assertEquals(DriveLibraryBackup.NeedsAuth, state(queued = true, needsAuth = true))
+		assertEquals(DriveLibraryBackup.Failed, state(status = "folder"))
+		assertEquals(DriveLibraryBackup.Failed, state(failed = true))
+		assertEquals(DriveLibraryBackup.Confirmed, state(status = "done", needsAuth = true))
+	}
+
+	@Test fun timestampIsConfirmationTimeNotRecordingDateAndLegacyHasNoInventedTime() {
+		assertEquals("90", driveAudioConfirmationTime("", "", recovered = false, nowMillis = 90))
+		assertEquals("90", driveAudioConfirmationTime("pending", "", recovered = true, nowMillis = 90))
+		assertEquals("90", driveAudioConfirmationTime("done", "90", recovered = true, nowMillis = 200))
+		assertEquals("", driveAudioConfirmationTime("done", "", recovered = true, nowMillis = 200))
+	}
 }

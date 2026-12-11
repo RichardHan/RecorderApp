@@ -20,6 +20,7 @@ Application ID 為 `io.github.richardhan.voicenote`。這個 repo 現在只保�
 - 錄音或播放中可拍照、選取照片、加說明並跳回該時間。照片保存在 App 私有目錄。
 - Studio 會在 Drive 驗證成功後顯示「已連線」、帳戶及驗證時間。可在設定按「驗證連線」，或手動或自動上傳錄音。預設備份至「RecorderApp Uploads」，也可在 Drive 設定選擇既有可寫資料夾或「我的雲端硬碟」最上層。已上傳的檔案不會自動搬移。選取舊版資料夾只指定後續備份位置。Google Cloud 專案需啟用 Drive API（選擇既有資料夾另需 Google Picker API），並登記 Studio 的套件名稱及安裝版簽章 SHA-1。Slack 支援手動分享逐字稿，也可在 Slack 設定開啟錄音更新，之後按下開始錄音便會依設定傳送。
 - 雲端轉錄支援 Audio API、Chat Completions 及 Gemini 原生格式。分段模式可重用已完成的結果。使用者可單獨啟用錄音後自動轉錄、摘要及標題。
+- 自動轉錄與摘要不會寄信。逐字稿、摘要及會後草稿可各自點「預覽郵件草稿」，確認內容並填收件者，再開啟郵件 App 自行送出。轉錄供應商與已啟用的 Drive 備份仍各自依原設定運作。
 - 本機離線摘要（LiteRT-LM，模型下載到 App 私有空間）。
 - 離線全文搜尋已存的逐字稿（中英日，不呼叫任何 API）。
 - 離線發言者時間軸（sherpa-onnx），可命名發言者、篩選並匯出 UTF-8 文字。

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="meeting_email_review">预览邮件草稿</string>
+	<string name="meeting_email_to">收件人（多个邮箱地址用逗号分隔）</string>
+	<string name="meeting_email_manual">填写收件人并确认内容。录音应用不会发送邮件，请在邮件应用里自行发送。</string>
+	<string name="meeting_email_open">打开邮件应用</string>
+	<string name="meeting_email_too_long">草稿太长，无法在邮件应用打开。请改用复制文字。</string>
+	<string name="meeting_email_no_app">找不到可用的邮件应用。</string>
+	<string name="auto_no_recipient_sharing">自动转录和摘要不会发邮件给任何人。已开启的 Google 云端硬盘备份是另一项功能。</string>
+</resources>

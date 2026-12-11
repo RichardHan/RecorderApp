@@ -122,6 +122,7 @@ internal fun AutoPanel(speech: SpeechConnection) {
 	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
 			Text(stringResource(R.string.auto_disclosure, speech.base, speech.model))
+			Text(stringResource(R.string.auto_no_recipient_sharing))
 			StudioToggle(label = stringResource(R.string.ai_notify), checked = notify, onCheckedChange = { notify = it })
 			StudioToggle(label = stringResource(R.string.wifi_only), checked = wifi, onCheckedChange = { wifi = it })
 			if (speech.canAnalyze()) {

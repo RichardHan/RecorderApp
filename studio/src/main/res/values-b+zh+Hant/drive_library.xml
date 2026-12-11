@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="drive_row_disconnected">尚未連結 Google Drive</string>
+	<string name="drive_row_unconfirmed">Drive｜未確認備份</string>
+	<string name="drive_row_queued">Drive｜已排隊</string>
+	<string name="drive_row_waiting">Drive｜等待不計流量的網路（如 Wi-Fi）</string>
+	<string name="drive_row_uploading">Drive｜上傳中</string>
+	<string name="drive_row_auth">Drive｜需重新授權</string>
+	<string name="drive_row_failed">Drive｜備份失敗，點開錄音重試</string>
+	<string name="drive_row_confirmed_without_time">Drive｜已備份（未記錄時間）</string>
+	<string name="drive_row_confirmed">Drive｜已備份 · %1$s 確認</string>
+</resources>

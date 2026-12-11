@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="meeting_email_review">ইমেলের খসড়া পর্যালোচনা করুন</string>
+	<string name="meeting_email_to">প্রাপক (ইমেল ঠিকানাগুলি কমা দিয়ে আলাদা করুন)</string>
+	<string name="meeting_email_manual">প্রাপকদের ঠিকানা লিখে লেখা যাচাই করুন। রেকর্ডার ইমেল পাঠায় না। আপনার ইমেল অ্যাপ থেকে নিজে পাঠান।</string>
+	<string name="meeting_email_open">ইমেল অ্যাপ খুলুন</string>
+	<string name="meeting_email_too_long">খসড়াটি ইমেল অ্যাপে খোলার জন্য খুব বড়। পরিবর্তে লেখাটি কপি করুন।</string>
+	<string name="meeting_email_no_app">কোনো ইমেল অ্যাপ পাওয়া যায়নি।</string>
+	<string name="auto_no_recipient_sharing">স্বয়ংক্রিয় প্রতিলিপি ও সারাংশ কাউকে ইমেল করে পাঠানো হয় না। ড্রাইভ ব্যাকআপ চালু থাকলে তা আলাদাভাবে কাজ করে।</string>
+</resources>
