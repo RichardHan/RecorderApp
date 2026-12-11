@@ -1,0 +1,12 @@
+<resources>
+	<string name="drive_audio_backup">Google Drive ses yedeklemesi</string>
+	<string name="drive_uploading">Ses Google Drive’a yükleniyor…</string>
+	<string name="drive_upload_failed">Ses yedeklenemedi. Kayıt hâlâ bu cihazda.</string>
+	<string name="drive_not_backed_up">Bu ses kaydının yedeklendiği henüz doğrulanmadı.</string>
+	<string name="drive_waiting_network">Mobil veri kullanıyorsanız yükleme, tarifesiz bir ağa (genellikle Wi-Fi) bağlanılmasını bekleyebilir.</string>
+	<string name="drive_auto_scope">Yeni kayıtlar kaydedildiğinde geçerlidir. Eski bir kaydı açıp Google Drive’a yüklemeyi seçin.</string>
+	<string name="record_local_backup_hint">Yalnızca bu cihaza kaydetmeyi seçerseniz kayıt otomatik olarak Drive’a yedeklenmez ve Slack’e gönderilmez.</string>
+	<string name="drive_audio_mobile_upload">Şimdi yükle (mobil veriye izin ver)</string>
+	<string name="drive_audio_mobile_pending">Sırada; bu kayıt için mobil veriye izin verildi.</string>
+	<string name="drive_audio_mobile_error">Bu yükleme değiştirilemedi. Tekrar deneyin.</string>
+</resources>

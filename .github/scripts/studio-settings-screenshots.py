@@ -216,18 +216,22 @@ def scroll_to_top(kind):
 def bring_into_view(label, kind="page", exact=False, to_top=False):
     """Scroll until `label` is comfortably on screen (top of the area when `to_top`), return its node."""
     scroll_to_top(kind)
-    for _ in range(16):
+    for _ in range(20):
         tree = nodes()
-        _, height = screen_size(tree)
         x, top, bottom = scroll_region(tree, kind)
+        span = bottom - top
         found = [n for n in matching(label, tree, exact) if top <= (bounds(n)[1] + bounds(n)[3]) // 2 <= bottom]
+        distance = int(span * 0.35)
         if found:
             node = found[0]
             middle = (bounds(node)[1] + bounds(node)[3]) // 2
-            if not to_top or middle < top + (bottom - top) * 0.25:
+            if not to_top or middle < top + span * 0.25:
                 return node
+            # Once the heading is visible, move it toward the top without dragging it offscreen.
+            distance = min(distance, max(int(span * 0.08), middle - top - int(span * 0.16)))
         before = signature(tree)
-        swipe(x, bottom - int((bottom - top) * 0.1), bottom - int((bottom - top) * 0.1) - int((bottom - top) * 0.35))
+        start = bottom - int(span * 0.1)
+        swipe(x, start, start - distance)
         if signature(nodes()) == before:
             if found:
                 return found[0]

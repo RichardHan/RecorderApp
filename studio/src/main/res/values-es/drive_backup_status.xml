@@ -1,0 +1,12 @@
+<resources>
+	<string name="drive_audio_backup">Copia de seguridad del audio en Google Drive</string>
+	<string name="drive_uploading">Subiendo el audio a Google Drive…</string>
+	<string name="drive_upload_failed">No se pudo guardar la copia del audio. La grabación sigue en este dispositivo.</string>
+	<string name="drive_not_backed_up">Aún no se ha confirmado la copia de seguridad de este audio.</string>
+	<string name="drive_waiting_network">Si usas datos móviles, la subida puede esperar a una red de uso no medido (normalmente Wi-Fi).</string>
+	<string name="drive_auto_scope">Se aplica al guardar nuevas grabaciones. Para una grabación anterior, ábrela y elige «Subir a Google Drive».</string>
+	<string name="record_local_backup_hint">Si eliges grabar solo en este dispositivo, no se hará una copia automática en Drive ni se enviará esta grabación a Slack.</string>
+	<string name="drive_audio_mobile_upload">Subir ahora (permitir datos móviles)</string>
+	<string name="drive_audio_mobile_pending">En cola; se permiten datos móviles para esta grabación.</string>
+	<string name="drive_audio_mobile_error">No se pudo cambiar esta subida. Inténtalo de nuevo.</string>
+</resources>

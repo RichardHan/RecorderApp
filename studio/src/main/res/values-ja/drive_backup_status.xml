@@ -1,0 +1,12 @@
+<resources>
+	<string name="drive_audio_backup">Google ドライブへの音声バックアップ</string>
+	<string name="drive_uploading">音声を Google ドライブにアップロード中…</string>
+	<string name="drive_upload_failed">音声のバックアップに失敗しました。録音はこの端末に残っています。</string>
+	<string name="drive_not_backed_up">この音声のバックアップは確認できていません。</string>
+	<string name="drive_waiting_network">モバイルデータ通信を使っている場合、従量制ではないネットワーク（通常は Wi-Fi）への接続を待つことがあります。</string>
+	<string name="drive_auto_scope">新しい録音を保存するときに適用されます。以前の録音は、開いて「Google ドライブにアップロード」を選択してください。</string>
+	<string name="record_local_backup_hint">端末にのみ録音すると、この録音は Google ドライブに自動でバックアップされず、Slack にも送信されません。</string>
+	<string name="drive_audio_mobile_upload">今すぐアップロード（モバイルデータ通信を許可）</string>
+	<string name="drive_audio_mobile_pending">待機中。この録音ではモバイルデータ通信を許可しています。</string>
+	<string name="drive_audio_mobile_error">アップロードの設定を変更できませんでした。もう一度お試しください。</string>
+</resources>

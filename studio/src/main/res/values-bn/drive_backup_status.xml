@@ -1,0 +1,12 @@
+<resources>
+	<string name="drive_audio_backup">Google Drive-এ অডিও ব্যাকআপ</string>
+	<string name="drive_uploading">Google Drive-এ অডিও আপলোড হচ্ছে…</string>
+	<string name="drive_upload_failed">অডিও ব্যাকআপ ব্যর্থ হয়েছে। রেকর্ডিংটি এখনও এই ডিভাইসে আছে।</string>
+	<string name="drive_not_backed_up">এই অডিওর ব্যাকআপ নিশ্চিত করা হয়নি।</string>
+	<string name="drive_waiting_network">মোবাইল ডেটা ব্যবহার করলে, আপলোডের জন্য ডেটা সীমা নেই এমন নেটওয়ার্কের (সাধারণত Wi-Fi) অপেক্ষা করতে হতে পারে।</string>
+	<string name="drive_auto_scope">নতুন রেকর্ডিং সংরক্ষণ করলে এটি প্রযোজ্য। পুরোনো রেকর্ডিং খুলে Google Drive-এ আপলোড করার বিকল্পটি বেছে নিন।</string>
+	<string name="record_local_backup_hint">শুধু ডিভাইসে রেকর্ড করার বিকল্প বেছে নিলে এই রেকর্ডিংয়ের জন্য Drive ব্যাকআপ ও Slack-এ পাঠানোও স্বয়ংক্রিয়ভাবে হবে না।</string>
+	<string name="drive_audio_mobile_upload">এখনই আপলোড করুন (মোবাইল ডেটা অনুমোদিত)</string>
+	<string name="drive_audio_mobile_pending">সারিতে আছে; এই রেকর্ডিংয়ের জন্য মোবাইল ডেটা অনুমোদিত।</string>
+	<string name="drive_audio_mobile_error">এই আপলোড পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।</string>
+</resources>
