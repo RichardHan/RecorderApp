@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="drive_row_disconnected">尚未连接 Google Drive</string>
+	<string name="drive_row_unconfirmed">Drive｜未确认备份</string>
+	<string name="drive_row_queued">Drive｜已排队</string>
+	<string name="drive_row_waiting">Drive｜等待不计流量的网络（如 Wi-Fi）</string>
+	<string name="drive_row_uploading">Drive｜上传中</string>
+	<string name="drive_row_auth">Drive｜需要重新授权</string>
+	<string name="drive_row_failed">Drive｜备份失败，打开录音重试</string>
+	<string name="drive_row_confirmed_without_time">Drive｜已备份（未记录时间）</string>
+	<string name="drive_row_confirmed">Drive｜已备份 · %1$s 确认</string>
+</resources>

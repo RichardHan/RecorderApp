@@ -1,0 +1,12 @@
+<resources>
+	<string name="drive_audio_backup">Google 云端硬盘音频备份</string>
+	<string name="drive_uploading">正在将音频上传到 Google 云端硬盘…</string>
+	<string name="drive_upload_failed">音频备份失败。录音仍保存在此设备上。</string>
+	<string name="drive_not_backed_up">尚未确认这段音频已备份。</string>
+	<string name="drive_waiting_network">使用移动数据时，上传可能需要等待不计流量的网络（通常是 Wi-Fi）。</string>
+	<string name="drive_auto_scope">保存新录音时生效。要备份旧录音，请打开录音并选择上传到 Google 云端硬盘。</string>
+	<string name="record_local_backup_hint">选择仅在本机录音后，这段录音也不会自动备份到 Google 云端硬盘或发送到 Slack。</string>
+	<string name="drive_audio_mobile_upload">立即上传（允许使用移动数据）</string>
+	<string name="drive_audio_mobile_pending">已排队；此录音允许使用移动数据。</string>
+	<string name="drive_audio_mobile_error">无法更改此上传。请重试。</string>
+</resources>

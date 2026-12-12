@@ -1,0 +1,12 @@
+<resources>
+	<string name="drive_audio_backup">Google Drive 音檔備份</string>
+	<string name="drive_uploading">正在上傳音檔到 Google Drive…</string>
+	<string name="drive_upload_failed">音檔備份失敗，錄音仍保存在這台裝置。</string>
+	<string name="drive_not_backed_up">尚未確認這筆音檔已備份。</string>
+	<string name="drive_waiting_network">如果目前用行動網路，這筆上傳可能會等到不計流量的網路（通常是 Wi-Fi）。</string>
+	<string name="drive_auto_scope">只在儲存新錄音時自動排程。要補傳舊檔，請打開該筆錄音手動上傳。</string>
+	<string name="record_local_backup_hint">選「只在裝置上錄音」也會略過這筆錄音的 Drive 自動備份和 Slack。</string>
+	<string name="drive_audio_mobile_upload">立即上傳（允許行動網路）</string>
+	<string name="drive_audio_mobile_pending">已排程；此錄音可使用行動網路。</string>
+	<string name="drive_audio_mobile_error">無法變更這筆上傳，請再試一次。</string>
+</resources>

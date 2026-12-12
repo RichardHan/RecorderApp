@@ -6,6 +6,9 @@ import android.app.PendingIntent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import android.content.SharedPreferences
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,9 +18,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.work.NetworkType
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.google.android.gms.auth.api.identity.Identity
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
 import java.io.File
 
 @Composable
@@ -75,6 +82,7 @@ internal class DriveConnection(app: Application) : AndroidViewModel(app) {
 		viewModelScope.launch {
 			try {
 				withContext(Dispatchers.IO) { verifyDriveConnection(prefs, token) }
+				getApplication<Application>().resumeDriveAfterVerification()
 				finish(0)
 			} catch (e: CancellationException) { throw e }
 			catch (e: Exception) {
@@ -160,7 +168,7 @@ internal fun DrivePanel(drive: DriveConnection) {
 		val ai = booleanPreference(prefs, "ai/$account")
 		var wifi by remember(account) { mutableStateOf(prefs.getBoolean("wifi", false)) }
 		Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-			StudioToggle(label = stringResource(R.string.drive_auto), checked = auto, onCheckedChange = { auto = it; prefs.edit().putBoolean("auto", auto).apply() })
+			StudioToggle(label = stringResource(R.string.drive_auto), checked = auto, detail = stringResource(R.string.drive_auto_scope), onCheckedChange = { auto = it; prefs.edit().putBoolean("auto", auto).apply() })
 			StudioToggle(label = stringResource(R.string.drive_ai_switch), checked = ai, detail = stringResource(R.string.drive_ai_interval_hint), onCheckedChange = { enable ->
 				prefs.edit().putBoolean("ai/$account", enable).apply()
 				if (enable) context.includeSavedAiBackups(account) else WorkManager.getInstance(context).cancelAllWorkByTag("ai/$account")
@@ -175,6 +183,71 @@ internal fun DrivePanel(drive: DriveConnection) {
 	}
 }
 
+internal data class LibraryDriveTarget(val account: String, val destination: String, val needsAuth: Boolean, val metered: Boolean)
+
+@Composable
+internal fun rememberLibraryDriveTarget(): LibraryDriveTarget? {
+	val context = LocalContext.current
+	val prefs = remember(context) { context.drivePrefs() }
+	val account = driveAccount(prefs) ?: return null
+	val destination = drivePreference(prefs, "folder/$account").orEmpty()
+	val auth = booleanPreference(prefs, "authNeeded/$account")
+	val network = remember(context) {
+		callbackFlow {
+			val manager = context.getSystemService(ConnectivityManager::class.java)
+			val callback = object : ConnectivityManager.NetworkCallback() {
+				override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+					trySend(!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
+				}
+				override fun onLost(network: Network) { trySend(false) }
+			}
+			trySend(manager.activeNetwork != null && manager.isActiveNetworkMetered)
+			val registered = runCatching { manager.registerDefaultNetworkCallback(callback) }.isSuccess
+			awaitClose { if (registered) manager.unregisterNetworkCallback(callback) }
+		}
+	}
+	val metered by network.collectAsState(initial = false)
+	return LibraryDriveTarget(account, destination, auth, metered)
+}
+
+@Composable
+internal fun DriveLibraryStatus(library: RecordingLibrary, file: File, target: LibraryDriveTarget?) {
+	val context = LocalContext.current
+	val field = target?.let { driveStatusField(it.account, it.destination) }
+	val state = if (target == null || field == null) DriveLibraryBackup.Disconnected else {
+		val key = driveWorkKey(target.account, target.destination, file.name)
+		val work = remember(context, key) { WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(key) }
+		val infos by work.collectAsState(initial = emptyList())
+		val running = infos.any { it.state == WorkInfo.State.RUNNING }
+		val queued = infos.filter { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
+		driveLibraryBackup(library.catalog.value(file, field), running, queued.isNotEmpty(),
+			target.metered && queued.any { it.constraints.requiredNetworkType == NetworkType.UNMETERED },
+			target.needsAuth, infos.any { it.state == WorkInfo.State.FAILED })
+	}
+	val timestamp = field?.let { library.catalog.value(file, audioDriveConfirmedAtField(it)).toLongOrNull() }?.takeIf { it > 0 }
+	val label = when (state) {
+		DriveLibraryBackup.Disconnected -> stringResource(R.string.drive_row_disconnected)
+		DriveLibraryBackup.Unconfirmed -> stringResource(R.string.drive_row_unconfirmed)
+		DriveLibraryBackup.Queued -> stringResource(R.string.drive_row_queued)
+		DriveLibraryBackup.WaitingForUnmetered -> stringResource(R.string.drive_row_waiting)
+		DriveLibraryBackup.Uploading -> stringResource(R.string.drive_row_uploading)
+		DriveLibraryBackup.NeedsAuth -> stringResource(R.string.drive_row_auth)
+		DriveLibraryBackup.Failed -> stringResource(R.string.drive_row_failed)
+		DriveLibraryBackup.Confirmed -> if (timestamp == null) stringResource(R.string.drive_row_confirmed_without_time) else {
+			val date = java.util.Date(timestamp)
+			val whenConfirmed = android.text.format.DateFormat.getMediumDateFormat(context).format(date) + " " +
+				android.text.format.DateFormat.getTimeFormat(context).format(date)
+			stringResource(R.string.drive_row_confirmed, whenConfirmed)
+		}
+	}
+	Text(label, style = MaterialTheme.typography.bodySmall,
+		color = when (state) {
+			DriveLibraryBackup.Failed, DriveLibraryBackup.NeedsAuth -> MaterialTheme.colorScheme.error
+			DriveLibraryBackup.Confirmed -> MaterialTheme.colorScheme.primary
+			else -> MaterialTheme.colorScheme.onSurfaceVariant
+		})
+}
+
 @Composable
 internal fun DriveAction(library: RecordingLibrary, file: File) {
 	val context = LocalContext.current
@@ -185,15 +258,41 @@ internal fun DriveAction(library: RecordingLibrary, file: File) {
 	val field = driveStatusField(account, destination)
 	val status = library.catalog.value(file, field)
 	val aiStatus = library.catalog.value(file, "$field/ai")
-	TextButton(onClick = { library.catalog.update(file, field to "pending"); context.queueDrive(file, false) }) {
-		Text(stringResource(when (status) {
-			"pending" -> R.string.drive_pending
-			"done" -> R.string.drive_done
-			"failed" -> R.string.drive_retry
-			"auth" -> R.string.drive_auth_error
-			"folder" -> R.string.drive_folder_error
-			else -> R.string.drive_upload
-		}))
+	val workKey = driveWorkKey(account, destination, file.name)
+	val work = remember(context, workKey) { WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(workKey) }
+	val workInfos by work.collectAsState(initial = emptyList())
+	val running = workInfos.any { it.state == WorkInfo.State.RUNNING }
+	val queued = workInfos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
+	val needsAuth = booleanPreference(prefs, "authNeeded/$account")
+	val restricted = booleanPreference(prefs, "wifi")
+	val statusLabel = driveAudioBackupStatus(status, running, queued, needsAuth, workInfos.any { it.state == WorkInfo.State.FAILED })
+	Text(stringResource(statusLabel), style = MaterialTheme.typography.bodyMedium)
+	val pendingMobile = workInfos.any { !it.state.isFinished && DRIVE_AUDIO_MOBILE_TAG in it.tags }
+	val mobileScope = rememberCoroutineScope()
+	var acceptingMobile by remember(workKey) { mutableStateOf(false) }
+	var mobileError by remember(workKey) { mutableStateOf(false) }
+	if (queued && pendingMobile) Text(stringResource(R.string.drive_audio_mobile_pending), style = MaterialTheme.typography.bodySmall)
+	if (queued && !pendingMobile && restricted) Text(stringResource(R.string.drive_waiting_network), style = MaterialTheme.typography.bodySmall)
+	if (queued && !running && !needsAuth && !pendingMobile && statusLabel != R.string.drive_done) {
+		TextButton(enabled = !acceptingMobile, onClick = {
+			acceptingMobile = true
+			mobileError = false
+			mobileScope.launch {
+				try {
+					context.allowMobileForQueuedAudio(file, account, destination)
+				} catch (e: CancellationException) {
+					throw e
+				} catch (_: Exception) {
+					mobileError = true
+				} finally {
+					acceptingMobile = false
+				}
+			}
+		}) { Text(stringResource(R.string.drive_audio_mobile_upload)) }
+		if (mobileError) Text(stringResource(R.string.drive_audio_mobile_error), style = MaterialTheme.typography.bodySmall)
+	}
+	if (!running && !queued && statusLabel != R.string.drive_done && !needsAuth) TextButton(onClick = { context.queueDrive(file, false) }) {
+		Text(stringResource(if (statusLabel == R.string.drive_upload_failed || status == "folder" || status == "auth") R.string.drive_retry else R.string.drive_upload))
 	}
 	if (booleanPreference(prefs, "ai/$account") && aiStatus.isNotEmpty()) Text(stringResource(
 		when (aiStatus) { "done" -> R.string.ai_drive_done; "pending" -> R.string.drive_pending; else -> R.string.ai_drive_failed }

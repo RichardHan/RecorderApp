@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="drive_row_disconnected">Google Drive nicht verbunden</string>
+	<string name="drive_row_unconfirmed">Drive: Sicherung nicht bestätigt</string>
+	<string name="drive_row_queued">Drive: in der Warteschlange</string>
+	<string name="drive_row_waiting">Drive: wartet auf ein nicht getaktetes Netzwerk</string>
+	<string name="drive_row_uploading">Drive: Upload läuft</string>
+	<string name="drive_row_auth">Drive: erneut verbinden</string>
+	<string name="drive_row_failed">Drive: Sicherung fehlgeschlagen. Aufnahme öffnen und erneut versuchen</string>
+	<string name="drive_row_confirmed_without_time">Drive: gesichert (keine Uhrzeit erfasst)</string>
+	<string name="drive_row_confirmed">Drive: gesichert · bestätigt %1$s</string>
+</resources>

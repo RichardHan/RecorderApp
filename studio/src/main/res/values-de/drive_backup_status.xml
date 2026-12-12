@@ -1,0 +1,12 @@
+<resources>
+	<string name="drive_audio_backup">Audiosicherung in Google Drive</string>
+	<string name="drive_uploading">Audio wird in Google Drive hochgeladen…</string>
+	<string name="drive_upload_failed">Die Audiosicherung ist fehlgeschlagen. Die Aufnahme befindet sich weiterhin auf diesem Gerät.</string>
+	<string name="drive_not_backed_up">Die Sicherung dieser Audiodatei wurde noch nicht bestätigt.</string>
+	<string name="drive_waiting_network">Bei mobilen Daten wartet der Upload möglicherweise auf eine nicht getaktete Verbindung (in der Regel WLAN).</string>
+	<string name="drive_auto_scope">Gilt beim Speichern neuer Aufnahmen. Öffne für ältere Aufnahmen die Datei und wähle „In Google Drive hochladen“.</string>
+	<string name="record_local_backup_hint">Wenn du nur lokal aufnimmst, wird diese Aufnahme weder automatisch in Drive gesichert noch an Slack gesendet.</string>
+	<string name="drive_audio_mobile_upload">Jetzt hochladen (mobile Daten erlauben)</string>
+	<string name="drive_audio_mobile_pending">In der Warteschlange; mobile Daten sind für diese Aufnahme erlaubt.</string>
+	<string name="drive_audio_mobile_error">Der Upload konnte nicht geändert werden. Versuche es erneut.</string>
+</resources>

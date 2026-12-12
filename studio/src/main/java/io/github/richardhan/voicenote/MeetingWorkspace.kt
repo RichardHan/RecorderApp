@@ -2,7 +2,6 @@ package io.github.richardhan.voicenote
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -118,6 +117,9 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 						SelectionContainer { Text(link) }
 					}
 				}
+				if (file.extension in audioTypes && driveAccount(context.drivePrefs()) != null) {
+					StudioSection(R.string.drive_audio_backup) { DriveAction(library, file) }
+				}
 			} else item(key = file.name) {
 				val loadedTranscript by produceState<String?>(null, file, revision) { value = withContext(Dispatchers.IO) { readTranscript(file) } }
 				if (page == RecordingPage.Ai) library.catalog.value(file, "highlights").takeIf(String::isNotBlank)?.let {
@@ -138,6 +140,7 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 				} else key(file, transcript) {
 					if (page == RecordingPage.Transcript) {
 						SelectionContainer { Text(transcript, style = MaterialTheme.typography.bodyLarge) }
+						MeetingEmailDraftButton(stringResource(R.string.transcript), transcript)
 						StudioSection(R.string.ai_transcript_versions, collapsible = true) {
 							TranscriptionRow(file, library.catalog.title(file), speech, local, offline, showText = false)
 						}
@@ -219,6 +222,7 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 		}
 		if (tool == MeetingTool.Summary) StudioToggle(label = stringResource(R.string.ai_summary_timestamps), checked = showTimes, onCheckedChange = { showTimes = it })
 		if (tool == MeetingTool.Summary && style == styles.lastIndex) OutlinedTextField(custom, { custom = it }, label = { Text(stringResource(R.string.ai_custom_summary)) })
+		if (tool == MeetingTool.Summary && summary.isNotBlank()) MeetingEmailDraftButton(stringResource(MeetingTool.Summary.label), summary)
 		if (tool == MeetingTool.Outline && result == null) {
 			Text(stringResource(if (summary.isBlank()) R.string.ai_need_summary else R.string.ai_local_outline))
 			SummaryOutline(summary)
@@ -369,7 +373,7 @@ private fun FollowUpDraft(file: File, transcript: String, notes: MeetingNotes, t
 			TextButton(enabled = material.isNotBlank() && speech.canAnalyze() && !speech.busy, onClick = { confirm = true }) { Text(stringResource(R.string.meeting_generate)) }
 			FlowRow {
 				TextButton(enabled = draft.isNotBlank(), onClick = { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", draft)) }) { Text(stringResource(R.string.meeting_copy)) }
-				TextButton(enabled = draft.isNotBlank(), onClick = { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, draft), null)) }) { Text(stringResource(R.string.meeting_share)) }
+				MeetingEmailDraftButton(stringResource(R.string.prompt_follow_up), draft)
 			}
 			if (speech.busy) LinearProgressIndicator()
 			if (speech.error != 0) Text(if (speech.error == R.string.http_error) stringResource(speech.error, speech.httpStatus) else stringResource(speech.error))

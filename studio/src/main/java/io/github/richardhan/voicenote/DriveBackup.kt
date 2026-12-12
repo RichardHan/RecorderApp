@@ -35,7 +35,7 @@ private class DriveFailure(val status: Int) : IOException()
 internal typealias HttpsOpen = (URL) -> HttpsURLConnection
 internal fun openHttps(url: URL) = url.openConnection() as HttpsURLConnection
 
-private fun driveCall(url: String, token: String, method: String = "GET", open: HttpsOpen = ::openHttps, write: ((HttpsURLConnection) -> Unit)? = null): Pair<String, String?> {
+private fun driveCall(url: String, token: String, method: String = "GET", open: HttpsOpen = ::openHttps, accepted: IntRange = 200..299, write: ((HttpsURLConnection) -> Unit)? = null): Pair<String, String?> {
 	val address = URL(url)
 	require(address.protocol == "https" && (address.host == "www.googleapis.com" || address.host.endsWith(".googleapis.com")))
 	val connection = open(address)
@@ -46,7 +46,8 @@ private fun driveCall(url: String, token: String, method: String = "GET", open: 
 		connection.readTimeout = 90000
 		connection.setRequestProperty("Authorization", "Bearer $token")
 		write?.invoke(connection)
-		if (connection.responseCode !in 200..299) throw DriveFailure(connection.responseCode)
+		val status = connection.responseCode
+		if (status !in accepted) throw DriveFailure(status)
 		return connection.inputStream.bufferedReader().use { it.readText() } to connection.getHeaderField("Location")
 	} finally { connection.disconnect() }
 }
@@ -112,6 +113,35 @@ private suspend fun defaultFolderId(context: Context, account: String, token: St
 
 internal fun driveStatusField(account: String, destination: String) = "drive/$account/$destination"
 
+internal fun driveWorkKey(account: String, destination: String, fileName: String) = "drive:$account:$destination:$fileName"
+
+internal const val DRIVE_AUDIO_MOBILE_TAG = "drive-audio-mobile"
+
+internal fun driveWaitsForUnmetered(wifiOnly: Boolean, isAi: Boolean, allowMobileAudio: Boolean): Boolean =
+	wifiOnly && (isAi || !allowMobileAudio)
+
+// Keep the original WorkManager ID so a tap racing the scheduler cannot create a second uploader.
+internal suspend fun Context.allowMobileForQueuedAudio(file: File, account: String, destination: String) =
+	withContext(Dispatchers.IO) {
+		val prefs = drivePrefs()
+		if (prefs.getString("account", null) != account ||
+			prefs.getString("folder/$account", "").orEmpty() != destination ||
+			prefs.getBoolean("authNeeded/$account", false)) return@withContext
+		val manager = WorkManager.getInstance(this@allowMobileForQueuedAudio)
+		val pending = manager.getWorkInfosForUniqueWork(driveWorkKey(account, destination, file.name))
+			.get(15, TimeUnit.SECONDS).singleOrNull { !it.state.isFinished } ?: return@withContext
+		if (pending.state == WorkInfo.State.RUNNING || DRIVE_AUDIO_MOBILE_TAG in pending.tags) return@withContext
+		val request = OneTimeWorkRequestBuilder<DriveWorker>()
+			.setId(pending.id)
+			.setInputData(workDataOf("file" to file.name, "account" to account, "folder" to destination,
+				"auto" to false, "allowMobileAudio" to true))
+			.setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+			.addTag(DRIVE_AUDIO_MOBILE_TAG)
+		for (tag in pending.tags) request.addTag(tag)
+		manager.updateWork(request.build()).get(15, TimeUnit.SECONDS)
+		Unit
+	}
+
 internal fun Context.queueDrive(file: File, automatic: Boolean) {
 	val prefs = drivePrefs()
 	val account = prefs.getString("account", null) ?: return
@@ -120,7 +150,21 @@ internal fun Context.queueDrive(file: File, automatic: Boolean) {
 	val destination = prefs.getString("folder/$account", "").orEmpty()
 	val work = OneTimeWorkRequestBuilder<DriveWorker>().setInputData(workDataOf("file" to file.name, "account" to account, "auto" to automatic, "folder" to destination))
 		.setConstraints(constraints).addTag("drive-backup").build()
-	WorkManager.getInstance(this).enqueueUniqueWork("drive:$account:$destination:${file.name}", ExistingWorkPolicy.KEEP, work)
+	WorkManager.getInstance(this).enqueueUniqueWork(driveWorkKey(account, destination, file.name), ExistingWorkPolicy.KEEP, work)
+}
+
+// Only failed jobs which were already authorized to upload can be resumed.
+internal fun Context.resumeDriveAfterVerification() {
+	val prefs = drivePrefs()
+	val account = prefs.getString("account", null) ?: return
+	if (prefs.getBoolean("authNeeded/$account", false) || !prefs.getBoolean("auto", false)) return
+	val folder = prefs.getString("folder/$account", "").orEmpty()
+	val library = (applicationContext as StudioApplication).library
+	val field = driveStatusField(account, folder)
+	for (file in library.files) {
+		if (library.catalog.value(file, field) != "auth") continue
+		if (library.catalog.value(file, "$field/resume") == "automatic") queueDrive(file, automatic = true)
+	}
 }
 
 internal fun Context.includeSavedAiBackups(account: String) {
@@ -154,10 +198,15 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 		if (auth.hasResolution()) null else auth.accessToken
 	}
 
-	internal suspend fun upload(open: HttpsOpen, tokenFor: (String) -> String?): Result =
-		if (inputData.getBoolean("ai", false)) aiUploadLock.withLock { uploadFile(open, tokenFor) } else uploadFile(open, tokenFor)
+	internal suspend fun upload(
+		open: HttpsOpen,
+		metered: () -> Boolean = { applicationContext.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered },
+		tokenFor: (String) -> String?,
+	): Result = if (inputData.getBoolean("ai", false)) {
+		aiUploadLock.withLock { uploadFile(open, metered, tokenFor) }
+	} else uploadFile(open, metered, tokenFor)
 
-	private suspend fun uploadFile(open: HttpsOpen, tokenFor: (String) -> String?): Result = withContext(Dispatchers.IO) {
+	private suspend fun uploadFile(open: HttpsOpen, metered: () -> Boolean, tokenFor: (String) -> String?): Result = withContext(Dispatchers.IO) {
 		val context = applicationContext
 		val prefs = context.drivePrefs()
 		val account = inputData.getString("account") ?: return@withContext Result.failure()
@@ -169,12 +218,27 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 		val selected = inputData.getString("folder")
 		val ai = inputData.getBoolean("ai", false)
 		fun enabled() = (!ai || prefs.getBoolean("ai/$account", false)) && (selected == null || selected == prefs.getString("folder/$account", "").orEmpty()) && prefs.getString("account", null) == account && (!inputData.getBoolean("auto", false) || prefs.getBoolean("auto", false))
-		suspend fun status(value: String) = withContext(Dispatchers.Main) { library.catalog.update(file, (driveStatusField(account, selected ?: "root") + if (ai) "/ai" else "") to value) }
+		val field = driveStatusField(account, selected ?: "root") + if (ai) "/ai" else ""
+		suspend fun status(value: String, confirmationTime: String = "") = withContext(Dispatchers.Main) {
+			val resume = if (!ai && selected != null && value == "auth" && inputData.getBoolean("auto", false)) "automatic" else ""
+			if (ai) library.catalog.update(file, field to value, "$field/resume" to resume)
+			else library.catalog.update(file, field to value, "$field/resume" to resume,
+				audioDriveConfirmedAtField(field) to confirmationTime)
+		}
 		if (!enabled() || withContext(Dispatchers.Main) { file !in library.files }) return@withContext Result.success()
-		if (prefs.getBoolean("wifi", false) && context.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered) return@withContext Result.retry()
-		suspend fun completed(): Result {
-			status("done")
-			if (!ai && selected != null && enabled()) context.scheduleAiBackup(file, account, selected, inputData.getBoolean("auto", false))
+		val allowMobileAudio = !ai && inputData.getBoolean("allowMobileAudio", false)
+		if (driveWaitsForUnmetered(prefs.getBoolean("wifi", false), ai, allowMobileAudio) &&
+			metered()) return@withContext Result.retry()
+		suspend fun completed(recovered: Boolean = false): Result {
+			val confirmationTime = if (ai) "" else withContext(Dispatchers.Main) {
+				driveAudioConfirmationTime(library.catalog.value(file, field),
+					library.catalog.value(file, audioDriveConfirmedAtField(field)), recovered, System.currentTimeMillis())
+			}
+			status("done", confirmationTime)
+			if (!ai && selected != null && enabled() && (!allowMobileAudio || prefs.getBoolean("auto", false))) {
+				// The mobile permission is for audio only. AI follows normal automatic backup policy.
+				context.scheduleAiBackup(file, account, selected, allowMobileAudio || inputData.getBoolean("auto", false))
+			}
 			return Result.success()
 		}
 		var temporary: File? = null
@@ -201,12 +265,15 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 			val id = prefs.getString(key, null) ?: JSONObject(driveCall("$root/files/generateIds?count=1", token, open = open).first)
 				.getJSONArray("ids").getString(0).also { check(prefs.edit().putString(key, it).commit()) }
 			// A previous upload can have succeeded even if its final response was lost.
-			val existing = try { JSONObject(driveCall("$root/files/$id?fields=id,size,trashed,md5Checksum&supportsAllDrives=true", token, open = open).first) }
+			val existing = try { JSONObject(driveCall("$root/files/$id?fields=id,size,trashed,md5Checksum,parents&supportsAllDrives=true", token, open = open).first) }
 				catch (e: DriveFailure) { if (e.status == 404) null else throw e }
-			if (existing != null && !existing.optBoolean("trashed") && existing.optLong("size") == content.length() && (!ai || existing.optString("md5Checksum") == checksum)) {
-				return@withContext completed()
+			val parents = existing?.optJSONArray("parents")
+			val inDestination = parent == "root" || (parents != null && (0 until parents.length()).any { parents.optString(it) == parent })
+			if (existing != null && existing.optString("id") == id && !existing.optBoolean("trashed") &&
+				existing.optLong("size") == content.length() && inDestination && (!ai || existing.optString("md5Checksum") == checksum)) {
+				return@withContext completed(recovered = true)
 			}
-			if (existing != null && (!ai || existing.optBoolean("trashed"))) { status("failed"); return@withContext Result.failure() }
+			if (existing != null && (!ai || existing.optBoolean("trashed") || !inDestination || existing.optString("id") != id)) { status("failed"); return@withContext Result.failure() }
 			val mime = if (ai) "application/json" else audioTypes.getValue(file.extension)
 			val title = withContext(Dispatchers.Main) { sanitizeExportName(library.catalog.title(file)) }
 			val data = JSONObject().put("name", if (ai) "$title.studio-ai.json" else "$title.${file.extension}").put("mimeType", mime)
@@ -225,7 +292,7 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 			}
 			if (!enabled()) return@withContext Result.success()
 			val job = currentCoroutineContext()
-			driveCall(requireNotNull(upload), token, "PUT", open) { connection ->
+			driveCall(requireNotNull(upload), token, "PUT", open, accepted = 200..201) { connection ->
 				connection.doOutput = true
 				connection.setRequestProperty("Content-Type", mime)
 				connection.setFixedLengthStreamingMode(content.length())
@@ -248,7 +315,7 @@ class DriveWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 			if (!selected.isNullOrEmpty() && e is DriveFailure && e.status in listOf(403, 404)) {
 				status("folder"); return@withContext Result.failure()
 			}
-			val retry = runAttemptCount < 4 && (e !is DriveFailure || e.status in listOf(408, 409, 429) || e.status >= 500)
+			val retry = runAttemptCount < 4 && (e !is DriveFailure || e.status in listOf(308, 408, 409, 429) || e.status >= 500)
 			status(if (e is DriveFailure && e.status == 401) "auth" else if (retry) "pending" else "failed")
 			if (retry) Result.retry() else Result.failure()
 		} finally { temporary?.delete() }

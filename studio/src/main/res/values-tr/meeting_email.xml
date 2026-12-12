@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="meeting_email_review">E-posta taslağını incele</string>
+	<string name="meeting_email_to">Alıcılar (e-posta adreslerini virgülle ayırın)</string>
+	<string name="meeting_email_manual">Alıcıları girip metni gözden geçirin. Kaydedici e-posta göndermez. İletiyi e-posta uygulamanızdan kendiniz gönderin.</string>
+	<string name="meeting_email_open">E-posta uygulamasını aç</string>
+	<string name="meeting_email_too_long">Taslak e-posta uygulamasında açılamayacak kadar uzun. Bunun yerine metni kopyalayın.</string>
+	<string name="meeting_email_no_app">Kullanılabilir e-posta uygulaması yok.</string>
+	<string name="auto_no_recipient_sharing">Otomatik transkriptler ve özetler kimseye e-postayla gönderilmez. Etkin Drive yedeklemesi ayrı çalışır.</string>
+</resources>

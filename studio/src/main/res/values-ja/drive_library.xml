@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="drive_row_disconnected">Google Drive 未接続</string>
+	<string name="drive_row_unconfirmed">Drive：バックアップ未確認</string>
+	<string name="drive_row_queued">Drive：待機中</string>
+	<string name="drive_row_waiting">Drive：従量制でないネットワークを待機中</string>
+	<string name="drive_row_uploading">Drive：アップロード中</string>
+	<string name="drive_row_auth">Drive：再接続が必要</string>
+	<string name="drive_row_failed">Drive：バックアップ失敗。録音を開いて再試行</string>
+	<string name="drive_row_confirmed_without_time">Drive：バックアップ済み（時刻の記録なし）</string>
+	<string name="drive_row_confirmed">Drive：バックアップ済み · %1$s に確認</string>
+</resources>

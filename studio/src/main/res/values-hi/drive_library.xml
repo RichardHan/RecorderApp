@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="drive_row_disconnected">Google Drive कनेक्ट नहीं है</string>
+	<string name="drive_row_unconfirmed">Drive: बैकअप की पुष्टि नहीं हुई</string>
+	<string name="drive_row_queued">Drive: कतार में</string>
+	<string name="drive_row_waiting">Drive: बिना मीटर वाले नेटवर्क का इंतज़ार</string>
+	<string name="drive_row_uploading">Drive: अपलोड हो रहा है</string>
+	<string name="drive_row_auth">Drive: दोबारा कनेक्ट करें</string>
+	<string name="drive_row_failed">Drive: बैकअप विफल। दोबारा कोशिश के लिए रिकॉर्डिंग खोलें</string>
+	<string name="drive_row_confirmed_without_time">Drive: बैकअप हो गया (समय दर्ज नहीं)</string>
+	<string name="drive_row_confirmed">Drive: बैकअप हो गया · %1$s पर पुष्टि</string>
+</resources>

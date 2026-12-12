@@ -81,6 +81,7 @@ class StudioActivity : ComponentActivity() {
 				if (approveCloud) AlertDialog(onDismissRequest = { approveCloud = false }, text = {
 					Column {
 						if (useCloud) Text(stringResource(R.string.live_cloud_confirm, speech.base, speech.model))
+						Text(stringResource(R.string.record_local_backup_hint))
 						if (useCloud && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
 						if (useCloud && speech.refineBoundaries && speech.canAnalyze()) Text(stringResource(R.string.live_refine_confirm, speech.textDestination, speech.chatModel))
 					}
@@ -239,6 +240,7 @@ internal fun StudioSection(label: Int, collapsible: Boolean = false, content: @C
 private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, speakers: SpeakerAnalysis,
 	list: LazyListState, meeting: (String) -> Unit, addPhoto: AddPhoto) {
 	val context = androidx.compose.ui.platform.LocalContext.current
+	val driveTarget = rememberLibraryDriveTarget()
 	var input by rememberSaveable { mutableStateOf("") }
 	var imports by rememberSaveable { mutableStateOf(false) }
 	var filters by rememberSaveable { mutableStateOf(false) }
@@ -358,6 +360,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 							Text(library.catalog.title(file), style = MaterialTheme.typography.titleMedium, maxLines = 2,
 								overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 							RecordingMetadata(file)
+							if (file.extension in audioTypes) DriveLibraryStatus(library, file, driveTarget)
 							library.catalog.value(file, "category").takeIf(String::isNotBlank)?.let { CategoryLabel(library.catalog, it) }
 							AiRecordingStatus(file, revision)
 						}
