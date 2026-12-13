@@ -328,9 +328,9 @@ class LocalServiceTest {
 	@Test fun cancelEndsACloudTranscriptionWaitingOnTheServerAndSavesNothing() = runBlocking {
 		val speech = SpeechConnection(app, open)
 		speech.key = "local-test-token"
-		// The server holds its reply long enough that only closing the connection can end the wait in time.
-		server.enqueue(MockResponse().setResponseCode(200).setBody("""{"text":"Arrived after Cancel."}""")
-			.setHeadersDelay(10, java.util.concurrent.TimeUnit.SECONDS))
+		// The server reads the request and never replies, so only closing the connection ends the wait.
+		// It also stops waiting as soon as the app closes the socket, which lets shutdown() finish.
+		server.enqueue(MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.NO_RESPONSE))
 		withContext(Dispatchers.Main) { speech.transcribe(audio, false) }
 		nextRequest()
 		val pressed = System.nanoTime()
