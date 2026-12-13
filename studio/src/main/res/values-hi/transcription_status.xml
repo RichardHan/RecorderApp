@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="transcription_failed">प्रतिलेखन विफल रहा</string>
+	<string name="transcription_stopped">प्रतिलेखन रोका गया</string>
+	<string name="transcription_stopping">रोका जा रहा है…</string>
+	<string name="transcription_stopping_hint">रोका जा रहा है। इस बार का कुछ भी सहेजा नहीं जाएगा। डिवाइस का मॉडल पहले चल रहा छोटा हिस्सा पूरा करता है।</string>
+	<string name="transcript_source_device">डिवाइस पर प्रतिलेखन</string>
+	<string name="transcript_source_cloud">क्लाउड प्रतिलेखन</string>
+	<string name="transcript_source_live_device">डिवाइस पर लाइव कैप्शन</string>
+	<string name="transcript_source_live_cloud">क्लाउड लाइव कैप्शन</string>
+	<string name="transcript_source_unknown">आयात या संपादित प्रतिलेख</string>
+</resources>

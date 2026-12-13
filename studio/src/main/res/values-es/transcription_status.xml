@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="transcription_failed">La transcripción falló</string>
+	<string name="transcription_stopped">Transcripción detenida</string>
+	<string name="transcription_stopping">Deteniendo…</string>
+	<string name="transcription_stopping_hint">Deteniendo. No se guardará nada de esta ejecución. Un modelo en el dispositivo termina primero el fragmento corto que está procesando.</string>
+	<string name="transcript_source_device">Transcripción en el dispositivo</string>
+	<string name="transcript_source_cloud">Transcripción en la nube</string>
+	<string name="transcript_source_live_device">Subtítulos en vivo en el dispositivo</string>
+	<string name="transcript_source_live_cloud">Subtítulos en vivo en la nube</string>
+	<string name="transcript_source_unknown">Transcripción importada o editada</string>
+</resources>

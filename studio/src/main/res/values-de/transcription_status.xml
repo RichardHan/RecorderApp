@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="transcription_failed">Transkription fehlgeschlagen</string>
+	<string name="transcription_stopped">Transkription abgebrochen</string>
+	<string name="transcription_stopping">Wird gestoppt…</string>
+	<string name="transcription_stopping_hint">Wird gestoppt. Von diesem Lauf wird nichts gespeichert. Ein Modell auf dem Gerät beendet zuerst den kurzen Abschnitt, an dem es arbeitet.</string>
+	<string name="transcript_source_device">Transkription auf dem Gerät</string>
+	<string name="transcript_source_cloud">Transkription in der Cloud</string>
+	<string name="transcript_source_live_device">Live-Untertitel auf dem Gerät</string>
+	<string name="transcript_source_live_cloud">Live-Untertitel aus der Cloud</string>
+	<string name="transcript_source_unknown">Importiertes oder bearbeitetes Transkript</string>
+</resources>

@@ -132,13 +132,14 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 				} else if (transcript.isBlank()) {
 					StudioSection(R.string.transcript) {
 						Text(stringResource(R.string.meeting_need_transcript))
-						if (file in library.recognizing || speech.busy) LinearProgressIndicator()
+						if (file in library.recognizing) LinearProgressIndicator()
 						if (file !in library.recognizing) TranscriptionRow(file, library.catalog.title(file), speech, local, offline)
-						if (speech.busy) TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) }
+						else TranscriptionProgress(speech)
 						if (speech.error != 0) Text(if (speech.error == R.string.http_error) stringResource(speech.error, speech.httpStatus) else stringResource(speech.error))
 					}
 				} else key(file, transcript) {
 					if (page == RecordingPage.Transcript) {
+						TranscriptSourceLine(file, transcript, revision)
 						SelectionContainer { Text(transcript, style = MaterialTheme.typography.bodyLarge) }
 						MeetingEmailDraftButton(stringResource(R.string.transcript), transcript)
 						StudioSection(R.string.ai_transcript_versions, collapsible = true) {
@@ -154,6 +155,16 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 			}
 		}
 	}
+}
+
+/** Says above the transcript whether it was made on this device or in the cloud, and with which model. */
+@Composable
+private fun TranscriptSourceLine(file: File, transcript: String, revision: Int) {
+	val context = LocalContext.current
+	val source by produceState<TranscriptSource?>(null, file, transcript, revision) {
+		value = withContext(Dispatchers.IO) { transcriptSource(loadSavedTranscript(file).takeIf { it.text == transcript }?.receipt) }
+	}
+	source?.let { Text(context.sourceLine(it), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
 }
 
 @Composable
@@ -251,7 +262,7 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 			}
 		}, confirmButton = { TextButton(onClick = { confirm = false; speech.generateMeetingNotes(file, transcript, tool, option, language, mask) }) { Text(stringResource(R.string.meeting_generate)) } },
 			dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
-		if (speech.busy) { LinearProgressIndicator(); TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) } }
+		if (speech.busy) { LinearProgressIndicator(); CancelRunning(speech) }
 		if (speech.error != 0) Text(if (speech.error == R.string.http_error) stringResource(speech.error, speech.httpStatus) else stringResource(speech.error))
 		result?.let { output ->
 			if (tool == MeetingTool.Outline) CopyOutline(meetingDocument(tool, output, passages))
