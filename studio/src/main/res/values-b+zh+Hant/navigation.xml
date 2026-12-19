@@ -11,7 +11,7 @@
 	<string name="nav_back">返回</string>
 	<string name="session_options">錄音選項</string>
 	<string name="studio_help">使用說明</string>
-	<string name="detail_audio">音訊</string>
+	<string name="detail_audio">錄音</string>
 	<string name="detail_ai">AI</string>
 	<string name="detail_choose_tool">選擇 AI 工具</string>
 </resources>

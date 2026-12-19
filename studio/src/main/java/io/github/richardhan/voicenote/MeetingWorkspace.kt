@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,7 +20,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -57,7 +60,14 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 	var imports by rememberSaveable { mutableStateOf(false) }
 	val revision = speech.revision + library.transcriptRevision
 	Surface(Modifier.fillMaxSize()) {
-		LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+		val swipeThreshold = with(LocalDensity.current) { 96.dp.toPx() }
+		LazyColumn(Modifier.safeDrawingPadding().pointerInput(file?.name) {
+			var dragged = 0f
+			detectHorizontalDragGestures(onDragStart = { dragged = 0f }, onDragEnd = { page = swipedPage(page, dragged, swipeThreshold) }) { change, amount ->
+				change.consume()
+				dragged += amount
+			}
+		}, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 			item {
 				Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
 					TextButton(onClick = close) { Text(stringResource(R.string.nav_back)) }
@@ -78,10 +88,7 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 						}
 					}
 					RecordingMetadata(file)
-					PrimaryTabRow(selectedTabIndex = page.ordinal) {
-						for (entry in RecordingPage.entries) Tab(selected = page == entry, onClick = { page = entry },
-							text = { Text(stringResource(entry.label)) })
-					}
+					RecordingPageSwitch(page) { page = it }
 				}
 				if (imports && file != null) {
 					ImportActions(library)
@@ -97,25 +104,10 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 					DeviceRecordings(library)
 				}
 			} else if (page == RecordingPage.Audio) item(key = file.name) {
-				StudioSection(R.string.detail_audio) {
-					if (file.extension in audioTypes) {
-						val playing = library.playingFile == file
-						if (!playing) {
-							val duration by produceState(0, file) {
-								value = withContext(Dispatchers.IO) { recordingDurationMs(file)?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt() ?: 0 }
-							}
-							PlaybackWaveform(file, duration, 0)
-						}
-						FilledTonalButton(enabled = library.started == 0L, onClick = { context.playRecording(file) }) {
-							Icon(painterResource(if (playing) R.drawable.ic_stop else R.drawable.ic_play), null)
-							Spacer(Modifier.width(8.dp))
-							Text(stringResource(if (playing) R.string.stop_playback else R.string.play))
-						}
-						if (playing) PlaybackControls(library)
-					} else {
-						val link by produceState("", file) { value = withContext(Dispatchers.IO) { runCatching { file.readText() }.getOrDefault("") } }
-						SelectionContainer { Text(link) }
-					}
+				if (file.extension in audioTypes) PlayerPanel(library, file)
+				else StudioSection(R.string.detail_audio) {
+					val link by produceState("", file) { value = withContext(Dispatchers.IO) { runCatching { file.readText() }.getOrDefault("") } }
+					SelectionContainer { Text(link) }
 				}
 				if (file.extension in audioTypes && driveAccount(context.drivePrefs()) != null) {
 					StudioSection(R.string.drive_audio_backup) { DriveAction(library, file) }
@@ -132,13 +124,14 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 				} else if (transcript.isBlank()) {
 					StudioSection(R.string.transcript) {
 						Text(stringResource(R.string.meeting_need_transcript))
-						if (file in library.recognizing || speech.busy) LinearProgressIndicator()
+						if (file in library.recognizing) LinearProgressIndicator()
 						if (file !in library.recognizing) TranscriptionRow(file, library.catalog.title(file), speech, local, offline)
-						if (speech.busy) TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) }
+						else TranscriptionProgress(speech)
 						if (speech.error != 0) Text(if (speech.error == R.string.http_error) stringResource(speech.error, speech.httpStatus) else stringResource(speech.error))
 					}
 				} else key(file, transcript) {
 					if (page == RecordingPage.Transcript) {
+						TranscriptSourceLine(file, transcript, revision)
 						SelectionContainer { Text(transcript, style = MaterialTheme.typography.bodyLarge) }
 						MeetingEmailDraftButton(stringResource(R.string.transcript), transcript)
 						StudioSection(R.string.ai_transcript_versions, collapsible = true) {
@@ -154,6 +147,16 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 			}
 		}
 	}
+}
+
+/** Says above the transcript whether it was made on this device or in the cloud, and with which model. */
+@Composable
+private fun TranscriptSourceLine(file: File, transcript: String, revision: Int) {
+	val context = LocalContext.current
+	val source by produceState<TranscriptSource?>(null, file, transcript, revision) {
+		value = withContext(Dispatchers.IO) { transcriptSource(loadSavedTranscript(file).takeIf { it.text == transcript }?.receipt) }
+	}
+	source?.let { Text(context.sourceLine(it), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
 }
 
 @Composable
@@ -251,7 +254,7 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 			}
 		}, confirmButton = { TextButton(onClick = { confirm = false; speech.generateMeetingNotes(file, transcript, tool, option, language, mask) }) { Text(stringResource(R.string.meeting_generate)) } },
 			dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
-		if (speech.busy) { LinearProgressIndicator(); TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) } }
+		if (speech.busy) { LinearProgressIndicator(); CancelRunning(speech) }
 		if (speech.error != 0) Text(if (speech.error == R.string.http_error) stringResource(speech.error, speech.httpStatus) else stringResource(speech.error))
 		result?.let { output ->
 			if (tool == MeetingTool.Outline) CopyOutline(meetingDocument(tool, output, passages))

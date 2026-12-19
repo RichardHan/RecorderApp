@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="transcription_failed">প্রতিলিপি ব্যর্থ হয়েছে</string>
+	<string name="transcription_stopped">প্রতিলিপি থামানো হয়েছে</string>
+	<string name="transcription_stopping">থামানো হচ্ছে…</string>
+	<string name="transcription_stopping_hint">থামানো হচ্ছে। এবারের কিছুই সংরক্ষিত হবে না। ডিভাইসের মডেল আগে চলমান ছোট অংশটি শেষ করে।</string>
+	<string name="transcript_source_device">ডিভাইসে প্রতিলিপি</string>
+	<string name="transcript_source_cloud">ক্লাউডে প্রতিলিপি</string>
+	<string name="transcript_source_live_device">ডিভাইসে লাইভ ক্যাপশন</string>
+	<string name="transcript_source_live_cloud">ক্লাউডে লাইভ ক্যাপশন</string>
+	<string name="transcript_source_unknown">আমদানি বা সম্পাদিত প্রতিলিপি</string>
+</resources>

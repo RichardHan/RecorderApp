@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="skip_back_10">倒退 10 秒</string>
+	<string name="skip_forward_10">快轉 10 秒</string>
+</resources>

@@ -106,7 +106,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 						dismissButton = { TextButton(onClick = { probe = null }) { Text(stringResource(R.string.cancel)) } })
 				}
 				if (speech.probeResult.isNotEmpty()) Text(speech.probeResult)
-				if (speech.busy) TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) }
+				if (speech.busy) CancelRunning(speech)
 				AdvancedAiSettings(speech)
 				AutoPanel(speech)
 				if (speech.hasSavedConnection) TextButton(enabled = !speech.busy, onClick = { speech.forgetConnection() }) { Text(stringResource(R.string.forget_connection)) }
@@ -125,25 +125,55 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 		}, confirmButton = { TextButton(onClick = { editing = false }) { Text(stringResource(R.string.done)) } })
 }
 
+/** Cancel for the running request. After a press it reads "Stopping…" until the work has really ended. */
+@Composable
+internal fun CancelRunning(speech: SpeechConnection) {
+	TextButton(enabled = !speech.stopping, onClick = speech::cancel) {
+		Text(stringResource(if (speech.stopping) R.string.transcription_stopping else R.string.cancel))
+	}
+}
+
+/** Progress, Cancel and the stopping note, shown next to the actions that start a transcription. */
+@Composable
+internal fun TranscriptionProgress(speech: SpeechConnection) {
+	if (!speech.busy) return
+	LinearProgressIndicator(Modifier.fillMaxWidth())
+	CancelRunning(speech)
+	if (speech.stopping) StatusNote(stringResource(R.string.transcription_stopping_hint))
+}
+
+/** A small secondary line under an action, indented to line up with the text of the TextButtons above it. */
+@Composable
+internal fun StatusNote(text: String, modifier: Modifier = Modifier) {
+	Text(text, modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
 @Composable
 internal fun TranscriptionRow(file: File, recordedAt: String, speech: SpeechConnection, local: LocalSummary, offline: OfflineSpeechModels, showText: Boolean = true) {
 	var confirm by remember { mutableStateOf(false) }
 	var offlineConfirm by remember { mutableStateOf(false) }
 	var edit by remember { mutableStateOf(false) }
 	val video = file.extension == "youtube"
-	ImportTranscript(file, speech)
 	val link = if (video) produceState("", file) {
 		value = withContext(Dispatchers.IO) {
 			try { file.readText() } catch (_: IOException) { "" }
 		}
 	}.value else ""
 	if (link.isNotEmpty()) Text(link)
-	val saved by produceState(SavedTranscript(""), file, speech.revision) {
+	// Null until the first read, so Import doesn't flash up on a recording that already has a transcript.
+	val loaded by produceState<SavedTranscript?>(null, file, speech.revision) {
 		value = withContext(Dispatchers.IO) { loadSavedTranscript(file) }
 	}
+	val saved = loaded ?: SavedTranscript("")
+	// Importing only makes sense while there is nothing to replace.
+	if (loaded?.text?.isBlank() == true) ImportTranscript(file, speech)
 	if (!video && offline.installed) TextButton(enabled = !speech.busy && !offline.busy, onClick = {
 		if (saved.text.isBlank()) speech.recognize(file, offline) else offlineConfirm = true
 	}) { Text(stringResource(R.string.offline_asr)) }
+	// Both ways to transcribe sit together, with their progress and Cancel right under them.
+	val canSend = !speech.busy && if (video) !speech.custom && speech.key.isNotBlank() && link.isNotBlank() else speech.valid()
+	TextButton(onClick = { confirm = true }, enabled = canSend) { Text(stringResource(R.string.upload)) }
+	TranscriptionProgress(speech)
 	if (offlineConfirm) AlertDialog(onDismissRequest = { offlineConfirm = false }, text = { Text(stringResource(R.string.replace_transcript)) },
 		confirmButton = { TextButton(onClick = { offlineConfirm = false; speech.recognize(file, offline) }) { Text(stringResource(R.string.offline_asr)) } },
 		dismissButton = { TextButton(onClick = { offlineConfirm = false }) { Text(stringResource(R.string.cancel)) } })
@@ -157,18 +187,18 @@ internal fun TranscriptionRow(file: File, recordedAt: String, speech: SpeechConn
 				dismissButton = { TextButton(onClick = { edit = false }) { Text(stringResource(R.string.cancel)) } })
 		}
 		saved.receipt?.let { receipt ->
-			Text(stringResource(R.string.receipt_model, receipt.model), style = MaterialTheme.typography.labelLarge)
-			if (receipt.unusual.isNotBlank()) Text(stringResource(R.string.ai_unusual, receipt.unusual))
-			if (receipt.settings.isNotBlank()) Text(receipt.settings)
-			receipt.provider?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-			receipt.requests?.let { Text(stringResource(R.string.receipt_requests, it), style = MaterialTheme.typography.bodySmall) }
-			receipt.totalTokens?.let { Text(stringResource(R.string.receipt_tokens, it), style = MaterialTheme.typography.bodySmall) }
+			// Receipt details are small secondary notes under Edit, not headings.
+			StatusNote(stringResource(R.string.receipt_model, receipt.model))
+			if (receipt.unusual.isNotBlank()) StatusNote(stringResource(R.string.ai_unusual, receipt.unusual))
+			if (receipt.settings.isNotBlank()) StatusNote(receipt.settings)
+			receipt.provider?.let { StatusNote(it) }
+			receipt.requests?.let { StatusNote(stringResource(R.string.receipt_requests, it)) }
+			receipt.totalTokens?.let { StatusNote(stringResource(R.string.receipt_tokens, it)) }
 			val timing by produceState(emptyList<TimedText>(), file, saved.text) { value = withContext(Dispatchers.IO) { readTiming(file) } }
 			val audioHours = timing.maxOfOrNull { it.end }?.div(3600.0)
-			if (audioHours != null && audioHours > 0 && receipt.costUsd != null) Text(stringResource(R.string.ai_hour_cost, receipt.costUsd.toDouble() / audioHours))
+			if (audioHours != null && audioHours > 0 && receipt.costUsd != null) StatusNote(stringResource(R.string.ai_hour_cost, receipt.costUsd.toDouble() / audioHours))
 			val fee = receipt.costUsd?.let { stringResource(R.string.receipt_fee, it) } ?: stringResource(R.string.receipt_no_fee)
-			Text(stringResource(R.string.receipt_time, receipt.elapsedMs / 1000.0) + " · " + fee,
-				style = MaterialTheme.typography.bodySmall)
+			StatusNote(stringResource(R.string.receipt_time, receipt.elapsedMs / 1000.0) + " · " + fee)
 		}
 		if (showText) SelectionContainer { Text(saved.text) }
 		TranscriptDocuments(file, saved.text)
@@ -179,8 +209,6 @@ internal fun TranscriptionRow(file: File, recordedAt: String, speech: SpeechConn
 		TranscriptChat(file, saved.text, speech)
 		key(saved.text) { SummaryAction(local, file, saved.text) }
 	}
-	val canSend = !speech.busy && if (video) !speech.custom && speech.key.isNotBlank() && link.isNotBlank() else speech.valid()
-	TextButton(onClick = { confirm = true }, enabled = canSend) { Text(stringResource(R.string.upload)) }
 	if (!confirm) return
 	var videoModel by remember { mutableStateOf("google/gemini-2.5-flash") }
 	var timestamps by remember { mutableStateOf(false) }

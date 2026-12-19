@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="transcription_failed">文字起こしに失敗しました</string>
+	<string name="transcription_stopped">文字起こしを中止しました</string>
+	<string name="transcription_stopping">停止しています…</string>
+	<string name="transcription_stopping_hint">停止しています。今回の結果は保存されません。端末上のモデルは処理中の短い区間を終えてから止まります。</string>
+	<string name="transcript_source_device">端末上で文字起こし</string>
+	<string name="transcript_source_cloud">クラウドで文字起こし</string>
+	<string name="transcript_source_live_device">録音中の端末ライブ字幕</string>
+	<string name="transcript_source_live_cloud">録音中のクラウドライブ字幕</string>
+	<string name="transcript_source_unknown">読み込みまたは編集した文字起こし</string>
+</resources>

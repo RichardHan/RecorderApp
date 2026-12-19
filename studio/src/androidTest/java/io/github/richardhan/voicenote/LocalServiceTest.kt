@@ -325,6 +325,28 @@ class LocalServiceTest {
 		assertEquals(401, speech.httpStatus)
 		assertEquals(1, readMessages(chatFile(audio, readTranscript(audio))).length())
 	}
+	@Test fun cancelEndsACloudTranscriptionWaitingOnTheServerAndSavesNothing() = runBlocking {
+		val speech = SpeechConnection(app, open)
+		speech.key = "local-test-token"
+		// The server reads the request and never replies, so only closing the connection ends the wait.
+		// It also stops waiting as soon as the app closes the socket, which lets shutdown() finish.
+		server.enqueue(MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.NO_RESPONSE))
+		withContext(Dispatchers.Main) { speech.transcribe(audio, false) }
+		nextRequest()
+		val pressed = System.nanoTime()
+		withContext(Dispatchers.Main) {
+			speech.cancel()
+			assertTrue(speech.stopping)
+		}
+		withTimeout(5000) { while (withContext(Dispatchers.Main) { speech.busy }) delay(25) }
+		assertTrue((System.nanoTime() - pressed) / 1_000_000 < 5000)
+		withContext(Dispatchers.Main) {
+			assertFalse(speech.stopping)
+			assertEquals("A stop is not reported as a failure", 0, speech.error)
+		}
+		assertEquals("", readTranscript(audio))
+		assertFalse(File(audio.parentFile, audio.name + ".usage").exists())
+	}
 	@Test fun meetingToolsSendOnlyTextAndKeepValidatedResultsPerRecording() = runBlocking {
 		val text = "Plan agreed.\nSend the draft."
 		val segments = org.json.JSONArray("""[{"start":0,"end":2,"text":"Plan agreed."},{"start":5,"end":8,"text":"Send the draft."}]""")

@@ -59,6 +59,8 @@ internal data class ModelEntry(val id: String, val label: String, val base: Stri
 					val phrases = mutableListOf<String>()
 					var index = 0
 					while (index < pcm.size) {
+						// Vosk works in small steps, so Cancel can stop it between them.
+						currentStop.get()?.check()
 						val part = pcm.copyOfRange(index, minOf(index + 4000, pcm.size))
 						if (speech.acceptWaveForm(part, part.size)) phrases.add(JSONObject(speech.result).optString("text"))
 						index += part.size
