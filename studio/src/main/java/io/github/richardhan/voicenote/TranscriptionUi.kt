@@ -154,16 +154,19 @@ internal fun TranscriptionRow(file: File, recordedAt: String, speech: SpeechConn
 	var offlineConfirm by remember { mutableStateOf(false) }
 	var edit by remember { mutableStateOf(false) }
 	val video = file.extension == "youtube"
-	ImportTranscript(file, speech)
 	val link = if (video) produceState("", file) {
 		value = withContext(Dispatchers.IO) {
 			try { file.readText() } catch (_: IOException) { "" }
 		}
 	}.value else ""
 	if (link.isNotEmpty()) Text(link)
-	val saved by produceState(SavedTranscript(""), file, speech.revision) {
+	// Null until the first read, so Import doesn't flash up on a recording that already has a transcript.
+	val loaded by produceState<SavedTranscript?>(null, file, speech.revision) {
 		value = withContext(Dispatchers.IO) { loadSavedTranscript(file) }
 	}
+	val saved = loaded ?: SavedTranscript("")
+	// Importing only makes sense while there is nothing to replace.
+	if (loaded?.text?.isBlank() == true) ImportTranscript(file, speech)
 	if (!video && offline.installed) TextButton(enabled = !speech.busy && !offline.busy, onClick = {
 		if (saved.text.isBlank()) speech.recognize(file, offline) else offlineConfirm = true
 	}) { Text(stringResource(R.string.offline_asr)) }
