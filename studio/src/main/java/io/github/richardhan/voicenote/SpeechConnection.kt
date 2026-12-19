@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asContextElement
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -45,10 +46,16 @@ class SpeechConnection internal constructor(
 		private set
 	var revision by mutableIntStateOf(0)
 		private set
+	/** True from the moment the user presses Cancel until the running work has actually ended. */
+	var stopping by mutableStateOf(false)
+		private set
 
-	internal fun recognize(file: File, models: OfflineSpeechModels) = request {
-		withContext(Dispatchers.IO) { models.recognize(file) }
-		revision++
+	internal fun recognize(file: File, models: OfflineSpeechModels) {
+		val label = models.selected.label
+		request(TranscriptionNotice(file, TranscriptSource(TranscriptOrigin.Device, label))) {
+			withContext(Dispatchers.IO) { models.recognize(file) }
+			revision++
+		}
 	}
 
 	internal fun edit(file: File, text: String) = request {
@@ -142,7 +149,16 @@ class SpeechConnection internal constructor(
 	internal var summaryNotes by mutableStateOf(false)
 	internal var defaultCloud by mutableStateOf(false)
 	private var running: kotlinx.coroutines.Job? = null
-	fun cancel() { running?.cancel() }
+	private var stop: StopSignal? = null
+	/** Stops the running request now: closes any blocked upload or download and discards its result. */
+	fun cancel() {
+		val job = running ?: return
+		if (!busy || stopping || !job.isActive) return
+		stopping = true
+		job.cancel()
+		// Closing a connection can touch the network, so keep it off the main thread.
+		stop?.let { signal -> Thread({ signal.stop() }, "studio-stop").start() }
+	}
 
 
 	var savedProfile by mutableStateOf("")
@@ -397,17 +413,34 @@ class SpeechConnection internal constructor(
 	internal fun canSave() = (valid() || (separateText && canAnalyze())) && (!separateText || canAnalyze())
 	fun valid(): Boolean = endpoint() != null && model.isNotBlank() && key.isNotBlank()
 
-	private fun request(block: suspend () -> Unit) {
+	private fun request(notice: TranscriptionNotice? = null, block: suspend () -> Unit) {
 		if (busy) return
 		busy = true
+		stopping = false
 		error = 0
-		running = viewModelScope.launch {
-			try { block() }
-			catch (e: CancellationException) { throw e }
-			catch (_: LinkageError) { error = R.string.offline_error }
-			catch (e: HttpFailure) { httpStatus = e.code; error = R.string.http_error }
-			catch (_: Exception) { error = R.string.failed }
-			finally { busy = false }
+		val signal = StopSignal()
+		stop = signal
+		running = viewModelScope.launch(currentStop.asContextElement(signal)) {
+			var outcome = TranscriptionOutcome.Failed
+			try { block(); outcome = TranscriptionOutcome.Done }
+			catch (e: CancellationException) { outcome = TranscriptionOutcome.Stopped; throw e }
+			catch (e: Throwable) {
+				// A connection closed by Cancel fails with an I/O error; that is a stop, not a failure.
+				if (signal.stopped) outcome = TranscriptionOutcome.Stopped
+				else when (e) {
+					is LinkageError -> error = R.string.offline_error
+					is HttpFailure -> { httpStatus = e.code; error = R.string.http_error }
+					is Exception -> error = R.string.failed
+					else -> throw e
+				}
+			}
+			finally {
+				if (signal.stopped) outcome = TranscriptionOutcome.Stopped
+				busy = false
+				stopping = false
+				if (stop === signal) stop = null
+				notice?.let { runCatching { notifyTranscription(getApplication(), it, outcome) } }
+			}
 		}
 	}
 
@@ -422,7 +455,7 @@ class SpeechConnection internal constructor(
 	internal fun youtube(file: File, link: String, chosen: String) {
 		val token = key.trim()
 		if (custom || token.isEmpty() || chosen.isBlank()) { error = R.string.invalid; return }
-		request {
+		request(TranscriptionNotice(file, TranscriptSource(TranscriptOrigin.Cloud, chosen, java.net.URI(OPEN_ROUTER).host))) {
 			withContext(Dispatchers.IO) {
 				val content = org.json.JSONArray()
 					.put(JSONObject().put("type", "input_text").put("text", "Transcribe all speech verbatim in its original languages. Return only the transcript."))
@@ -436,6 +469,7 @@ class SpeechConnection internal constructor(
 					conn.setRequestProperty("Content-Type", "application/json")
 					conn.outputStream.use { it.write(payload) }
 				}
+				kotlinx.coroutines.currentCoroutineContext().ensureActive()
 				saveVideoTranscription(file, response.body, chosen, SystemClock.elapsedRealtime() - started)
 			}
 			revision++
@@ -444,7 +478,7 @@ class SpeechConnection internal constructor(
 
 	fun transcribe(file: File, timestamps: Boolean) {
 		if (!valid()) { error = R.string.invalid; return }
-		request {
+		request(TranscriptionNotice(file, TranscriptSource(TranscriptOrigin.Cloud, model.trim(), endpoint()?.host))) {
 			withContext(Dispatchers.IO) { transcribeNow(file, timestamps) }
 			revision++
 		}
@@ -493,6 +527,9 @@ class SpeechConnection internal constructor(
 		val cost = gatewayCost ?: reply.body.costUsd()
 		val text = requireNotNull(reply.body.opt("text") as? String)
 		val segments = if (timestamps) reply.body.optJSONArray("segments") else null
+		// A reply that arrives after Cancel is discarded, so a stopped request never leaves a transcript.
+		kotlinx.coroutines.currentCoroutineContext().ensureActive()
+		currentStop.get()?.check()
 		saveTranscription(file, text, TranscriptionReceipt(chosen, elapsedMs, cost,
 			reply.body.optJSONObject("usage")?.optLong("total_tokens", -1)?.takeIf { it >= 0 }, 1, server.host), segments)
 	}
@@ -545,6 +582,8 @@ class SpeechConnection internal constructor(
 
 	private fun exchange(url: String, token: String, billingModel: String = "", address: String = "", send: (HttpsURLConnection) -> Unit = {}): SpeechResponse {
 		val connection = open(URI(url).toURL())
+		// Cancel closes this connection, which ends a blocked upload or read at once.
+		val abort = try { currentStop.get()?.onStop { connection.disconnect() } } catch (e: CancellationException) { connection.disconnect(); throw e }
 		try {
 			connection.instanceFollowRedirects = false
 			connection.connectTimeout = 15000
@@ -559,7 +598,7 @@ class SpeechConnection internal constructor(
 				MonthlyUsage(getApplication()).record(body, fee, model = billingModel, inputRate = prices.getString(rate,"").orEmpty(), outputRate = prices.getString("$rate/out","").orEmpty())
 			}
 			return SpeechResponse(body, fee)
-		} finally { connection.disconnect() }
+		} finally { abort?.close(); connection.disconnect() }
 	}
 }
 internal fun transcriptFile(file: File) = File(file.parentFile, file.nameWithoutExtension + ".txt")

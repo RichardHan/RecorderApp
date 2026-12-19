@@ -191,7 +191,7 @@ private fun Studio(
 			if (library.message != 0) Text(stringResource(library.message), Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.error)
 			if (speech.busy) Row(verticalAlignment = Alignment.CenterVertically) {
 				LinearProgressIndicator(Modifier.weight(1f))
-				TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) }
+				CancelRunning(speech)
 			}
 			Box(Modifier.fillMaxWidth().weight(1f)) {
 				pageState.SaveableStateProvider(tab.name) {

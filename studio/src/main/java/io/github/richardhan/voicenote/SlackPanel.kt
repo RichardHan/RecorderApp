@@ -104,9 +104,9 @@ internal fun SlackShare(file: File, transcript: String) {
 	if (!enabled) return
 	TextButton(onClick = { confirm = true }) { Text(stringResource(R.string.slack_send)) }
 	when (library.catalog.value(file, "slack")) {
-		"sent" -> Text(stringResource(R.string.slack_sent))
-		"pending" -> Text(stringResource(R.string.slack_pending))
-		"unconfirmed" -> Text(stringResource(R.string.slack_unconfirmed))
+		"sent" -> StatusNote(stringResource(R.string.slack_sent))
+		"pending" -> StatusNote(stringResource(R.string.slack_pending))
+		"unconfirmed" -> StatusNote(stringResource(R.string.slack_unconfirmed))
 	}
 	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, text = { Text(stringResource(R.string.slack_confirm)) }, confirmButton = {
 		TextButton(onClick = {
