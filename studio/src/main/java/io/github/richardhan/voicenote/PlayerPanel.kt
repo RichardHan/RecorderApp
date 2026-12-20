@@ -34,7 +34,7 @@ internal fun swipedPage(page: RecordingPage, dragPx: Float, thresholdPx: Float):
 /** Centered "錄音 | 逐字稿 | AI" switch at the top of a recording, styled like a music player's song/lyrics header. */
 @Composable
 internal fun RecordingPageSwitch(page: RecordingPage, select: (RecordingPage) -> Unit) {
-	CenteredTextTabs(RecordingPage.entries, page, { stringResource(it.label) }, Modifier.fillMaxWidth(), select)
+	CenteredTextTabs(RecordingPage.entries, page, { stringResource(it.label) }, Modifier.fillMaxWidth(), select = select)
 }
 
 /** Music-player style playback for one recording: cover, waveform, ±10 s around the seek bar and a large play/pause button. */
