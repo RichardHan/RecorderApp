@@ -18,4 +18,12 @@ class PlayerPanelTest {
 		assertEquals(RecordingPage.Ai, swipedPage(RecordingPage.Ai, -200f, 100f))
 		assertEquals(RecordingPage.Transcript, swipedPage(RecordingPage.Transcript, -50f, 100f))
 	}
+
+	@Test fun mainTabsSwipeTheSameWay() {
+		val tabs = listOf("record", "recordings", "settings")
+		assertEquals("recordings", swipedEntry(tabs, "record", -200f, 100f))
+		assertEquals("record", swipedEntry(tabs, "recordings", 200f, 100f))
+		assertEquals("settings", swipedEntry(tabs, "settings", -200f, 100f))
+		assertEquals("missing", swipedEntry(tabs, "missing", -200f, 100f))
+	}
 }

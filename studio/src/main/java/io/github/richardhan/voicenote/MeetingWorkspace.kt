@@ -61,7 +61,7 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 	val revision = speech.revision + library.transcriptRevision
 	Surface(Modifier.fillMaxSize()) {
 		val swipeThreshold = with(LocalDensity.current) { 96.dp.toPx() }
-		LazyColumn(Modifier.safeDrawingPadding().pointerInput(file?.name) {
+		LazyColumn(Modifier.playerScreen(playerBackdrop()).safeDrawingPadding().pointerInput(file?.name) {
 			var dragged = 0f
 			detectHorizontalDragGestures(onDragStart = { dragged = 0f }, onDragEnd = { page = swipedPage(page, dragged, swipeThreshold) }) { change, amount ->
 				change.consume()

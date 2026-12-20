@@ -2,7 +2,6 @@ package io.github.richardhan.voicenote
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -10,12 +9,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,27 +28,13 @@ internal fun skipTarget(position: Long, delta: Long, duration: Int): Long =
 	(position + delta).coerceIn(0L, duration.coerceAtLeast(0).toLong())
 
 /** The page after a horizontal swipe on the recording screen: left goes to the next page, right to the previous one. */
-internal fun swipedPage(page: RecordingPage, dragPx: Float, thresholdPx: Float): RecordingPage = when {
-	dragPx <= -thresholdPx -> RecordingPage.entries.getOrElse(page.ordinal + 1) { page }
-	dragPx >= thresholdPx -> RecordingPage.entries.getOrElse(page.ordinal - 1) { page }
-	else -> page
-}
+internal fun swipedPage(page: RecordingPage, dragPx: Float, thresholdPx: Float): RecordingPage =
+	swipedEntry(RecordingPage.entries, page, dragPx, thresholdPx)
 
 /** Centered "錄音 | 逐字稿 | AI" switch at the top of a recording, styled like a music player's song/lyrics header. */
 @Composable
 internal fun RecordingPageSwitch(page: RecordingPage, select: (RecordingPage) -> Unit) {
-	Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-		for ((index, entry) in RecordingPage.entries.withIndex()) {
-			if (index > 0) VerticalDivider(Modifier.padding(vertical = 14.dp), thickness = 1.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-			val selected = entry == page
-			Box(Modifier.heightIn(min = 48.dp).selectable(selected, role = Role.Tab, onClick = { select(entry) }).padding(horizontal = 18.dp),
-				contentAlignment = Alignment.Center) {
-				Text(stringResource(entry.label), style = MaterialTheme.typography.titleLarge,
-					fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-					color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
-			}
-		}
-	}
+	CenteredTextTabs(RecordingPage.entries, page, { stringResource(it.label) }, Modifier.fillMaxWidth(), select)
 }
 
 /** Music-player style playback for one recording: cover, waveform, ±10 s around the seek bar and a large play/pause button. */
@@ -93,10 +76,7 @@ internal fun PlayerPanel(library: RecordingLibrary, file: File) {
 				library.seekPlayback(skipTarget(library.playbackPosition(), PLAYER_SKIP_MS, duration))
 			}
 		}
-		Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
-			Text(formatClipTime(shown.toInt()) + " / " + formatClipTime(duration), Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
-				style = MaterialTheme.typography.labelLarge)
-		}
+		PlayerPill(formatClipTime(shown.toInt()) + " / " + formatClipTime(duration))
 		Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
 			Box(Modifier.width(72.dp), contentAlignment = Alignment.Center) { PlaybackSpeedMenu(library) }
 			FilledIconButton(onClick = { if (playing) library.pausePlayback(!library.playbackPaused) else context.playRecording(file) },
@@ -120,17 +100,16 @@ internal fun PlayerPanel(library: RecordingLibrary, file: File) {
 
 @Composable
 private fun PlayerCover(active: Boolean) {
-	val colors = MaterialTheme.colorScheme
 	Box(Modifier.widthIn(max = 300.dp).fillMaxWidth(0.72f).aspectRatio(1f).clip(RoundedCornerShape(28.dp))
-		.background(Brush.linearGradient(listOf(colors.primary, colors.tertiary, colors.secondaryContainer))),
+		.background(coverBrush()),
 		contentAlignment = Alignment.Center) {
 		Icon(painterResource(R.drawable.ic_microphone), null, Modifier.size(88.dp),
-			tint = colors.onPrimary.copy(alpha = if (active) 0.95f else 0.7f))
+			tint = coverInk().copy(alpha = if (active) 0.95f else 0.7f))
 	}
 }
 
 @Composable
-private fun SkipButton(forward: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun SkipButton(forward: Boolean, enabled: Boolean, onClick: () -> Unit) {
 	IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(52.dp)) {
 		Box(contentAlignment = Alignment.Center) {
 			Icon(painterResource(R.drawable.ic_replay), stringResource(if (forward) R.string.skip_forward_10 else R.string.skip_back_10),

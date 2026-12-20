@@ -3,9 +3,15 @@ package io.github.richardhan.voicenote
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
+/** Compact player under a playing row in the recordings list, in the same style as the recording screen. */
 @Composable
 internal fun PlaybackControls(library: RecordingLibrary) {
 	val position by produceState(0L, library.playingFile, library.playbackPaused, library.seekRevision) {
@@ -16,14 +22,22 @@ internal fun PlaybackControls(library: RecordingLibrary) {
 	}
 	var drag by remember { mutableStateOf<Float?>(null) }
 	val duration = library.playbackDuration
-	library.playingFile?.let { PlaybackWaveform(it, duration, position) }
-	Text(formatClipTime(position.toInt()) + " / " + formatClipTime(duration))
-	Slider(value = drag ?: position.toFloat().coerceIn(0f, duration.toFloat()), valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
-		enabled = duration > 0, onValueChange = { drag = it }, onValueChangeFinished = { drag?.let { library.seekPlayback(it.toLong()) }; drag = null })
-	FlowRow {
-		TextButton(onClick = { library.pausePlayback(!library.playbackPaused) }) { Text(stringResource(if (library.playbackPaused) R.string.play else R.string.pause_playback)) }
-		TextButton(onClick = { library.seekPlayback(library.playbackPosition() - 1000) }) { Text("−1 s") }
-		TextButton(onClick = { library.seekPlayback(library.playbackPosition() + 1000) }) { Text("+1 s") }
+	val shown = drag?.toLong() ?: position
+	val running = !library.playbackPaused
+	library.playingFile?.let { PlaybackWaveform(it, duration, shown) }
+	Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+		SkipButton(forward = false, enabled = duration > 0) { library.seekPlayback(skipTarget(library.playbackPosition(), -PLAYER_SKIP_MS, duration)) }
+		Slider(value = shown.toFloat().coerceIn(0f, duration.toFloat()), onValueChange = { drag = it }, modifier = Modifier.weight(1f),
+			enabled = duration > 0, valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
+			onValueChangeFinished = { drag?.let { library.seekPlayback(it.toLong()) }; drag = null })
+		SkipButton(forward = true, enabled = duration > 0) { library.seekPlayback(skipTarget(library.playbackPosition(), PLAYER_SKIP_MS, duration)) }
+	}
+	Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+		PlayerPill(formatClipTime(shown.toInt()) + " / " + formatClipTime(duration))
+		FilledIconButton(onClick = { library.pausePlayback(running) }, modifier = Modifier.size(56.dp), shape = CircleShape) {
+			Icon(painterResource(if (running) R.drawable.ic_pause else R.drawable.ic_play),
+				stringResource(if (running) R.string.pause_playback else R.string.play), Modifier.size(28.dp))
+		}
 		PlaybackSpeedMenu(library)
 	}
 	StudioToggle(label = stringResource(R.string.play_mute), checked = library.muted, onCheckedChange = { library.mute(it) })
