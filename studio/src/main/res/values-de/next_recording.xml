@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="next_recording_only">Änderungen hier gelten nur für die nächste Aufnahme. Danach gelten wieder die Standards aus den Einstellungen.</string>
+	<string name="next_recording_reset">Auf Standard zurücksetzen</string>
+	<string name="live_captions_default">Standard: Live-Untertitel während der Aufnahme erlauben</string>
+</resources>

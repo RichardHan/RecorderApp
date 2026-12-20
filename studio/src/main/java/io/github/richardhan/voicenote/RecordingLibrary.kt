@@ -58,6 +58,10 @@ class RecordingLibrary(internal val app: Application) {
 	internal var liveReady by mutableStateOf(settings.getBoolean("ready", false))
 		private set
 	internal fun readyForLive(on: Boolean) { liveReady = on; settings.edit().putBoolean("ready", on).apply() }
+	/** One-recording overrides from the recording options sheet; the Settings defaults stay as they are. */
+	internal val next = NextRecordingOverrides()
+	/** Whether the next recording records 16 kHz WAV so live captions can be switched on during it. */
+	internal val liveReadyNext get() = next.liveReady(liveReady)
 	internal var localCaptions by mutableStateOf(false)
 		private set
 	internal var cloudCaptions by mutableStateOf(false)
@@ -406,13 +410,14 @@ class RecordingLibrary(internal val app: Application) {
 			val cloud = cloudProfile?.takeUnless { localOnly }?.let {
 				SpeechConnection(app).takeIf { saved -> saved.valid() && saved.protocol != SpeechProtocol.Multipart && saved.profileId() == it }
 			}
-			if (liveReady || cloud != null || (liveEnabled && models.installed)) {
+			if (liveReadyNext || cloud != null || (liveEnabled && models.installed)) {
 				val target = File(directory, requireNotNull(captureTarget).nameWithoutExtension + ".wav")
 				captureTarget = target
 				val live = LiveCapture(file)
 				liveCapture = live
 				live.start(input)
 				started = SystemClock.elapsedRealtime()
+				next.consume()
 				message = 0
 				captureLocation = if (tagLocation) app.lastRecordingLocation() else null
 				recognizing.add(target)
@@ -471,6 +476,7 @@ class RecordingLibrary(internal val app: Application) {
 			if (liveSlackGeneration != null) setSessionSlack(true)
 			postLive(requireNotNull(captureTarget), app.getString(R.string.active), liveSlackGeneration)
 			started = SystemClock.elapsedRealtime()
+			next.consume()
 			message = 0
 		} catch (_: Exception) {
 			release()

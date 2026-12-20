@@ -52,7 +52,8 @@ class StudioActivity : ComponentActivity() {
 		setContent {
 			StudioTheme { appearance, choose ->
 				var approveCloud by rememberSaveable { mutableStateOf(false) }
-				var liveCloud by rememberSaveable(speech.defaultCloud) { mutableStateOf(speech.defaultCloud) }
+				// The options-sheet switch only changes the next recording; Settings keeps the default.
+				val liveCloud = library.next.cloud(speech.defaultCloud)
 				var localOnly by rememberSaveable { mutableStateOf(false) }
 				var approvedCloud by rememberSaveable { mutableStateOf<String?>(null) }
 				val canLiveCloud = speech.protocol != SpeechProtocol.Multipart && speech.hasSavedConnection && speech.savedProfile == speech.profileId()
@@ -102,7 +103,7 @@ class StudioActivity : ComponentActivity() {
 				}
 				if (sharedSources.isNotEmpty()) key(sharedSources) { SharedImportDialog(sharedSources, library) { sharedSources = emptyList() } }
 				Studio(library, speech, local, speakers, offline, drive, if (canLiveCloud) ({
-					StudioToggle(label = stringResource(R.string.live_cloud), checked = liveCloud, onCheckedChange = { liveCloud = it })
+					StudioToggle(label = stringResource(R.string.live_cloud), checked = liveCloud, onCheckedChange = { library.next.setCloud(it, speech.defaultCloud) })
 				}) else null, destination, { destination = null }, appearanceButton = { StudioAppearanceButton(appearance, choose) }) {
 					if (library.started != 0L) controlCapture(CaptureAction.FINISH) else startSession()
 				}

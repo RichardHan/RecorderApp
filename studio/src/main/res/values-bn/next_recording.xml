@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="next_recording_only">এখানের পরিবর্তন শুধু পরের রেকর্ডিংয়ে প্রযোজ্য। রেকর্ডিং শুরু হলে সেটিংসের ডিফল্ট ফিরে আসে।</string>
+	<string name="next_recording_reset">ডিফল্টে ফিরুন</string>
+	<string name="live_captions_default">ডিফল্ট: রেকর্ডিংয়ের সময় লাইভ ক্যাপশন চালু-বন্ধ করা যাবে</string>
+</resources>
