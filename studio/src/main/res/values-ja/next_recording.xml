@@ -3,4 +3,5 @@
 	<string name="next_recording_only">ここでの切り替えは次の録音だけに適用されます。録音を開始すると設定のデフォルトに戻ります。</string>
 	<string name="next_recording_reset">デフォルトに戻す</string>
 	<string name="live_captions_default">デフォルト：録音中にライブ字幕を切り替え可能</string>
+	<string name="next_recording_badge">次の録音は一時的なオプションを使います</string>
 </resources>

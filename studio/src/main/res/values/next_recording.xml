@@ -3,4 +3,5 @@
 	<string name="next_recording_only">Changes here apply to the next recording only. After it starts, the Settings defaults return.</string>
 	<string name="next_recording_reset">Reset to defaults</string>
 	<string name="live_captions_default">Default: allow live captions during recording</string>
+	<string name="next_recording_badge">The next recording uses one-time options</string>
 </resources>

@@ -3,4 +3,5 @@
 	<string name="next_recording_only">Estos cambios solo se aplican a la próxima grabación. Al empezar, vuelven los valores predeterminados de Ajustes.</string>
 	<string name="next_recording_reset">Restablecer valores predeterminados</string>
 	<string name="live_captions_default">Predeterminado: permitir subtítulos en vivo durante la grabación</string>
+	<string name="next_recording_badge">La próxima grabación usa opciones puntuales</string>
 </resources>
