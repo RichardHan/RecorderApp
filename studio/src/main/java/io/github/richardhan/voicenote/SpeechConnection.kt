@@ -339,6 +339,14 @@ class SpeechConnection internal constructor(
 		revision++
 	}
 
+	/** Highlights and to-dos in one request; saved as the Summary and Actions results. */
+	internal fun generateDigest(file: File, transcript: String, language: String, mask: Boolean, label: String) = request {
+		require(canAnalyze())
+		val complete = textClient()
+		withContext(Dispatchers.IO) { writeDigest(file, transcript, complete, language, mask, label) }
+		revision++
+	}
+
 	internal fun followUp(file: File, transcript: String, materials: String, instructions: String) = request {
 		require(canAnalyze() && materials.isNotBlank())
 		withContext(Dispatchers.IO) {

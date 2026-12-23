@@ -203,6 +203,8 @@ class RecordingLibrary(internal val app: Application) {
 	private var startCharging = false
 	private fun battery() = app.getSystemService(android.os.BatteryManager::class.java)
 	private var captureLocation: android.location.Location? = null
+	/** The options-sheet quick switch turned cloud AI off for this one recording. */
+	private var captureQuickAiOff = false
 
 	internal fun contextOption(key: String, enabled: Boolean) {
 		when (key) {
@@ -397,6 +399,7 @@ class RecordingLibrary(internal val app: Application) {
 			val file = File.createTempFile("capture-", ".part", directory)
 			pending = file
 			this.localOnly = localOnly
+			captureQuickAiOff = next.cloud == false
 			startContext = if (collectContext) app.recordingSnapshot() else ""
 			startBattery = battery()?.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
 			startCharging = battery()?.isCharging == true
@@ -553,6 +556,7 @@ class RecordingLibrary(internal val app: Application) {
 				"battery" to battery?.takeIf { it in 0..100 }?.toString().orEmpty(),
 				"freeMiB" to (directory.usableSpace / 1048576).toString())
 			captureLocation?.let { catalog.update(saved, "location" to "${it.latitude}, ${it.longitude}") }
+			if (captureQuickAiOff) catalog.update(saved, "quickAi" to "off")
 			if (agenda.isNotBlank()) catalog.update(saved, "notes" to agenda)
 			if (highlights.isNotBlank()) catalog.update(saved, "highlights" to highlights)
 			updateAgenda("")

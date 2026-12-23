@@ -138,6 +138,7 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 							TranscriptionRow(file, library.catalog.title(file), speech, local, offline, showText = false)
 						}
 					} else {
+						RecordingDigestCard(file, transcript, speech, library)
 						MeetingEditor(file, transcript, speech, library)
 						TranscriptChat(file, transcript, speech)
 						SummaryAction(local, file, transcript)

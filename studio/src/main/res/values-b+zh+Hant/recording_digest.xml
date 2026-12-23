@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_title">重點和待辦</string>
+	<string name="digest_highlights">重點</string>
+	<string name="digest_todos">待辦</string>
+	<string name="digest_no_todos">這段錄音沒有找到待辦事項。</string>
+	<string name="digest_empty">可以從逐字稿產生重點和待辦，再一鍵分享出去。</string>
+	<string name="digest_ai_was_off">這段錄音錄製時關了 AI，所以沒有自動產生。還是可以在這裡手動產生。</string>
+	<string name="digest_generate">產生</string>
+	<string name="digest_regenerate">重新產生</string>
+	<string name="digest_share">分享</string>
+	<string name="digest_replaces">會取代目前的重點和待辦，之前的摘要會留在摘要版本紀錄裡。</string>
+	<string name="auto_digest">同時產生重點和待辦（%1$s）</string>
+</resources>

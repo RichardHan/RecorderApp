@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_title">Öne çıkanlar ve yapılacaklar</string>
+	<string name="digest_highlights">Öne çıkanlar</string>
+	<string name="digest_todos">Yapılacaklar</string>
+	<string name="digest_no_todos">Bu kayıtta yapılacak bir iş bulunamadı.</string>
+	<string name="digest_empty">Transkriptten öne çıkanları ve yapılacakları oluşturup tek dokunuşla paylaşın.</string>
+	<string name="digest_ai_was_off">Bu kayıt için yapay zekâ kapalıydı, bu yüzden otomatik bir şey oluşturulmadı. Yine de burada oluşturabilirsiniz.</string>
+	<string name="digest_generate">Oluştur</string>
+	<string name="digest_regenerate">Yeniden oluştur</string>
+	<string name="digest_share">Paylaş</string>
+	<string name="digest_replaces">Mevcut öne çıkanlar ve yapılacaklar değiştirilecek. Önceki özetler özet sürümlerinde kalır.</string>
+	<string name="auto_digest">Öne çıkanları ve yapılacakları da oluştur (%1$s)</string>
+</resources>
