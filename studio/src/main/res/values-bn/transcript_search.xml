@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<plurals name="search_match_count">
+		<item quantity="one">%1$dটি মিল</item>
+		<item quantity="other">%1$dটি মিল</item>
+	</plurals>
+	<string name="search_play_from">%1$s থেকে চালান</string>
+	<string name="search_show_all">সব %1$dটি মিল দেখুন</string>
+</resources>

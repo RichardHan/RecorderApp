@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<plurals name="search_match_count">
+		<item quantity="one">%1$d मिलान</item>
+		<item quantity="other">%1$d मिलान</item>
+	</plurals>
+	<string name="search_play_from">%1$s से चलाएं</string>
+	<string name="search_show_all">सभी %1$d मिलान देखें</string>
+</resources>
