@@ -88,6 +88,19 @@ class AutoTranscriptWorker(context: Context, params: WorkerParameters) : Corouti
 				// The transcript is done either way; the AI page offers to generate them by hand.
 				catch (_: Exception) {}
 			}
+			// Title, category and tags for the list, only where still empty, unless the quick switch turned AI off.
+			if (allowed() && prefs.getBoolean("labels", false) && speech.canAnalyze() && text.isNotBlank() &&
+				withContext(Dispatchers.Main) { library.catalog.value(file, "quickAi") != "off" && library.catalog.needsLabels(file) }) {
+				try {
+					val categories = withContext(Dispatchers.Main) {
+						library.catalog.categoryNames + library.files.map { library.catalog.value(it, "category") }
+					}
+					val labels = parseLabels(speech.textCompletion(labelInput(text, prefs.getBoolean("mask", false)), labelInstruction(categories.toSet())))
+					withContext(Dispatchers.Main) { if (file in library.files) library.catalog.applyLabels(file, labels) }
+				} catch (e: CancellationException) { throw e }
+				// Labels are a convenience; the transcript is done either way.
+				catch (_: Exception) {}
+			}
 			withContext(Dispatchers.Main) { library.catalog.update(file, "auto" to "done") }
 			if (prefs.getBoolean("notify", true) && (Build.VERSION.SDK_INT < 33 || app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)) {
 				val manager = app.getSystemService(NotificationManager::class.java)
@@ -118,6 +131,7 @@ internal fun AutoPanel(speech: SpeechConnection) {
 	var mask by remember { mutableStateOf(prefs.getBoolean("mask", false)) }
 	var title by remember { mutableStateOf(prefs.getBoolean("title", false)) }
 	var digest by remember { mutableStateOf(prefs.getBoolean("digest", false)) }
+	var labels by remember { mutableStateOf(prefs.getBoolean("labels", false)) }
 	var displayMode by remember { mutableStateOf(TitleDisplayMode.Append) }
 	StudioToggle(label = stringResource(R.string.auto_transcribe_switch), checked = enabled,
 		enabled = enabled || (speech.valid() && speech.hasSavedConnection && speech.savedProfile == speech.profileId()), onCheckedChange = { requested ->
@@ -133,6 +147,8 @@ internal fun AutoPanel(speech: SpeechConnection) {
 	// Already-on automatic transcription can add highlights and to-dos without being set up again.
 	if (enabled && speech.canAnalyze()) StudioToggle(label = stringResource(R.string.auto_digest, speech.chatModel), checked = digest,
 		detail = speech.textDestination, onCheckedChange = { digest = it; prefs.edit().putBoolean("digest", it).apply() })
+	if (enabled && speech.canAnalyze()) StudioToggle(label = stringResource(R.string.auto_labels, speech.chatModel), checked = labels,
+		detail = speech.textDestination, onCheckedChange = { labels = it; prefs.edit().putBoolean("labels", it).apply() })
 	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
 			Text(stringResource(R.string.auto_disclosure, speech.base, speech.model))
@@ -143,6 +159,7 @@ internal fun AutoPanel(speech: SpeechConnection) {
 				Text(speech.textDestination)
 				StudioToggle(label = stringResource(R.string.auto_summary, speech.chatModel), checked = summary, onCheckedChange = { summary = it; if (!summary) title = false })
 				StudioToggle(label = stringResource(R.string.auto_digest, speech.chatModel), checked = digest, onCheckedChange = { digest = it })
+				StudioToggle(label = stringResource(R.string.auto_labels, speech.chatModel), checked = labels, onCheckedChange = { labels = it })
 				StudioToggle(label = stringResource(R.string.mask_contacts), checked = mask, onCheckedChange = { mask = it })
 				StudioToggle(label = stringResource(R.string.auto_title, speech.chatModel), checked = title && summary, enabled = summary, onCheckedChange = {
 					title = it
@@ -155,7 +172,7 @@ internal fun AutoPanel(speech: SpeechConnection) {
 		val nameTitles = summary && title && speech.chatModel.isNotBlank()
 		prefs.edit().putString("consent", UUID.randomUUID().toString()).putString("profile", speech.profileId())
 			.putBoolean("notify", notify).putBoolean("mask", mask).putBoolean("wifi", wifi).putBoolean("summary", summary && speech.chatModel.isNotBlank()).putBoolean("title", nameTitles)
-			.putBoolean("digest", digest && speech.chatModel.isNotBlank()).apply()
+			.putBoolean("digest", digest && speech.chatModel.isNotBlank()).putBoolean("labels", labels && speech.chatModel.isNotBlank()).apply()
 		if (nameTitles) catalog.updateTitleMode(displayMode)
 		enabled = true; confirm = false
 	}) { Text(stringResource(R.string.auto_on)) } }, dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })

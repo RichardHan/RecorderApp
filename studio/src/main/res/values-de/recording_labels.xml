@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="auto_labels">Jede Aufnahme auch benennen, einordnen und taggen (%1$s)</string>
+	<string name="recording_tags">Tags</string>
+	<string name="recording_tags_hint">Durch Kommas trennen</string>
+</resources>

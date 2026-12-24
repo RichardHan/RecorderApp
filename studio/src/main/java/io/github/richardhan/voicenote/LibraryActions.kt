@@ -99,6 +99,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 	var title by rememberSaveable { mutableStateOf(catalog.value(file, "title")) }
 	var category by rememberSaveable { mutableStateOf(catalog.value(file, "category")) }
 	var notes by rememberSaveable { mutableStateOf(catalog.value(file, "notes")) }
+	var tags by rememberSaveable { mutableStateOf(catalog.tags(file).joinToString(", ")) }
 	var label by rememberSaveable { mutableStateOf("") }
 	val markers = catalog.markers(file)
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(catalog.title(file)) }, text = {
@@ -130,6 +131,8 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 					}
 				}
 			}
+			OutlinedTextField(tags, { tags = it }, singleLine = true, label = { Text(stringResource(R.string.recording_tags)) },
+				supportingText = { Text(stringResource(R.string.recording_tags_hint)) })
 			OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.notes)) })
 			val favorite = catalog.value(file, "favorite").isNotEmpty()
 			FilterChip(selected = favorite, onClick = { catalog.update(file, "favorite" to if (favorite) "" else "1"); context.refreshWidgets() }, label = { Text(stringResource(R.string.favorites)) })
@@ -171,7 +174,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 			DriveAction(library, file)
 		}
 	}, confirmButton = {
-		TextButton(onClick = { catalog.update(file, "title" to title.trim(), "category" to category.trim(), "notes" to notes); library.refresh(); open = false }) {
+		TextButton(onClick = { catalog.update(file, "title" to title.trim(), "category" to category.trim(), "tags" to joinTags(splitTags(tags)), "notes" to notes); library.refresh(); open = false }) {
 			Text(stringResource(R.string.done))
 		}
 	})

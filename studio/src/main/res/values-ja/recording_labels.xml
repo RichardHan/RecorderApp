@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="auto_labels">録音ごとにタイトル・カテゴリ・タグも付ける（%1$s）</string>
+	<string name="recording_tags">タグ</string>
+	<string name="recording_tags_hint">カンマで区切る</string>
+</resources>
