@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="auto_labels">转录完自动取标题、分类和标签（%1$s）</string>
+	<string name="recording_tags">标签</string>
+	<string name="recording_tags_hint">用逗号分隔</string>
+</resources>
