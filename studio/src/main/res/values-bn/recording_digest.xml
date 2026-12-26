@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_title">মূল বিষয় ও করণীয়</string>
+	<string name="digest_highlights">মূল বিষয়</string>
+	<string name="digest_todos">করণীয়</string>
+	<string name="digest_no_todos">এই রেকর্ডিংয়ে কোনো করণীয় পাওয়া যায়নি।</string>
+	<string name="digest_empty">ট্রান্সক্রিপ্ট থেকে মূল বিষয় ও করণীয় তৈরি করুন, তারপর এক ট্যাপে শেয়ার করুন।</string>
+	<string name="digest_ai_was_off">এই রেকর্ডিংয়ে AI বন্ধ ছিল, তাই কিছু স্বয়ংক্রিয়ভাবে তৈরি হয়নি। আপনি এখানে তবুও তৈরি করতে পারেন।</string>
+	<string name="digest_generate">তৈরি করুন</string>
+	<string name="digest_regenerate">আবার তৈরি করুন</string>
+	<string name="digest_share">শেয়ার করুন</string>
+	<string name="digest_replaces">বর্তমান মূল বিষয় ও করণীয় বদলে যাবে। আগের সারাংশ সারাংশ সংস্করণে থাকবে।</string>
+	<string name="auto_digest">মূল বিষয় ও করণীয়ও তৈরি করুন (%1$s)</string>
+</resources>

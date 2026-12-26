@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_title">Kernpunkte und Aufgaben</string>
+	<string name="digest_highlights">Kernpunkte</string>
+	<string name="digest_todos">Aufgaben</string>
+	<string name="digest_no_todos">In dieser Aufnahme wurden keine Aufgaben gefunden.</string>
+	<string name="digest_empty">Erstelle Kernpunkte und Aufgaben aus dem Transkript und teile sie mit einem Tippen.</string>
+	<string name="digest_ai_was_off">Für diese Aufnahme war KI ausgeschaltet, daher wurde nichts automatisch erstellt. Du kannst sie hier trotzdem erstellen.</string>
+	<string name="digest_generate">Erstellen</string>
+	<string name="digest_regenerate">Neu erstellen</string>
+	<string name="digest_share">Teilen</string>
+	<string name="digest_replaces">Die aktuellen Kernpunkte und Aufgaben werden ersetzt. Frühere Zusammenfassungen bleiben unter den Versionen erhalten.</string>
+	<string name="auto_digest">Auch Kernpunkte und Aufgaben erstellen (%1$s)</string>
+</resources>

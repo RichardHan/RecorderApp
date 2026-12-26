@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_title">Highlights and to-dos</string>
+	<string name="digest_highlights">Highlights</string>
+	<string name="digest_todos">To-dos</string>
+	<string name="digest_no_todos">No to-dos were found in this recording.</string>
+	<string name="digest_empty">Generate highlights and to-dos from the transcript, then share them in one tap.</string>
+	<string name="digest_ai_was_off">AI was switched off for this recording, so nothing was made automatically. You can still generate them here.</string>
+	<string name="digest_generate">Generate</string>
+	<string name="digest_regenerate">Generate again</string>
+	<string name="digest_share">Share</string>
+	<string name="digest_replaces">The current highlights and to-dos will be replaced. Earlier summaries stay in Saved summary versions.</string>
+	<string name="auto_digest">Also make highlights and to-dos (%1$s)</string>
+</resources>

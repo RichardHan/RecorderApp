@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_title">要点和待办</string>
+	<string name="digest_highlights">要点</string>
+	<string name="digest_todos">待办</string>
+	<string name="digest_no_todos">这段录音没有找到待办事项。</string>
+	<string name="digest_empty">可以从文字稿生成要点和待办，再一键分享出去。</string>
+	<string name="digest_ai_was_off">这段录音录制时关闭了 AI，所以没有自动生成。仍可在这里手动生成。</string>
+	<string name="digest_generate">生成</string>
+	<string name="digest_regenerate">重新生成</string>
+	<string name="digest_share">分享</string>
+	<string name="digest_replaces">会替换当前的要点和待办，之前的摘要会留在摘要版本记录里。</string>
+	<string name="auto_digest">同时生成要点和待办（%1$s）</string>
+</resources>

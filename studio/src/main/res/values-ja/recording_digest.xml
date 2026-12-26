@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_title">要点とToDo</string>
+	<string name="digest_highlights">要点</string>
+	<string name="digest_todos">ToDo</string>
+	<string name="digest_no_todos">この録音ではToDoが見つかりませんでした。</string>
+	<string name="digest_empty">文字起こしから要点とToDoを作成し、ワンタップで共有できます。</string>
+	<string name="digest_ai_was_off">この録音ではAIがオフだったため、自動では作成していません。ここで手動で作成できます。</string>
+	<string name="digest_generate">作成</string>
+	<string name="digest_regenerate">もう一度作成</string>
+	<string name="digest_share">共有</string>
+	<string name="digest_replaces">現在の要点とToDoは置き換えられます。以前の要約は要約の履歴に残ります。</string>
+	<string name="auto_digest">要点とToDoも作成（%1$s）</string>
+</resources>

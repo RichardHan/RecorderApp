@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_title">Puntos clave y tareas</string>
+	<string name="digest_highlights">Puntos clave</string>
+	<string name="digest_todos">Tareas</string>
+	<string name="digest_no_todos">No se encontraron tareas en esta grabación.</string>
+	<string name="digest_empty">Genera puntos clave y tareas a partir de la transcripción y compártelos con un toque.</string>
+	<string name="digest_ai_was_off">La IA estaba desactivada para esta grabación, así que no se creó nada automáticamente. Aún puedes generarlos aquí.</string>
+	<string name="digest_generate">Generar</string>
+	<string name="digest_regenerate">Volver a generar</string>
+	<string name="digest_share">Compartir</string>
+	<string name="digest_replaces">Se reemplazarán los puntos clave y tareas actuales. Los resúmenes anteriores siguen en las versiones del resumen.</string>
+	<string name="auto_digest">Crear también puntos clave y tareas (%1$s)</string>
+</resources>
