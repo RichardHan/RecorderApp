@@ -383,7 +383,12 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 			hits.isEmpty() -> if (named.isEmpty()) item { Text(stringResource(R.string.no_matches)) }
 			else -> {
 				item { LibraryReview(library, speech, revision, hits.map { it.recording }) }
-				items(hits, key = { it.recording.name }) { hit -> SearchResult(hit) { selectedName = hit.recording.name } }
+				items(hits, key = { it.recording.name }) { hit ->
+					SearchResult(hit, library.catalog.title(hit.recording), canPlay = library.started == 0L, play = { ms ->
+						context.playRecording(hit.recording, ms)
+						meeting(hit.recording.name)
+					}) { selectedName = hit.recording.name }
+				}
 			}
 		}
 	}

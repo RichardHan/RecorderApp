@@ -1,12 +1,17 @@
 package io.github.richardhan.voicenote
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -14,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.io.File
 import java.text.DateFormat
@@ -33,7 +39,10 @@ internal fun transcriptHits(files: List<File>, query: String, revision: Int): Li
 			value = withContext(Dispatchers.IO) {
 				files.mapNotNull { recording ->
 					currentCoroutineContext().ensureActive()
-					findExcerpt(readTranscript(recording), query)?.let { TranscriptHit(recording, it) }
+					val text = readTranscript(recording)
+					val excerpt = findExcerpt(text, query) ?: return@mapNotNull null
+					val timing = runCatching { readTiming(recording) }.getOrDefault(emptyList())
+					TranscriptHit(recording, excerpt, transcriptMatches(text, timing, query, SHOWN_MATCHES), transcriptMatchOffsets(text, query).size)
 				}
 			}
 		}
@@ -41,29 +50,59 @@ internal fun transcriptHits(files: List<File>, query: String, revision: Int): Li
 	}
 }
 
+/** How many places in one recording a search result lists before "Show all". */
+internal const val SHOWN_MATCHES = 3
+
+/**
+ * One recording that contains the query: its title and date, how many times the query occurs, and the first few
+ * places with their time in the audio. Tapping a place plays the recording from there on its player screen; a place
+ * without a time, or "Show all", opens every occurrence in the transcript.
+ */
 @Composable
-internal fun SearchResult(hit: TranscriptHit, onClick: () -> Unit) {
-	OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-		Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-			Text(DateFormat.getDateTimeInstance().format(Date(hit.recording.lastModified())), style = MaterialTheme.typography.labelLarge)
-			Text(hit.excerpt)
+internal fun SearchResult(hit: TranscriptHit, title: String, canPlay: Boolean, play: (Long) -> Unit, showAll: () -> Unit) {
+	val playable = canPlay && hit.recording.extension in audioTypes
+	Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+		colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f))) {
+		Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+			Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+				Column(Modifier.weight(1f)) {
+					Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+					Text(DateFormat.getDateTimeInstance().format(Date(hit.recording.lastModified())), style = MaterialTheme.typography.bodySmall,
+						color = MaterialTheme.colorScheme.onSurfaceVariant)
+				}
+				PlayerPill(pluralStringResource(R.plurals.search_match_count, hit.total, hit.total))
+			}
+			if (hit.matches.isEmpty()) Text(hit.excerpt, Modifier.fillMaxWidth().clickable(onClick = showAll).padding(horizontal = 16.dp, vertical = 8.dp))
+			for (match in hit.matches) {
+				val time = match.timeMs?.takeIf { playable }
+				val label = time?.let { stringResource(R.string.search_play_from, formatClipTime(it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())) }
+				Row(Modifier.fillMaxWidth().clickable(onClickLabel = label) { if (time != null) play(time) else showAll() }
+					.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 6.dp),
+					verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+					if (time != null) PlayerPill(formatClipTime(time.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())) {
+						Icon(painterResource(R.drawable.ic_play), null, Modifier.size(16.dp))
+					}
+					val highlight = SpanStyle(fontWeight = FontWeight.Bold, background = MaterialTheme.colorScheme.primaryContainer,
+						color = MaterialTheme.colorScheme.onPrimaryContainer)
+					Text(buildAnnotatedString {
+						append(match.excerpt)
+						val start = match.highlightStart.coerceIn(0, match.excerpt.length)
+						addStyle(highlight, start, (start + match.highlightLength).coerceAtMost(match.excerpt.length))
+					}, Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+				}
+			}
+			if (hit.total > hit.matches.size || (hit.matches.isNotEmpty() && hit.matches.all { it.timeMs == null || !playable })) {
+				TextButton(onClick = showAll, modifier = Modifier.padding(horizontal = 4.dp)) {
+					Text(stringResource(R.string.search_show_all, hit.total))
+				}
+			}
 		}
 	}
 }
 
 private data class MatchedText(val text: String, val offsets: List<Int>, val timed: List<TimedText>)
 
-private fun MatchedText.timeAt(offset: Int): Long? {
-	var from = 0
-	for (segment in timed) {
-		val start = text.indexOf(segment.text, from)
-		if (start < 0) continue
-		val end = start + segment.text.length
-		if (offset in start until end) return (segment.start * 1000).toLong()
-		from = end
-	}
-	return null
-}
+private fun MatchedText.timeAt(offset: Int): Long? = segmentTimeAt(text, timed, offset)
 
 @Composable
 internal fun MatchedTranscript(file: File, query: String, revision: Int, close: () -> Unit) {
