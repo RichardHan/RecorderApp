@@ -65,20 +65,18 @@ private val studioLightColors = lightColorScheme(
 	outlineVariant = Color(0xFFD8CFC7)
 )
 
+/** The light/dark switch at the right of the top bar. */
 @Composable
-internal fun StudioHeading(label: Int, appearance: Appearance, choose: (Appearance) -> Unit) {
+internal fun StudioAppearanceButton(appearance: Appearance, choose: (Appearance) -> Unit) {
 	var open by remember { mutableStateOf(false) }
 	val title = stringResource(R.string.appearance)
-	Row(verticalAlignment = Alignment.CenterVertically) {
-		Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-		val ink = MaterialTheme.colorScheme.onSurface
-		IconButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = title }) {
-			Canvas(Modifier.size(24.dp)) {
-				val radius = size.minDimension * 0.4f
-				drawCircle(ink, radius, style = Stroke(2.dp.toPx()))
-				drawArc(ink, 90f, 180f, useCenter = true,
-					topLeft = Offset(center.x - radius, center.y - radius), size = Size(radius * 2, radius * 2))
-			}
+	val ink = MaterialTheme.colorScheme.onSurface
+	IconButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = title }) {
+		Canvas(Modifier.size(24.dp)) {
+			val radius = size.minDimension * 0.4f
+			drawCircle(ink, radius, style = Stroke(2.dp.toPx()))
+			drawArc(ink, 90f, 180f, useCenter = true,
+				topLeft = Offset(center.x - radius, center.y - radius), size = Size(radius * 2, radius * 2))
 		}
 	}
 	if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(title) },

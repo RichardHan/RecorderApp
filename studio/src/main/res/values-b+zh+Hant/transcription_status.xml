@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="transcription_failed">轉錄失敗</string>
+	<string name="transcription_stopped">轉錄已中止</string>
+	<string name="transcription_stopping">正在停止…</string>
+	<string name="transcription_stopping_hint">正在停止，這次的結果不會存下來。本機模型會先處理完手上這一小段。</string>
+	<string name="transcript_source_device">本機轉錄</string>
+	<string name="transcript_source_cloud">雲端轉錄</string>
+	<string name="transcript_source_live_device">錄音時本機即時字幕</string>
+	<string name="transcript_source_live_cloud">錄音時雲端即時字幕</string>
+	<string name="transcript_source_unknown">匯入或編輯過的逐字稿</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="transcription_failed">Döküm başarısız oldu</string>
+	<string name="transcription_stopped">Döküm durduruldu</string>
+	<string name="transcription_stopping">Durduruluyor…</string>
+	<string name="transcription_stopping_hint">Durduruluyor. Bu çalışmadan hiçbir şey kaydedilmeyecek. Cihazdaki model önce üzerinde çalıştığı kısa bölümü bitirir.</string>
+	<string name="transcript_source_device">Cihazda döküm</string>
+	<string name="transcript_source_cloud">Bulutta döküm</string>
+	<string name="transcript_source_live_device">Cihazda canlı altyazı</string>
+	<string name="transcript_source_live_cloud">Bulutta canlı altyazı</string>
+	<string name="transcript_source_unknown">İçe aktarılmış veya düzenlenmiş döküm</string>
+</resources>

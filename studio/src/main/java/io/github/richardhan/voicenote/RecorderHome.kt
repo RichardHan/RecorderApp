@@ -14,7 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,24 +48,30 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 		Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(scroll).heightIn(min = height)
 			.padding(horizontal = 22.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
 			Spacer(Modifier.weight(1f))
-			Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+			PlayerPill(stringResource(when { paused -> R.string.recording_paused; active -> R.string.active; else -> R.string.ready }), leading = {
 				Spacer(Modifier.size(8.dp).background(if (active && !paused) colors.primary else colors.outline, CircleShape))
-				Text(stringResource(when { paused -> R.string.recording_paused; active -> R.string.active; else -> R.string.ready }),
-					style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant)
+			})
+			Spacer(Modifier.height(16.dp))
+			Box(Modifier.widthIn(max = 330.dp).fillMaxWidth(0.86f).aspectRatio(1.25f).clip(RoundedCornerShape(28.dp)).background(coverBrush()),
+				contentAlignment = Alignment.Center) {
+				Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally,
+					verticalArrangement = Arrangement.spacedBy(10.dp)) {
+					Icon(painterResource(R.drawable.ic_microphone), null, Modifier.size(56.dp),
+						tint = coverInk().copy(alpha = if (active && !paused) 0.95f else 0.75f))
+					LiveWaveform(library, coverInk())
+				}
 			}
-			Spacer(Modifier.height(8.dp))
+			Spacer(Modifier.height(12.dp))
 			androidx.compose.foundation.text.BasicText(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
 				style = MaterialTheme.typography.displayMedium.copy(fontFamily = FontFamily.Monospace,
 					color = colors.onSurface, fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp), maxLines = 1, softWrap = false,
 				autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = 58.sp))
-			Box(Modifier.widthIn(max = 330.dp).fillMaxWidth()) { LiveWaveform(library, colors.primary) }
-			val red = Color(0xFFF27159)
 			Column(Modifier.clickable(role = Role.Button, onClick = toggle).padding(horizontal = 16.dp, vertical = 8.dp),
 				horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-				Box(Modifier.size(88.dp).border(1.dp, red.copy(alpha = 0.65f), CircleShape).padding(6.dp)
-					.background(red, CircleShape), contentAlignment = Alignment.Center) {
-					if (active) Box(Modifier.size(24.dp).background(Color(0xFF351814), RoundedCornerShape(5.dp)))
-					else Icon(painterResource(R.drawable.ic_microphone), null, Modifier.size(32.dp), tint = Color(0xFF351814))
+				Box(Modifier.size(88.dp).border(1.5.dp, colors.primary.copy(alpha = 0.35f), CircleShape).padding(6.dp)
+					.background(colors.primary, CircleShape), contentAlignment = Alignment.Center) {
+					if (active) Box(Modifier.size(24.dp).background(colors.onPrimary, RoundedCornerShape(5.dp)))
+					else Icon(painterResource(R.drawable.ic_microphone), null, Modifier.size(32.dp), tint = colors.onPrimary)
 				}
 				Text(stringResource(if (active) R.string.stop else R.string.record),
 					style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -90,7 +96,7 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 			}
 			Spacer(Modifier.height(20.dp))
 			Spacer(Modifier.weight(1f))
-			Surface(shape = RoundedCornerShape(20.dp), color = colors.surfaceContainer) {
+			Surface(shape = RoundedCornerShape(24.dp), color = colors.surfaceContainerHigh.copy(alpha = 0.9f)) {
 				Column {
 					StudioActionRow(R.string.session_options, R.drawable.ic_sliders, R.drawable.ic_next) { options = true }
 					HorizontalDivider(Modifier.padding(start = 54.dp, end = 16.dp), color = colors.outlineVariant)

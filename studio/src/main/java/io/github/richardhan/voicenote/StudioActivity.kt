@@ -25,6 +25,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -101,7 +103,7 @@ class StudioActivity : ComponentActivity() {
 				if (sharedSources.isNotEmpty()) key(sharedSources) { SharedImportDialog(sharedSources, library) { sharedSources = emptyList() } }
 				Studio(library, speech, local, speakers, offline, drive, if (canLiveCloud) ({
 					StudioToggle(label = stringResource(R.string.live_cloud), checked = liveCloud, onCheckedChange = { liveCloud = it })
-				}) else null, destination, { destination = null }, heading = { StudioHeading(it, appearance, choose) }) {
+				}) else null, destination, { destination = null }, appearanceButton = { StudioAppearanceButton(appearance, choose) }) {
 					if (library.started != 0L) controlCapture(CaptureAction.FINISH) else startSession()
 				}
 			}
@@ -155,7 +157,7 @@ private fun Studio(
 	liveCloudOption: (@Composable () -> Unit)?,
 	destination: String?,
 	onNavigated: () -> Unit,
-	heading: @Composable (Int) -> Unit,
+	appearanceButton: @Composable () -> Unit,
 	toggle: () -> Unit
 ) {
 	var aiOpen by rememberSaveable { mutableStateOf(false) }
@@ -183,17 +185,27 @@ private fun Studio(
 	}
 	BackHandler(enabled = tab != StudioTab.Recorder) { tab = StudioTab.Recorder }
 	fun openRecording(name: String?, page: RecordingPage) { aiRecording = name; detailPage = page; aiOpen = true }
+	val swipeThreshold = with(androidx.compose.ui.platform.LocalDensity.current) { 96.dp.toPx() }
 	Surface(Modifier.fillMaxSize()) {
-		Column(Modifier.safeDrawingPadding()) {
-			Box(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
-				heading(if (tab == StudioTab.Recorder) R.string.studio else tab.label)
+		Column(Modifier.playerScreen(playerBackdrop()).safeDrawingPadding()) {
+			Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+				Spacer(Modifier.width(48.dp))
+				CenteredTextTabs(StudioTab.entries, tab, { stringResource(it.label) }, Modifier.weight(1f), compact = true) { tab = it }
+				appearanceButton()
 			}
 			if (library.message != 0) Text(stringResource(library.message), Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.error)
 			if (speech.busy) Row(verticalAlignment = Alignment.CenterVertically) {
 				LinearProgressIndicator(Modifier.weight(1f))
-				TextButton(onClick = speech::cancel) { Text(stringResource(R.string.cancel)) }
+				CancelRunning(speech)
 			}
-			Box(Modifier.fillMaxWidth().weight(1f)) {
+			Box(Modifier.fillMaxWidth().weight(1f).pointerInput(Unit) {
+				var dragged = 0f
+				detectHorizontalDragGestures(onDragStart = { dragged = 0f },
+					onDragEnd = { tab = swipedEntry(StudioTab.entries, tab, dragged, swipeThreshold) }) { change, amount ->
+					change.consume()
+					dragged += amount
+				}
+			}) {
 				pageState.SaveableStateProvider(tab.name) {
 					when (tab) {
 						StudioTab.Recorder -> RecorderHome(library, speech, recorderList, liveCloudOption, addPhoto, toggle) { openRecording(null, RecordingPage.Ai) }
@@ -214,11 +226,6 @@ private fun Studio(
 					}
 				}
 			}
-			NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0), containerColor = MaterialTheme.colorScheme.surface) {
-				for (page in StudioTab.entries) NavigationBarItem(selected = tab == page, onClick = { tab = page },
-					icon = { Icon(painterResource(page.icon), contentDescription = null) },
-					label = { Text(stringResource(page.label)) })
-			}
 		}
 	}
 }
@@ -226,7 +233,8 @@ private fun Studio(
 @Composable
 internal fun StudioSection(label: Int, collapsible: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
 	var expanded by rememberSaveable { mutableStateOf(false) }
-	Card(Modifier.fillMaxWidth()) {
+	Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+		colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f))) {
 		if (collapsible) StudioActionRow(label, null, if (expanded) R.drawable.ic_up else R.drawable.ic_down) { expanded = !expanded }
 		if (!collapsible || expanded) Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
 			if (!collapsible) Text(stringResource(label), style = MaterialTheme.typography.titleMedium)
@@ -349,11 +357,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 						if (selecting) Checkbox(file.name in selected, onCheckedChange = {
 							selected = ArrayList(if (it) selected + file.name else selected - file.name)
 						})
-						val action = stringResource(if (playing) R.string.stop_playback else R.string.play)
-						if (file.extension in audioTypes) FilledTonalIconButton(
-							onClick = { context.playRecording(file) }, enabled = library.started == 0L) {
-							Icon(painterResource(if (playing) R.drawable.ic_stop else R.drawable.ic_play), action)
-						}
+						if (file.extension in audioTypes) CoverPlayButton(file.name, playing, enabled = library.started == 0L) { context.playRecording(file) }
 						Column(Modifier.weight(1f).clickable { meeting(file.name) }
 							.heightIn(min = 64.dp).padding(horizontal = 10.dp, vertical = 6.dp),
 							verticalArrangement = Arrangement.Center) {
