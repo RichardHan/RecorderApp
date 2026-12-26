@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="next_recording_only">यहाँ किए बदलाव केवल अगली रिकॉर्डिंग पर लागू होते हैं। रिकॉर्डिंग शुरू होते ही सेटिंग्स के डिफ़ॉल्ट लौट आते हैं।</string>
+	<string name="next_recording_reset">डिफ़ॉल्ट पर लौटें</string>
+	<string name="live_captions_default">डिफ़ॉल्ट: रिकॉर्डिंग के दौरान लाइव कैप्शन की अनुमति दें</string>
+	<string name="next_recording_badge">अगली रिकॉर्डिंग एक बार के विकल्प उपयोग करेगी</string>
+</resources>

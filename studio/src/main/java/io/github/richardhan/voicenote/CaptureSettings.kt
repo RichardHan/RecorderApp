@@ -36,6 +36,8 @@ internal fun CaptureSettings(library: RecordingLibrary, modelInstalled: Boolean)
 	StudioToggle(label = stringResource(R.string.ai_hide_locked), checked = library.hideOnLockScreen, onCheckedChange = { library.lockScreenPrivacy(it) })
 	if (modelInstalled) StudioToggle(label = stringResource(R.string.ai_replace_captions), checked = library.cloudReplacesCaption, onCheckedChange = { library.replaceLocalCaption(it) })
 	if (modelInstalled) StudioToggle(label = stringResource(R.string.live_asr), checked = library.liveEnabled, onCheckedChange = { library.enableLive(it) })
+	StudioToggle(label = stringResource(R.string.live_captions_default), checked = library.liveReady,
+		detail = stringResource(R.string.live_captions_hint), onCheckedChange = library::readyForLive)
 	if (!library.liveReady && (!modelInstalled || !library.liveEnabled)) FlowRow {
 		Box {
 			FilledTonalButton(onClick = { formatMenu = true }) { Text(library.format.label) }

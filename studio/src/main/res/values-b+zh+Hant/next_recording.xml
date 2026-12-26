@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="next_recording_only">這裡的切換只套用下一段錄音，開始錄音後就回到設定頁的預設值。</string>
+	<string name="next_recording_reset">恢復預設</string>
+	<string name="live_captions_default">預設：錄音中可開關即時字幕</string>
+	<string name="next_recording_badge">下一段錄音使用臨時選項</string>
+</resources>

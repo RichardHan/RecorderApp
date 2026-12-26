@@ -22,8 +22,10 @@ internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection) {
 			dismissButton = { TextButton(onClick = { edit = false }) { Text(stringResource(R.string.cancel)) } })
 	}
 	if (recording == null) {
-		StudioToggle(label = stringResource(R.string.live_captions_switch), checked = library.liveReady,
-			detail = stringResource(R.string.live_captions_hint), onCheckedChange = library::readyForLive)
+		StudioToggle(label = stringResource(R.string.live_captions_switch), checked = library.liveReadyNext,
+			detail = stringResource(R.string.live_captions_hint), onCheckedChange = { library.next.setLiveReady(it, library.liveReady) })
+		Text(stringResource(R.string.next_recording_only), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+		if (library.next.active) TextButton(onClick = library.next::consume) { Text(stringResource(R.string.next_recording_reset)) }
 		return
 	}
 	if (!library.aiCapture) {

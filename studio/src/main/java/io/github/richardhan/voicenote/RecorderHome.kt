@@ -94,6 +94,9 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 					color = if (library.highlights.isNotBlank()) colors.onSurface else colors.onSurfaceVariant
 				)
 			}
+			// One-recording switches from the options sheet are otherwise invisible until the sheet is opened.
+			if (!active && library.next.active) Text(stringResource(R.string.next_recording_badge),
+				style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
 			Spacer(Modifier.height(20.dp))
 			Spacer(Modifier.weight(1f))
 			Surface(shape = RoundedCornerShape(24.dp), color = colors.surfaceContainerHigh.copy(alpha = 0.9f)) {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="next_recording_only">Buradaki değişiklikler yalnızca sonraki kayda uygulanır. Kayıt başlayınca Ayarlar\'daki varsayılanlara dönülür.</string>
+	<string name="next_recording_reset">Varsayılana dön</string>
+	<string name="live_captions_default">Varsayılan: kayıt sırasında canlı altyazıya izin ver</string>
+	<string name="next_recording_badge">Sonraki kayıt tek seferlik seçenekleri kullanır</string>
+</resources>
