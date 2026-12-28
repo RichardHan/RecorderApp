@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<plurals name="search_match_count">
+		<item quantity="one">%1$d match</item>
+		<item quantity="other">%1$d matches</item>
+	</plurals>
+	<string name="search_play_from">Play from %1$s</string>
+	<string name="search_show_all">Show all %1$d matches</string>
+</resources>

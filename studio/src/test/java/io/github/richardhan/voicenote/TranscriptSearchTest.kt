@@ -50,4 +50,45 @@ class TranscriptSearchTest {
 		assertTrue(transcriptMatchOffsets(text, " ").isEmpty())
 		assertTrue(transcriptMatchOffsets(text, "absent").isEmpty())
 	}
+
+	@Test fun matchTimesFollowTheSegmentThatContainsEachOccurrence() {
+		val timed = listOf(TimedText(0.0, 4.0, "大家好，今天談預算。"), TimedText(4.0, 9.5, "先看行銷。"), TimedText(62.25, 70.0, "最後確認預算。"))
+		val text = timed.joinToString("\n") { it.text }
+		val matches = transcriptMatches(text, timed, "預算")
+		assertEquals(listOf(0L, 62_250L), matches.map { it.timeMs })
+		assertEquals(2, matches.size)
+		for (match in matches) {
+			assertEquals("預算", match.excerpt.substring(match.highlightStart, match.highlightStart + match.highlightLength))
+		}
+		assertEquals(4_000L, segmentTimeAt(text, timed, text.indexOf("行銷")))
+	}
+
+	@Test fun matchesWithoutTimingStillListExcerptsAndRespectTheLimit() {
+		val text = "Budget review. " + "filler ".repeat(40) + "budget again\nand BUDGET last"
+		val matches = transcriptMatches(text, emptyList(), "budget", limit = 2)
+		assertEquals(2, matches.size)
+		assertTrue(matches.all { it.timeMs == null })
+		assertEquals(transcriptMatchOffsets(text, "budget").take(2), matches.map { it.offset })
+		val second = matches[1]
+		assertTrue(second.excerpt.startsWith("…"))
+		assertFalse(second.excerpt.contains('\n'))
+		assertEquals("budget", second.excerpt.substring(second.highlightStart, second.highlightStart + second.highlightLength))
+	}
+
+	@Test fun textOutsideEveryTimedSegmentHasNoTime() {
+		val timed = listOf(TimedText(1.0, 2.0, "segment one"))
+		val text = "Notes header\nsegment one\ntrailing note"
+		assertNull(segmentTimeAt(text, timed, text.indexOf("header")))
+		assertEquals(1_000L, segmentTimeAt(text, timed, text.indexOf("one")))
+		assertNull(segmentTimeAt(text, timed, text.indexOf("trailing")))
+	}
+
+	@Test fun excerptsNeverSplitAnEmoji() {
+		val text = "🗓️".repeat(40) + "預算" + "🙂".repeat(60)
+		val match = transcriptMatches(text, emptyList(), "預算").single()
+		val body = match.excerpt.removePrefix("…").removeSuffix("…")
+		assertFalse(body.first().isLowSurrogate())
+		assertFalse(body.last().isHighSurrogate())
+		assertEquals("預算", match.excerpt.substring(match.highlightStart, match.highlightStart + 2))
+	}
 }

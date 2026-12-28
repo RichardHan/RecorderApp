@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<plurals name="search_match_count">
+		<item quantity="other">%1$d 處符合</item>
+	</plurals>
+	<string name="search_play_from">從 %1$s 開始播放</string>
+	<string name="search_show_all">查看全部 %1$d 處</string>
+</resources>
