@@ -54,7 +54,7 @@ internal class StudioFileNames(context: Context) {
 @Composable
 internal fun FileDefaultsPanel(names: StudioFileNames) {
 	var open by rememberSaveable { mutableStateOf(false) }
-	TextButton(onClick = { open = true }) { Text(stringResource(R.string.naming_settings)) }
+	OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.naming_settings)) }
 	if (!open) return
 	val saved = remember { names.defaults() }
 	var prefix by rememberSaveable { mutableStateOf(saved.recordingPrefix) }
@@ -65,7 +65,7 @@ internal fun FileDefaultsPanel(names: StudioFileNames) {
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.naming_settings)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
 			OutlinedTextField(prefix, { prefix = it }, singleLine = true, label = { Text(stringResource(R.string.naming_record)) })
-			FlowRow {
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 				for ((count, label) in listOf(false to R.string.naming_date, true to R.string.naming_count))
 					FilterChip(selected = numbered == count, onClick = { numbered = count }, label = { Text(stringResource(label)) })
 			}

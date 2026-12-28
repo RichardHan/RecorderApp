@@ -49,7 +49,7 @@ internal fun PlaybackControls(library: RecordingLibrary) {
 internal fun PlaybackSpeedMenu(library: RecordingLibrary) {
 	var open by remember { mutableStateOf(false) }
 	Box {
-		TextButton(onClick = { open = true }) { Text("${library.playbackSpeed}×") }
+		OutlinedButton(onClick = { open = true }) { Text("${library.playbackSpeed}×") }
 		DropdownMenu(open, { open = false }) {
 			for (step in listOf(-1, 1)) {
 				val adjusted = ((library.playbackSpeed * 10).toInt() + step).coerceIn(1, 20) / 10f

@@ -70,7 +70,7 @@ internal fun ImportTranscript(file: File, speech: SpeechConnection) {
 	val choose = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
 		if (it != null) { uri = it; if (transcriptFile(file).exists()) confirm = true else save() }
 	}
-	TextButton(enabled = !speech.busy && file !in library.recognizing, onClick = { choose.launch(arrayOf("text/*", "application/x-subrip", "application/octet-stream")) }) {
+	OutlinedButton(enabled = !speech.busy && file !in library.recognizing, onClick = { choose.launch(arrayOf("text/*", "application/x-subrip", "application/octet-stream")) }) {
 		Text(stringResource(R.string.import_transcript))
 	}
 	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, text = { Text(stringResource(R.string.import_replace)) },

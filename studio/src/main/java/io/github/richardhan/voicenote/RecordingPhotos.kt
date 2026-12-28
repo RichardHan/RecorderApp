@@ -108,14 +108,14 @@ internal fun PhotoActions(library: RecordingLibrary, file: File, add: AddPhoto) 
 		library.playingFile -> library.playbackPosition()
 		else -> 0L
 	}
-	TextButton(onClick = { open = true }) { Text(stringResource(R.string.photos) + " (" + pictures.size + ")") }
+	OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.photos) + " (" + pictures.size + ")") }
 	if (!open) return
 	var zoom by remember { mutableStateOf<File?>(null) }
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.photos)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
-			FlowRow {
-				TextButton(enabled = pictures.size < 30, onClick = { add(file, position(), false) }) { Text(stringResource(R.string.add_photo)) }
-				TextButton(enabled = pictures.size < 30, onClick = { add(file, position(), true) }) { Text(stringResource(R.string.take_photo)) }
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
+				OutlinedButton(enabled = pictures.size < 30, onClick = { add(file, position(), false) }) { Text(stringResource(R.string.add_photo)) }
+				OutlinedButton(enabled = pictures.size < 30, onClick = { add(file, position(), true) }) { Text(stringResource(R.string.take_photo)) }
 			}
 			for (picture in pictures) key(picture) {
 				val thumbnail by produceState<Bitmap?>(null, picture) { value = withContext(Dispatchers.IO) {
@@ -124,9 +124,9 @@ internal fun PhotoActions(library: RecordingLibrary, file: File, add: AddPhoto) 
 				thumbnail?.let { Image(it.asImageBitmap(), stringResource(R.string.photos), Modifier.size(90.dp).clickable { zoom = picture }) }
 				val field = "photo." + picture.name
 				OutlinedTextField(library.catalog.value(file, field), { library.catalog.update(file, field to it.take(80)) }, label = { Text(stringResource(R.string.caption)) })
-				FlowRow {
-					TextButton(enabled = library.started == 0L, onClick = { context.playRecording(file, photoTime(picture)) }) { Text(formatClipTime(photoTime(picture).toInt())) }
-					TextButton(onClick = {
+				FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
+					OutlinedButton(enabled = library.started == 0L, onClick = { context.playRecording(file, photoTime(picture)) }) { Text(formatClipTime(photoTime(picture).toInt())) }
+					OutlinedButton(onClick = {
 						if (picture.delete()) { library.catalog.update(file, field to ""); library.photosChanged() }
 					}) { Text(stringResource(R.string.remove_marker)) }
 				}

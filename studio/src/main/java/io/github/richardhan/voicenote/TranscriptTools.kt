@@ -26,7 +26,7 @@ internal fun pace(text: String, durationMs: Long): Int? {
 @Composable
 internal fun TranscriptTools(file: File, text: String, speech: SpeechConnection) {
 	var open by remember { mutableStateOf(false) }
-	TextButton(onClick = { open = true }) { Text(stringResource(R.string.text_tools)) }
+	OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.text_tools)) }
 	if (!open) return
 	var draft by remember(text) { mutableStateOf(text) }
 	var keyword by remember(file) { mutableStateOf("") }
@@ -51,18 +51,18 @@ internal fun TranscriptTools(file: File, text: String, speech: SpeechConnection)
 	}
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.text_tools)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
-			FlowRow { for (word in keywords) TextButton(onClick = { keyword = word }) { Text(word) } }
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) { for (word in keywords) OutlinedButton(onClick = { keyword = word }) { Text(word) } }
 			val (wordCount, fillers) = analysis
 			if (wordCount > 0) {
 				Text(stringResource(R.string.meeting_word_count, wordCount))
 				for ((word, count) in fillers) Text(stringResource(R.string.meeting_filler, word, count, 1000.0 * count / wordCount))
 			}
-			for ((line, rate) in paceSegments) TextButton(enabled = library.started == 0L, onClick = { context.playRecording(file, (line.start * 1000).toLong()) }) {
+			for ((line, rate) in paceSegments) OutlinedButton(enabled = library.started == 0L, onClick = { context.playRecording(file, (line.start * 1000).toLong()) }) {
 				Text(formatClipTime((line.start * 1000).toInt()) + " · " + stringResource(R.string.speech_pace, rate))
 			}
 			pace(text, duration)?.let { Text(stringResource(R.string.speech_pace, it)) }
-			TextButton(onClick = { draft = cleanTranscript(draft) }) { Text(stringResource(R.string.clean_text)) }
-			TextButton(onClick = { draft = maskIdentifiers(draft) }) { Text(stringResource(R.string.mask_contacts)) }
+			OutlinedButton(onClick = { draft = cleanTranscript(draft) }) { Text(stringResource(R.string.clean_text)) }
+			OutlinedButton(onClick = { draft = maskIdentifiers(draft) }) { Text(stringResource(R.string.mask_contacts)) }
 			OutlinedTextField(draft, { draft = it }, label = { Text(stringResource(R.string.transcript)) })
 		}
 	}, confirmButton = { TextButton(enabled = !speech.busy && draft.isNotBlank() && draft != text, onClick = { speech.edit(file, draft); open = false }) {

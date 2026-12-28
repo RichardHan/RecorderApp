@@ -114,7 +114,7 @@ internal fun LibraryReview(library: RecordingLibrary, speech: SpeechConnection, 
 			}
 		}
 	}
-	TextButton(onClick = { open = true; combined = "" }) { Text(stringResource(if (candidates == null) R.string.library_review else R.string.ask_selected)) }
+	OutlinedButton(onClick = { open = true; combined = "" }) { Text(stringResource(if (candidates == null) R.string.library_review else R.string.ask_selected)) }
 	if (!open) return
 	var days by rememberSaveable { mutableIntStateOf(0) }
 	val files = (candidates ?: library.files).filter { it in library.files && (days == 0 || it.lastModified() >= if (days == -1) java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() else System.currentTimeMillis() - days * 86400000L) }
@@ -140,16 +140,16 @@ internal fun LibraryReview(library: RecordingLibrary, speech: SpeechConnection, 
 	val battery = context.getSystemService(BatteryManager::class.java)?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.library_review)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
-			FlowRow { for (n in listOf(0,-1,7,30)) FilterChip(selected = days == n, onClick = { days = n; combined = ""; selection = arrayListOf() }, label = { Text(if (n == 0) stringResource(R.string.ai_all_dates) else if (n == -1) stringResource(R.string.day_today) else stringResource(R.string.ai_days, n)) }) }
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) { for (n in listOf(0,-1,7,30)) FilterChip(selected = days == n, onClick = { days = n; combined = ""; selection = arrayListOf() }, label = { Text(if (n == 0) stringResource(R.string.ai_all_dates) else if (n == -1) stringResource(R.string.day_today) else stringResource(R.string.ai_days, n)) }) }
 			Text(stats)
 			if (candidates == null) CollectionChatsPanel(collectionFile)
 			val recap = reviews.entries.joinToString("\n\n") { (file, data) ->
 				listOf(library.catalog.title(file), data.first, data.second.joinToString("\n") { "☐ " + it.text }).filter(String::isNotBlank).joinToString("\n")
 			}
-			TextButton(enabled = recap.isNotBlank(), onClick = { context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("", recap)) }) { Text(stringResource(R.string.ai_copy_review)) }
+			OutlinedButton(enabled = recap.isNotBlank(), onClick = { context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("", recap)) }) { Text(stringResource(R.string.ai_copy_review)) }
 			if (known.isNotEmpty()) Text(stringResource(R.string.reported_total, known.sumOf { it }.toPlainString(), known.size))
 			if (battery != null && battery in 0..100) Text(stringResource(R.string.device_stats, context.filesDir.usableSpace / 1048576, battery))
-			TextButton(enabled = files.isNotEmpty(), onClick = { selection = ArrayList(files.map { it.name }); archive.launch("studio-transcripts.zip") }) { Text(stringResource(R.string.ai_export_all)) }
+			OutlinedButton(enabled = files.isNotEmpty(), onClick = { selection = ArrayList(files.map { it.name }); archive.launch("studio-transcripts.zip") }) { Text(stringResource(R.string.ai_export_all)) }
 			for ((file, saved) in receipts) {
 				val checked = file.name in selection
 				FilterChip(selected = checked, onClick = {
@@ -165,8 +165,8 @@ internal fun LibraryReview(library: RecordingLibrary, speech: SpeechConnection, 
 			}
 			val selected = receipts.filterKeys { it.name in selection }
 			if (selected.isNotEmpty()) {
-				TextButton(onClick = { archive.launch("studio-transcripts.zip") }) { Text(stringResource(R.string.export_selected)) }
-				TextButton(onClick = {
+				OutlinedButton(onClick = { archive.launch("studio-transcripts.zip") }) { Text(stringResource(R.string.export_selected)) }
+				OutlinedButton(onClick = {
 					val sources = selected.keys.associateWith { library.catalog.title(it) }
 					scope.launch {
 						val (current, archived) = withContext(Dispatchers.IO) {

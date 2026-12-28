@@ -13,7 +13,7 @@ internal fun CategoryManager(library: RecordingLibrary, onRenamed: (String, Stri
 	var open by remember { mutableStateOf(false) }
 	var selected by remember { mutableStateOf<String?>(null) }
 	var name by remember { mutableStateOf("") }
-	TextButton(onClick = { open = true }) { Text(stringResource(R.string.manage_categories)) }
+	OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.manage_categories)) }
 	if (!open) return
 	val catalog = library.catalog
 	val files = library.files + library.trashedFiles
@@ -34,12 +34,12 @@ internal fun CategoryManager(library: RecordingLibrary, onRenamed: (String, Stri
 	}
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.manage_categories)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
-			FlowRow { labels.forEach { label -> FilterChip(selected = selected == label, onClick = { selected = label; name = label }, label = { CategoryLabel(catalog, label) }) } }
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) { labels.forEach { label -> FilterChip(selected = selected == label, onClick = { selected = label; name = label }, label = { CategoryLabel(catalog, label) }) } }
 			OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(stringResource(R.string.category)) })
-			FlowRow { for (icon in listOf("★", "♫", "◆", "✎", "●", "✉")) FilterChip(selected = icon == symbol, onClick = { symbol = if (icon == symbol) "" else icon }, label = { Text(icon) }) }
-			FlowRow { for (tint in categoryColors.keys) FilterChip(selected = tint == color, onClick = { color = if (tint == color) "" else tint }, label = { Text("●", color = categoryColors.getValue(tint)) }) }
-			TextButton(enabled = name.isNotBlank(), onClick = { save(name.trim()) }) { Text(stringResource(R.string.save_category)) }
-			if (selected != null) TextButton(onClick = { save("") }) { Text(stringResource(R.string.remove_category)) }
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) { for (icon in listOf("★", "♫", "◆", "✎", "●", "✉")) FilterChip(selected = icon == symbol, onClick = { symbol = if (icon == symbol) "" else icon }, label = { Text(icon) }) }
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) { for (tint in categoryColors.keys) FilterChip(selected = tint == color, onClick = { color = if (tint == color) "" else tint }, label = { Text("●", color = categoryColors.getValue(tint)) }) }
+			OutlinedButton(enabled = name.isNotBlank(), onClick = { save(name.trim()) }) { Text(stringResource(R.string.save_category)) }
+			if (selected != null) OutlinedButton(onClick = { save("") }) { Text(stringResource(R.string.remove_category)) }
 		}
 	}, confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.done)) } })
 }

@@ -3,7 +3,7 @@
 	<string name="transcription_failed">Transcription failed</string>
 	<string name="transcription_stopped">Transcription stopped</string>
 	<string name="transcription_stopping">Stopping…</string>
-	<string name="transcription_stopping_hint">Stopping. Nothing from this run will be saved. An on-device model finishes the short piece it is on first.</string>
+	<string name="transcription_stopping_hint">Stopping. Nothing from this run will be saved.</string>
 	<string name="transcript_source_device">On-device transcription</string>
 	<string name="transcript_source_cloud">Cloud transcription</string>
 	<string name="transcript_source_live_device">Live on-device captions</string>

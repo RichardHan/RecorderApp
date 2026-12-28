@@ -81,7 +81,7 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 					OutlinedButton(onClick = { context.controlCapture(if (paused) CaptureAction.RESUME else CaptureAction.PAUSE) }) {
 						Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording))
 					}
-					TextButton(onClick = library::captureBookmark) { Text(stringResource(R.string.bookmark) + " (" + library.bookmarkCount + ")") }
+					OutlinedButton(onClick = library::captureBookmark) { Text(stringResource(R.string.bookmark) + " (" + library.bookmarkCount + ")") }
 				}
 				// Captions can be switched here without opening the options sheet.
 				if (library.aiCapture) LiveCaptionSwitches(library, speech, chips = true)

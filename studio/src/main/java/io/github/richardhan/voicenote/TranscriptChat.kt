@@ -81,7 +81,7 @@ internal fun chatPayload(model: String, transcript: String, previous: JSONArray,
 @Composable
 internal fun TranscriptChat(file: File, transcript: String, speech: SpeechConnection, sourceLimit: Int = chatTextLimit, buttonLabel: Int = R.string.ask_recording) {
 	var open by rememberSaveable { mutableStateOf(false) }
-	TextButton(onClick = { open = true }) { Text(stringResource(buttonLabel)) }
+	OutlinedButton(onClick = { open = true }) { Text(stringResource(buttonLabel)) }
 	if (!open) return
 	var question by rememberSaveable { mutableStateOf("") }
 	val turns by produceState(JSONArray(), file, transcript, speech.revision) {
@@ -113,22 +113,22 @@ internal fun TranscriptChat(file: File, transcript: String, speech: SpeechConnec
 					val passage = passages[n - 1]
 					Text("[$n] " + passage, style = MaterialTheme.typography.bodySmall)
 					val segment = currentTiming.singleOrNull { passage in it.text }
-					if (segment != null && file.extension in audioTypes) TextButton(enabled = library.started == 0L, onClick = { context.playRecording(file, (segment.start * 1000).toLong()) }) { Text(formatClipTime((segment.start * 1000).toInt())) }
+					if (segment != null && file.extension in audioTypes) OutlinedButton(enabled = library.started == 0L, onClick = { context.playRecording(file, (segment.start * 1000).toLong()) }) { Text(formatClipTime((segment.start * 1000).toInt())) }
 				}
 				DiscardAction { speech.removeQuestion(file, transcript, i, turn.toString()) }
 				HorizontalDivider()
 			}
 			OutlinedTextField(speech.chatModel, { speech.chatModel = it }, label = { Text(stringResource(R.string.chat_model)) }, singleLine = true)
-			FlowRow {
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 				for (label in listOf(R.string.prompt_actions, R.string.prompt_chapters, R.string.prompt_summary, R.string.prompt_translate, R.string.prompt_redact, R.string.prompt_follow_up, R.string.prompt_title, R.string.prompt_keywords)) {
 					val task = stringResource(label)
-					TextButton(onClick = { question = task }) { Text(task) }
+					OutlinedButton(onClick = { question = task }) { Text(task) }
 				}
 			}
 			OutlinedTextField(question, { question = it.take(4000) }, label = { Text(stringResource(R.string.question)) })
 			Text(stringResource(R.string.chat_disclosure, speech.textDestination), style = MaterialTheme.typography.bodySmall)
 			if (!speech.canAnalyze()) Text(stringResource(R.string.meeting_needs_connection))
-			if (turns.length() > 0) TextButton(enabled = !speech.busy, onClick = { clear = true }) { Text(stringResource(R.string.meeting_clear_chat)) }
+			if (turns.length() > 0) OutlinedButton(enabled = !speech.busy, onClick = { clear = true }) { Text(stringResource(R.string.meeting_clear_chat)) }
 			if (speech.busy) LinearProgressIndicator()
 			if (speech.error != 0) Text(if (speech.error == R.string.http_error) stringResource(speech.error, speech.httpStatus) else stringResource(speech.error))
 		}

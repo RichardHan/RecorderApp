@@ -70,10 +70,10 @@ internal fun MeetingWorkspace(library: RecordingLibrary, speech: SpeechConnectio
 		}, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 			item {
 				Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-					TextButton(onClick = close) { Text(stringResource(R.string.nav_back)) }
+					OutlinedButton(onClick = close) { Text(stringResource(R.string.nav_back)) }
 					Spacer(Modifier.weight(1f))
-					if (file != null) TextButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
-					TextButton(onClick = { settings = !settings }) { Text(stringResource(R.string.meeting_setup)) }
+					if (file != null) OutlinedButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
+					OutlinedButton(onClick = { settings = !settings }) { Text(stringResource(R.string.meeting_setup)) }
 				}
 				if (file == null) Text(stringResource(R.string.meeting_workspace), style = MaterialTheme.typography.headlineMedium)
 				else {
@@ -201,17 +201,17 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 	}
 	key(tool, if (tool == MeetingTool.Translation) option else "") {
 		val result by produceState<MeetingOutput?>(null, notes, speech.revision) { value = withContext(Dispatchers.IO) { notes.read(tool, option) } }
-		if (tool == MeetingTool.Translation) FlowRow {
+		if (tool == MeetingTool.Translation) FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 			for (lang in listOf("English", "繁體中文", "简体中文", "日本語")) FilterChip(selected = lang == translation,
 				onClick = { translation = lang }, label = { Text(lang) })
 		}
-		if (tool == MeetingTool.Translation && result != null) FlowRow {
+		if (tool == MeetingTool.Translation && result != null) FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 			for (view in listOf(R.string.ai_source_only, R.string.ai_translation_only, R.string.ai_both_texts)) FilterChip(
 				selected = translationView == view, onClick = { translationView = view }, label = { Text(stringResource(view)) })
 		}
 		if (tool == MeetingTool.Summary) Box {
 			var formats by remember { mutableStateOf(false) }
-			TextButton(onClick = { formats = true }) {
+			OutlinedButton(onClick = { formats = true }) {
 				Text(stringResource(R.string.meeting_format) + " · " + stringResource(styles[style]))
 				Icon(painterResource(R.drawable.ic_down), null, Modifier.size(16.dp))
 			}
@@ -220,7 +220,7 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 					onClick = { style = index; formats = false })
 			}
 		}
-		if (tool == MeetingTool.Cleanup) FlowRow {
+		if (tool == MeetingTool.Cleanup) FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 			for ((index, label) in levels.withIndex()) FilterChip(selected = level == index,
 				onClick = { level = index }, label = { Text(stringResource(label)) })
 		}
@@ -236,13 +236,13 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 			if (localTitle.isEmpty()) Text(stringResource(R.string.ai_title_needs_summary))
 			else {
 				Text(localTitle)
-				TextButton(onClick = { library.catalog.update(file, "title" to localTitle) }) { Text(stringResource(R.string.ai_summary_title)) }
+				OutlinedButton(onClick = { library.catalog.update(file, "title" to localTitle) }) { Text(stringResource(R.string.ai_summary_title)) }
 			}
 		}
 		if (tool == MeetingTool.Decisions) {
 			var decision by rememberSaveable { mutableStateOf("") }
 			OutlinedTextField(decision, { decision = it }, label = { Text(stringResource(R.string.ai_manual_decision)) })
-			TextButton(enabled = decision.isNotBlank() && !speech.busy, onClick = { speech.reviseMeetingPoint(file, transcript, tool, null, decision.trim()); decision = "" }) { Text(stringResource(R.string.done)) }
+			OutlinedButton(enabled = decision.isNotBlank() && !speech.busy, onClick = { speech.reviseMeetingPoint(file, transcript, tool, null, decision.trim()); decision = "" }) { Text(stringResource(R.string.done)) }
 		}
 		if (!speech.canAnalyze()) { Text(stringResource(R.string.meeting_needs_connection)); ConnectionPanel(speech) }
 		Button(onClick = { confirm = true }, enabled = speech.canAnalyze() && !speech.busy && passages.isNotEmpty() && (!contextMenu || summary.isNotBlank())) { Text(stringResource(R.string.meeting_generate)) }
@@ -261,14 +261,14 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 			if (tool == MeetingTool.Outline) CopyOutline(meetingDocument(tool, output, passages))
 			if (output.points.isNotEmpty() && passages.isNotEmpty()) ExportMeetingResult(file, tool, output, if (tool == MeetingTool.Summary && !showTimes) passages.map { it.copy(ms = null) } else passages)
 			if (tool == MeetingTool.Summary) SummaryVersions(notes, speech.revision)
-			if (tool == MeetingTool.Outline) TextButton(enabled = !speech.busy, onClick = { speech.discardResult(file, transcript, tool, option) }) { Text(stringResource(R.string.ai_restore_outline)) }
+			if (tool == MeetingTool.Outline) OutlinedButton(enabled = !speech.busy, onClick = { speech.discardResult(file, transcript, tool, option) }) { Text(stringResource(R.string.ai_restore_outline)) }
 			if (tool == MeetingTool.Cleanup || tool == MeetingTool.Translation) DiscardAction { speech.discardResult(file, transcript, tool, option) }
 			if (output.option.isNotEmpty()) Text(output.option, style = MaterialTheme.typography.labelLarge)
 			if (output.points.isEmpty()) Text(stringResource(R.string.meeting_no_items))
 			val groups = if (tool == MeetingTool.Outline) output.points.groupBy { it.group } else mapOf("" to output.points)
 			for ((group, points) in groups) {
 				var expanded by remember(group) { mutableStateOf(true) }
-				if (group.isNotEmpty()) TextButton(onClick = { expanded = !expanded }) { Text(group) }
+				if (group.isNotEmpty()) OutlinedButton(onClick = { expanded = !expanded }) { Text(group) }
 				if (expanded) for (point in points) {
 					val source = point.source?.let(passages::getOrNull)
 					if (tool == MeetingTool.Translation && translationView != R.string.ai_translation_only && source != null) SelectionContainer { Text(source.text) }
@@ -278,24 +278,24 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 						if (editing) {
 							var draft by remember(point) { mutableStateOf(point.text) }
 							OutlinedTextField(draft, { draft = it })
-							FlowRow {
-								TextButton(enabled = !speech.busy && draft.isNotBlank(), onClick = {
+							FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
+								OutlinedButton(enabled = !speech.busy && draft.isNotBlank(), onClick = {
 									speech.reviseMeetingPoint(file, transcript, tool, point, draft.trim())
 									editing = false
 								}) { Text(stringResource(R.string.done)) }
-								TextButton(onClick = { editing = false }) { Text(stringResource(R.string.cancel)) }
+								OutlinedButton(onClick = { editing = false }) { Text(stringResource(R.string.cancel)) }
 							}
-						} else FlowRow {
-							TextButton(onClick = { editing = true }) { Text(stringResource(R.string.meeting_edit)) }
-							TextButton(enabled = !speech.busy, onClick = { speech.reviseMeetingPoint(file, transcript, tool, point, null) }) { Text(stringResource(R.string.meeting_remove)) }
+						} else FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
+							OutlinedButton(onClick = { editing = true }) { Text(stringResource(R.string.meeting_edit)) }
+							OutlinedButton(enabled = !speech.busy, onClick = { speech.reviseMeetingPoint(file, transcript, tool, point, null) }) { Text(stringResource(R.string.meeting_remove)) }
 						}
 					}
 					if (source != null && point.quote.isNotBlank() && tool != MeetingTool.Translation) Text(point.quote, style = MaterialTheme.typography.bodySmall)
-					source?.ms?.takeIf { tool != MeetingTool.Summary || showTimes }?.let { ms -> TextButton(enabled = library.started == 0L && file.extension in audioTypes, onClick = { context.playRecording(file, ms) }) { Text(formatClipTime(ms.toInt())) } }
-					if (tool == MeetingTool.Actions && tasks.none { it.text == point.text }) TextButton(enabled = !speech.busy, onClick = {
+					source?.ms?.takeIf { tool != MeetingTool.Summary || showTimes }?.let { ms -> OutlinedButton(enabled = library.started == 0L && file.extension in audioTypes, onClick = { context.playRecording(file, ms) }) { Text(formatClipTime(ms.toInt())) } }
+					if (tool == MeetingTool.Actions && tasks.none { it.text == point.text }) OutlinedButton(enabled = !speech.busy, onClick = {
 						speech.changeMeetingTasks(file, transcript) { it + CheckedTask(point.text, false) }
 					}) { Text(stringResource(R.string.meeting_add)) }
-					if (tool == MeetingTool.Title) TextButton(onClick = { library.catalog.update(file, "title" to point.text) }) { Text(stringResource(R.string.meeting_apply_title)) }
+					if (tool == MeetingTool.Title) OutlinedButton(onClick = { library.catalog.update(file, "title" to point.text) }) { Text(stringResource(R.string.meeting_apply_title)) }
 					HorizontalDivider()
 				}
 			}
@@ -304,17 +304,17 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 	if (tool == MeetingTool.Actions) {
 		val highlights = library.catalog.value(file, "highlights").ifBlank { summary }
 		var chooseHighlights by rememberSaveable { mutableStateOf(false) }
-		if (highlights.isNotBlank()) TextButton(onClick = { chooseHighlights = !chooseHighlights }) { Text(stringResource(R.string.ai_tasks_highlights)) }
+		if (highlights.isNotBlank()) OutlinedButton(onClick = { chooseHighlights = !chooseHighlights }) { Text(stringResource(R.string.ai_tasks_highlights)) }
 		if (chooseHighlights) for (line in highlights.lines().map { it.trim().trimStart('-', '*', '•', '#', ' ') }.filter(String::isNotBlank).distinct()) {
-			TextButton(enabled = !speech.busy && tasks.none { it.text == line }, onClick = { speech.changeMeetingTasks(file, transcript) { it + CheckedTask(line, false) } }) { Text(line) }
+			OutlinedButton(enabled = !speech.busy && tasks.none { it.text == line }, onClick = { speech.changeMeetingTasks(file, transcript) { it + CheckedTask(line, false) } }) { Text(line) }
 		}
 		val remaining = tasks.filterNot { it.done }.joinToString("\n") { "☐ " + it.text }
-		if (remaining.isNotBlank()) TextButton(onClick = {
+		if (remaining.isNotBlank()) OutlinedButton(onClick = {
 			context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", remaining))
 		}) { Text(stringResource(R.string.ai_copy_open)) }
 		var draft by rememberSaveable { mutableStateOf("") }
 		OutlinedTextField(draft, { draft = it }, label = { Text(stringResource(R.string.meeting_new_task)) })
-		TextButton(enabled = draft.isNotBlank() && !speech.busy, onClick = {
+		OutlinedButton(enabled = draft.isNotBlank() && !speech.busy, onClick = {
 			val item = CheckedTask(draft.trim(), false)
 			speech.changeMeetingTasks(file, transcript) { it + item }
 			draft = ""
@@ -324,7 +324,7 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 				speech.changeMeetingTasks(file, transcript) { rows -> rows.map { if (it.text == task.text) it.copy(done = done) else it } }
 			})
 			Text(task.text, Modifier.weight(1f))
-			TextButton(enabled = !speech.busy, onClick = { speech.changeMeetingTasks(file, transcript) { rows -> rows.filterNot { it.text == task.text } } }) { Text(stringResource(R.string.meeting_remove)) }
+			OutlinedButton(enabled = !speech.busy, onClick = { speech.changeMeetingTasks(file, transcript) { rows -> rows.filterNot { it.text == task.text } } }) { Text(stringResource(R.string.meeting_remove)) }
 		}
 	}
 	FollowUpDraft(file, transcript, notes, tasks, speech)
@@ -347,7 +347,7 @@ private fun ExportMeetingResult(file: File, tool: MeetingTool, output: MeetingOu
 			catch (_: Exception) { failed = true }
 		}
 	}
-	TextButton(onClick = { failed = false; save.launch(file.nameWithoutExtension + "-" + tool.name + ".md") }) { Text(stringResource(R.string.meeting_export)) }
+	OutlinedButton(onClick = { failed = false; save.launch(file.nameWithoutExtension + "-" + tool.name + ".md") }) { Text(stringResource(R.string.meeting_export)) }
 	if (failed) Text(stringResource(R.string.document_error))
 }
 
@@ -363,7 +363,7 @@ private fun FollowUpDraft(file: File, transcript: String, notes: MeetingNotes, t
 		.filter(String::isNotBlank).joinToString("\n\n")
 	val digest = remember(material) { transcriptDigest(material).toHexString() }
 	var open by rememberSaveable { mutableStateOf(false) }
-	TextButton(enabled = material.isNotBlank() || saved != null, onClick = { open = true }) { Text(stringResource(R.string.prompt_follow_up)) }
+	OutlinedButton(enabled = material.isNotBlank() || saved != null, onClick = { open = true }) { Text(stringResource(R.string.prompt_follow_up)) }
 	if (!open) return
 	var draft by rememberSaveable(saved) { mutableStateOf(saved?.first ?: material) }
 	var instructions by rememberSaveable { mutableStateOf("") }
@@ -374,9 +374,9 @@ private fun FollowUpDraft(file: File, transcript: String, notes: MeetingNotes, t
 			if (saved != null && saved?.second != digest) Text(stringResource(R.string.meeting_draft_stale))
 			OutlinedTextField(draft, { draft = it }, minLines = 3)
 			OutlinedTextField(instructions, { instructions = it }, label = { Text(stringResource(R.string.meeting_format)) })
-			TextButton(enabled = material.isNotBlank() && speech.canAnalyze() && !speech.busy, onClick = { confirm = true }) { Text(stringResource(R.string.meeting_generate)) }
-			FlowRow {
-				TextButton(enabled = draft.isNotBlank(), onClick = { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", draft)) }) { Text(stringResource(R.string.meeting_copy)) }
+			OutlinedButton(enabled = material.isNotBlank() && speech.canAnalyze() && !speech.busy, onClick = { confirm = true }) { Text(stringResource(R.string.meeting_generate)) }
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
+				OutlinedButton(enabled = draft.isNotBlank(), onClick = { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", draft)) }) { Text(stringResource(R.string.meeting_copy)) }
 				MeetingEmailDraftButton(stringResource(R.string.prompt_follow_up), draft)
 			}
 			if (speech.busy) LinearProgressIndicator()
@@ -393,7 +393,7 @@ private fun FollowUpDraft(file: File, transcript: String, notes: MeetingNotes, t
 @Composable
 private fun CopyOutline(text: String) {
 	val context = LocalContext.current
-	if (text.isNotBlank()) TextButton(onClick = {
+	if (text.isNotBlank()) OutlinedButton(onClick = {
 		context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", text))
 	}) { Text(stringResource(R.string.ai_copy_outline)) }
 }
@@ -413,7 +413,7 @@ private fun SummaryOutline(summary: String) {
 		}
 		if (depth > 0) {
 			while (headings.isNotEmpty() && headings.last().first >= depth) headings.removeAt(headings.lastIndex)
-			if (headings.none { it.second in collapsed }) TextButton(
+			if (headings.none { it.second in collapsed }) OutlinedButton(
 				modifier = Modifier.padding(start = (headings.size * 12).dp),
 				onClick = { if (index in collapsed) collapsed.remove(index) else collapsed.add(index) }
 			) { Text(line.trimStart('#', ' ')) }

@@ -33,7 +33,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 			Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 				Text(if (speech.custom) stringResource(R.string.custom) else stringResource(R.string.standard))
 				StudioToggle(label = stringResource(R.string.custom), checked = speech.custom, enabled = !speech.busy, onCheckedChange = speech::setCustomMode)
-				FlowRow {
+				FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 					for (mode in SpeechProtocol.entries.filter { speech.custom || it != SpeechProtocol.Gemini }) {
 						FilterChip(selected = speech.protocol == mode, onClick = { speech.protocol = mode }, label = { Text(mode.label) })
 					}
@@ -48,14 +48,14 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 				if (speech.protocol != SpeechProtocol.Multipart) {
 					SecondsField(R.string.ai_segment_seconds, speech.segmentSeconds, cloudSegmentSeconds) { speech.segmentSeconds = it }
 					Text(stringResource(R.string.parallel_requests, speech.concurrentRequests))
-					FlowRow { for (count in 1..6) TextButton(onClick = { speech.concurrentRequests = count }) { Text(count.toString()) } }
+					FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) { for (count in 1..6) OutlinedButton(onClick = { speech.concurrentRequests = count }) { Text(count.toString()) } }
 					StudioToggle(label = stringResource(R.string.skip_silence), checked = speech.skipSilence, onCheckedChange = { speech.skipSilence = it })
 				}
 				OutlinedTextField(speech.vocabulary, { speech.vocabulary = it }, label = { Text(stringResource(R.string.vocabulary)) })
 				OutlinedTextField(speech.people, { speech.people = it }, label = { Text(stringResource(R.string.person_names)) })
-				if (speech.protocol == SpeechProtocol.Chat) FlowRow {
+				if (speech.protocol == SpeechProtocol.Chat) FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 					for (id in listOf("gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-transcribe")) {
-						TextButton(onClick = { speech.model = id; speech.speakerLabels = id == "gemini-3.5-transcribe" }) { Text(id) }
+						OutlinedButton(onClick = { speech.model = id; speech.speakerLabels = id == "gemini-3.5-transcribe" }) { Text(id) }
 					}
 				}
 				StudioToggle(label = stringResource(R.string.ai_separate), checked = speech.separateText, onCheckedChange = { speech.separateText = it })
@@ -63,22 +63,22 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 					OutlinedTextField(speech.textBase, speech::setTextAddress, singleLine = true, label = { Text(stringResource(R.string.ai_text_endpoint)) })
 					OutlinedTextField(speech.textKey, { speech.textKey = it }, singleLine = true, visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(), label = { Text(stringResource(R.string.ai_text_key)) })
 					var reuse by remember { mutableStateOf(false) }
-					TextButton(enabled = speech.canReuseKey(), onClick = { reuse = true }) { Text(stringResource(R.string.ai_reuse)) }
+					OutlinedButton(enabled = speech.canReuseKey(), onClick = { reuse = true }) { Text(stringResource(R.string.ai_reuse)) }
 					if (reuse) AlertDialog(onDismissRequest = { reuse = false }, text = { Text(stringResource(R.string.ai_reuse_notice, speech.textBase)) },
 						confirmButton = { TextButton(onClick = { reuse = false; speech.reuseKey() }) { Text(stringResource(R.string.ai_reuse)) } },
 						dismissButton = { TextButton(onClick = { reuse = false }) { Text(stringResource(R.string.cancel)) } })
 					FilterChip(selected = speech.textGemini, onClick = { speech.textGemini = !speech.textGemini }, label = { Text("Gemini") })
 				}
 				OutlinedTextField(speech.chatModel, { speech.chatModel = it }, singleLine = true, label = { Text(stringResource(R.string.chat_model)) })
-				FlowRow {
+				FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 					for (id in if (speech.custom) listOf("gemini-4-hydrogen", "gemini-3.8-flash") else listOf("google/gemini-2.5-flash")) {
-						TextButton(onClick = { speech.chatModel = id }) { Text(id) }
+						OutlinedButton(onClick = { speech.chatModel = id }) { Text(id) }
 					}
 				}
 				if (speech.protocol != SpeechProtocol.Multipart) StudioToggle(label = stringResource(R.string.meeting_speaker_labels), checked = speech.speakerLabels, onCheckedChange = { speech.speakerLabels = it })
 				if (speech.protocol != SpeechProtocol.Gemini) {
 					Text(stringResource(R.string.meeting_reasoning))
-					FlowRow {
+					FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 						for (level in listOf("", "low", "medium", "high")) FilterChip(selected = speech.effort == level,
 							onClick = { speech.effort = level }, label = { Text(level.ifEmpty { stringResource(R.string.meeting_off) }) })
 					}
@@ -95,9 +95,9 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 						label = { Text(stringResource(if (output) R.string.ai_output_rate else R.string.meeting_model_price)) }, singleLine = true)
 				}
 
-				TextButton(enabled = !speech.busy && speech.canSave(), onClick = { speech.saveConnection() }) { Text(stringResource(R.string.save_connection)) }
+				OutlinedButton(enabled = !speech.busy && speech.canSave(), onClick = { speech.saveConnection() }) { Text(stringResource(R.string.save_connection)) }
 				var probe by remember { mutableStateOf<Boolean?>(null) }
-				for (summary in listOf(false, true)) TextButton(enabled = !speech.busy && speech.hasSavedConnection && speech.savedProfile == speech.profileId() && (if (summary) speech.canAnalyze() else speech.valid()), onClick = { probe = summary }) {
+				for (summary in listOf(false, true)) OutlinedButton(enabled = !speech.busy && speech.hasSavedConnection && speech.savedProfile == speech.profileId() && (if (summary) speech.canAnalyze() else speech.valid()), onClick = { probe = summary }) {
 					Text(stringResource(if (summary) R.string.ai_test_summary else R.string.ai_test_transcribe))
 				}
 				probe?.let { summary ->
@@ -109,10 +109,10 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 				if (speech.busy) CancelRunning(speech)
 				AdvancedAiSettings(speech)
 				AutoPanel(speech)
-				if (speech.hasSavedConnection) TextButton(enabled = !speech.busy, onClick = { speech.forgetConnection() }) { Text(stringResource(R.string.forget_connection)) }
+				if (speech.hasSavedConnection) OutlinedButton(enabled = !speech.busy, onClick = { speech.forgetConnection() }) { Text(stringResource(R.string.forget_connection)) }
 				if (!speech.custom) {
 					Box {
-						TextButton(onClick = { speech.loadModels(); menu = true }, enabled = !speech.busy) { Text(stringResource(R.string.refresh)) }
+						OutlinedButton(onClick = { speech.loadModels(); menu = true }, enabled = !speech.busy) { Text(stringResource(R.string.refresh)) }
 						DropdownMenu(expanded = menu && !speech.busy && speech.models.isNotEmpty(), onDismissRequest = { menu = false }) {
 							speech.models.forEach { id ->
 								DropdownMenuItem(text = { Text(id) }, onClick = { speech.model = id; menu = false })
@@ -128,7 +128,7 @@ internal fun ConnectionPanel(speech: SpeechConnection) {
 /** Cancel for the running request. After a press it reads "Stopping…" until the work has really ended. */
 @Composable
 internal fun CancelRunning(speech: SpeechConnection) {
-	TextButton(enabled = !speech.stopping, onClick = speech::cancel) {
+	OutlinedButton(enabled = !speech.stopping, onClick = speech::cancel) {
 		Text(stringResource(if (speech.stopping) R.string.transcription_stopping else R.string.cancel))
 	}
 }
@@ -167,18 +167,18 @@ internal fun TranscriptionRow(file: File, recordedAt: String, speech: SpeechConn
 	val saved = loaded ?: SavedTranscript("")
 	// Importing only makes sense while there is nothing to replace.
 	if (loaded?.text?.isBlank() == true) ImportTranscript(file, speech)
-	if (!video && offline.installed) TextButton(enabled = !speech.busy && !offline.busy, onClick = {
+	if (!video && offline.installed) OutlinedButton(enabled = !speech.busy && !offline.busy, onClick = {
 		if (saved.text.isBlank()) speech.recognize(file, offline) else offlineConfirm = true
 	}) { Text(stringResource(R.string.offline_asr)) }
 	// Both ways to transcribe sit together, with their progress and Cancel right under them.
 	val canSend = !speech.busy && if (video) !speech.custom && speech.key.isNotBlank() && link.isNotBlank() else speech.valid()
-	TextButton(onClick = { confirm = true }, enabled = canSend) { Text(stringResource(R.string.upload)) }
+	OutlinedButton(onClick = { confirm = true }, enabled = canSend) { Text(stringResource(R.string.upload)) }
 	TranscriptionProgress(speech)
 	if (offlineConfirm) AlertDialog(onDismissRequest = { offlineConfirm = false }, text = { Text(stringResource(R.string.replace_transcript)) },
 		confirmButton = { TextButton(onClick = { offlineConfirm = false; speech.recognize(file, offline) }) { Text(stringResource(R.string.offline_asr)) } },
 		dismissButton = { TextButton(onClick = { offlineConfirm = false }) { Text(stringResource(R.string.cancel)) } })
 	if (saved.text.isNotEmpty()) {
-		TextButton(enabled = !speech.busy, onClick = { edit = true }) { Text(stringResource(R.string.edit_transcript)) }
+		OutlinedButton(enabled = !speech.busy, onClick = { edit = true }) { Text(stringResource(R.string.edit_transcript)) }
 		if (edit) {
 			var draft by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(saved.text) }
 			AlertDialog(onDismissRequest = { edit = false }, title = { Text(stringResource(R.string.edit_transcript)) },

@@ -50,3 +50,6 @@ internal fun StudioToggle(
 		}
 	}
 }
+
+/** Space between buttons or chips that wrap in a row, so outlined buttons never touch. */
+internal val ButtonGap = Arrangement.spacedBy(8.dp)

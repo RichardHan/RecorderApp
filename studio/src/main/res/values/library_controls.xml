@@ -36,7 +36,7 @@
 	<string name="power_saving">Power saver</string>
 	<string name="mobile_data">Mobile data</string>
 	<string name="metered_connection">Metered connection</string>
-	<string name="guide_microphone">Tap Record and allow microphone access. The notification lets you pause or save while Studio is in the background.</string>
+	<string name="guide_microphone">Tap Record and allow the microphone. You can pause or stop from the notification.</string>
 	<string name="guide_next">Next</string>
 	<string name="transfer_done">Recording library imported.</string>
 </resources>

@@ -116,11 +116,11 @@ internal fun RecordingDigestCard(file: File, transcript: String, speech: SpeechC
 		val highlightsLabel = stringResource(R.string.digest_highlights)
 		val todosLabel = stringResource(R.string.digest_todos)
 		val chooserTitle = stringResource(R.string.digest_share)
-		FlowRow {
+		FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 			FilledTonalButton(enabled = speech.canAnalyze() && !speech.busy && transcript.isNotBlank(), onClick = { confirm = true }) {
 				Text(stringResource(if (empty) R.string.digest_generate else R.string.digest_regenerate))
 			}
-			TextButton(enabled = !empty, onClick = {
+			OutlinedButton(enabled = !empty, onClick = {
 				val send = Intent(Intent.ACTION_SEND).setType("text/plain")
 					.putExtra(Intent.EXTRA_SUBJECT, shareTitle)
 					.putExtra(Intent.EXTRA_TEXT, digestShareText(shareTitle, highlightsLabel, highlights, todosLabel, todos))

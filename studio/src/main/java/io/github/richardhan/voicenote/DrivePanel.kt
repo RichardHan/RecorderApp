@@ -159,7 +159,7 @@ internal fun DrivePanel(drive: DriveConnection) {
 			Text(stringResource(R.string.drive_auth_status, it), style = MaterialTheme.typography.bodySmall)
 		}
 	}
-	TextButton(enabled = !drive.busy, onClick = drive::authorize) {
+	OutlinedButton(enabled = !drive.busy, onClick = drive::authorize) {
 		Text(stringResource(if (account == null || needsAuth) R.string.connect_drive else R.string.drive_check))
 	}
 	if (account != null) {
@@ -174,7 +174,7 @@ internal fun DrivePanel(drive: DriveConnection) {
 				if (enable) context.includeSavedAiBackups(account) else WorkManager.getInstance(context).cancelAllWorkByTag("ai/$account")
 			})
 			StudioToggle(label = stringResource(R.string.drive_network_switch), checked = wifi, detail = stringResource(R.string.drive_network_hint), onCheckedChange = { wifi = it; prefs.edit().putBoolean("wifi", wifi).apply() })
-			TextButton(enabled = !drive.busy, onClick = {
+			OutlinedButton(enabled = !drive.busy, onClick = {
 				drive.finish(0)
 				prefs.edit().remove("verified/$account").remove("authNeeded/$account").remove("account").remove("auto").remove("ai/$account").apply()
 				WorkManager.getInstance(context).cancelAllWorkByTag("drive-backup")
@@ -274,7 +274,7 @@ internal fun DriveAction(library: RecordingLibrary, file: File) {
 	if (queued && pendingMobile) Text(stringResource(R.string.drive_audio_mobile_pending), style = MaterialTheme.typography.bodySmall)
 	if (queued && !pendingMobile && restricted) Text(stringResource(R.string.drive_waiting_network), style = MaterialTheme.typography.bodySmall)
 	if (queued && !running && !needsAuth && !pendingMobile && statusLabel != R.string.drive_done) {
-		TextButton(enabled = !acceptingMobile, onClick = {
+		OutlinedButton(enabled = !acceptingMobile, onClick = {
 			acceptingMobile = true
 			mobileError = false
 			mobileScope.launch {
@@ -291,7 +291,7 @@ internal fun DriveAction(library: RecordingLibrary, file: File) {
 		}) { Text(stringResource(R.string.drive_audio_mobile_upload)) }
 		if (mobileError) Text(stringResource(R.string.drive_audio_mobile_error), style = MaterialTheme.typography.bodySmall)
 	}
-	if (!running && !queued && statusLabel != R.string.drive_done && !needsAuth) TextButton(onClick = { context.queueDrive(file, false) }) {
+	if (!running && !queued && statusLabel != R.string.drive_done && !needsAuth) OutlinedButton(onClick = { context.queueDrive(file, false) }) {
 		Text(stringResource(if (statusLabel == R.string.drive_upload_failed || status == "folder" || status == "auth") R.string.drive_retry else R.string.drive_upload))
 	}
 	if (booleanPreference(prefs, "ai/$account") && aiStatus.isNotEmpty()) Text(stringResource(
@@ -337,12 +337,12 @@ private fun DriveFolderPanel(account: String) {
 		catch (_: Exception) { error = true; busy = false } else busy = false
 	}
 	val label = when (dest) { "" -> defaultDriveFolder; "root" -> stringResource(R.string.drive_root); else -> name }
-	TextButton(onClick = { open = true }) { Text(stringResource(R.string.drive_folder_current, label)) }
+	OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.drive_folder_current, label)) }
 	if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.drive_folder_title)) }, text = {
 		Column {
-			TextButton(enabled = !busy, onClick = { save("", "") }) { Text(defaultDriveFolder) }
-			TextButton(enabled = !busy, onClick = { save("root", "") }) { Text(stringResource(R.string.drive_root)) }
-			TextButton(enabled = !busy, onClick = {
+			OutlinedButton(enabled = !busy, onClick = { save("", "") }) { Text(defaultDriveFolder) }
+			OutlinedButton(enabled = !busy, onClick = { save("root", "") }) { Text(stringResource(R.string.drive_root)) }
+			OutlinedButton(enabled = !busy, onClick = {
 				busy = true; error = false
 				client.authorize(driveRequest(account, pickFolder = true)).addOnSuccessListener { result ->
 					val pending = result.pendingIntent

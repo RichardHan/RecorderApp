@@ -292,7 +292,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 				.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
 				Text(library.catalog.title(file), style = MaterialTheme.typography.titleLarge, maxLines = 2,
 					overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-				TextButton(onClick = { expanded = null; pendingTrash = file.name }) {
+				OutlinedButton(onClick = { expanded = null; pendingTrash = file.name }) {
 					Text(stringResource(R.string.move_trash), color = MaterialTheme.colorScheme.error)
 				}
 				RecordingActions(file, library)
@@ -334,14 +334,14 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 				leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
 				label = { Text(stringResource(R.string.search_recordings_all)) },
 				trailingIcon = if (input.isEmpty()) null else ({
-					TextButton(onClick = { input = "" }) { Text(stringResource(R.string.clear_query)) }
+					OutlinedButton(onClick = { input = "" }) { Text(stringResource(R.string.clear_query)) }
 				})
 			)
 		}
 		item {
-			FlowRow {
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 				OutlinedButton(onClick = { imports = !imports }) { Text(stringResource(R.string.meeting_import)) }
-				TextButton(onClick = { filters = !filters }) { Text(stringResource(R.string.nav_filter_manage)) }
+				OutlinedButton(onClick = { filters = !filters }) { Text(stringResource(R.string.nav_filter_manage)) }
 				LibraryTrashButton(library)
 			}
 			if (imports || library.importing) { ImportActions(library); DeviceRecordings(library); StudioTransferImport(library) }
@@ -349,7 +349,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 				LibraryFilters(library, category, { category = it }, favorites) { favorites = !favorites }
 				LibraryOptions(order, ascending, period, { order = it; prefs.edit().putString("order", it.name).apply() },
 					{ ascending = !ascending; prefs.edit().putBoolean("ascending", ascending).apply() }, { period = it })
-				TextButton(onClick = { selecting = !selecting; selected = arrayListOf() }) { Text(stringResource(if (selecting) R.string.done else R.string.select_audio)) }
+				OutlinedButton(onClick = { selecting = !selecting; selected = arrayListOf() }) { Text(stringResource(if (selecting) R.string.done else R.string.select_audio)) }
 				LibraryReview(library, speech, revision)
 			}
 			if (selecting) SelectedActions(library.files.filter { it.name in selected }, library) { selected = arrayListOf(); selecting = false }

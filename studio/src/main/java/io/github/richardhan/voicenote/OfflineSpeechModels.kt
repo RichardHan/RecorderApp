@@ -101,7 +101,7 @@ internal fun OfflineModelPanel(models: OfflineSpeechModels, transcribing: Boolea
 	StudioToggle(label = stringResource(R.string.asr_taiwan_traditional), checked = models.taiwanTraditional,
 		onCheckedChange = { models.convertToTaiwanTraditional(it) })
 	androidx.compose.foundation.layout.Box {
-		TextButton(enabled = !models.busy && !transcribing, onClick = { menu = true }) { ModelTitle(current) }
+		OutlinedButton(enabled = !models.busy && !transcribing, onClick = { menu = true }) { ModelTitle(current) }
 		DropdownMenu(menu, { menu = false }) {
 			for (choice in choices) DropdownMenuItem(text = { ModelOption(choice) }, onClick = { models.select(choice.entry); menu = false })
 		}
@@ -119,8 +119,8 @@ internal fun OfflineModelPanel(models: OfflineSpeechModels, transcribing: Boolea
 		dismissButton = { TextButton(onClick = { metered = false }) { Text(stringResource(R.string.cancel)) } })
 	if (models.busy) {
 		Text(stringResource(R.string.download_percent, models.progress.toInt()))
-		TextButton(onClick = models::pause) { Text(stringResource(R.string.pause_model)) }
-	} else TextButton(enabled = !transcribing, onClick = ::change) {
+		OutlinedButton(onClick = models::pause) { Text(stringResource(R.string.pause_model)) }
+	} else OutlinedButton(enabled = !transcribing, onClick = ::change) {
 		if (models.installed) Text(stringResource(R.string.remove_asr)) else Text(stringResource(R.string.download_named_model, models.selected.label, models.selected.bytes / 1048576))
 	}
 	if (models.failed) Text(stringResource(R.string.offline_error))

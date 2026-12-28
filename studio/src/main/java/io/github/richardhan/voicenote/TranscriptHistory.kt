@@ -47,15 +47,15 @@ internal fun TranscriptHistory(file: File, current: String, revision: Int, speec
 	var pickLeft by remember { mutableStateOf(true) }
 	var confirm by remember { mutableStateOf(false) }
 	fun label(dir: File?) = dir?.let { DateFormat.getDateTimeInstance().format(Date(it.name.substringBefore('-').toLongOrNull() ?: it.lastModified())) }
-	TextButton(onClick = { left = versions.first(); right = null; open = true }) { Text(stringResource(R.string.versions)) }
+	OutlinedButton(onClick = { left = versions.first(); right = null; open = true }) { Text(stringResource(R.string.versions)) }
 	if (!open) return
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.versions)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
-			FlowRow {
+			FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 				FilterChip(selected = pickLeft, onClick = { pickLeft = true }, label = { Text(stringResource(R.string.ai_left)) })
 				FilterChip(selected = !pickLeft, onClick = { pickLeft = false }, label = { Text(stringResource(R.string.ai_right)) })
 			}
-			for (dir in listOf(null) + versions) TextButton(onClick = { if (pickLeft) left = dir else right = dir }) { Text(label(dir) ?: stringResource(R.string.current_text)) }
+			for (dir in listOf(null) + versions) OutlinedButton(onClick = { if (pickLeft) left = dir else right = dir }) { Text(label(dir) ?: stringResource(R.string.current_text)) }
 			Row { for (dir in listOf(left, right)) key(dir, pickLeft) {
 				val words by produceState("", dir, current) { value = withContext(Dispatchers.IO) { dir?.let { File(it,"text.txt").readText() } ?: current } }
 				Column(Modifier.weight(1f)) { Text(label(dir) ?: stringResource(R.string.current_text)); SelectionContainer { Text(words) } }
@@ -66,7 +66,7 @@ internal fun TranscriptHistory(file: File, current: String, revision: Int, speec
 					value = withContext(Dispatchers.IO) { selected.listFiles().orEmpty().filter { it.name.startsWith("summary-") }.sortedByDescending { it.name }.map { it.readText() } }
 				}
 				for (body in summaries) SelectionContainer { Text(body) }
-				TextButton(enabled = speech.canAnalyze() && !speech.busy, onClick = { confirm = true }) { Text(stringResource(R.string.ai_summary_version)) }
+				OutlinedButton(enabled = speech.canAnalyze() && !speech.busy, onClick = { confirm = true }) { Text(stringResource(R.string.ai_summary_version)) }
 				if (confirm) AlertDialog(onDismissRequest = { confirm = false }, text = { Text(stringResource(R.string.meeting_disclose, speech.textDestination, speech.chatModel)) },
 					confirmButton = { TextButton(onClick = { confirm = false; speech.summarizeArchive(selected, speech.defaultSummary) }) { Text(stringResource(R.string.meeting_generate)) } },
 					dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
@@ -78,7 +78,7 @@ internal fun TranscriptHistory(file: File, current: String, revision: Int, speec
 @Composable
 internal fun DiscardAction(remove: () -> Unit) {
 	var confirm by remember { mutableStateOf(false) }
-	TextButton(onClick = { confirm = true }) { Text(stringResource(R.string.meeting_remove)) }
+	OutlinedButton(onClick = { confirm = true }) { Text(stringResource(R.string.meeting_remove)) }
 	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, text = { Text(stringResource(R.string.ai_discard_result)) },
 		confirmButton = { TextButton(onClick = { confirm = false; remove() }) { Text(stringResource(R.string.meeting_remove)) } },
 		dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
@@ -89,7 +89,7 @@ internal fun SummaryVersions(notes: MeetingNotes, revision: Int) {
 	val versions by produceState(emptyList<File>(), notes, revision) { value = withContext(Dispatchers.IO) { notes.summaries() } }
 	if (versions.isEmpty()) return
 	var open by remember { mutableStateOf(false) }
-	TextButton(onClick = { open = !open }) { Text(stringResource(R.string.ai_summary_history)) }
+	OutlinedButton(onClick = { open = !open }) { Text(stringResource(R.string.ai_summary_history)) }
 	if (open) for (f in versions) {
 		val output by produceState<MeetingOutput?>(null, f) { value = withContext(Dispatchers.IO) { notes.readOutput(f) } }
 		Text(DateFormat.getDateTimeInstance().format(Date(f.lastModified())))

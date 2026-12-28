@@ -223,7 +223,7 @@ internal fun StudioTransferImport(library: RecordingLibrary) {
 			finally { busy = false }
 		}
 	}
-	TextButton(enabled = !busy && library.started == 0L, onClick = { pick.launch(arrayOf("application/zip", "application/octet-stream")) }) {
+	OutlinedButton(enabled = !busy && library.started == 0L, onClick = { pick.launch(arrayOf("application/zip", "application/octet-stream")) }) {
 		Text(stringResource(R.string.transfer_library))
 	}
 	if (busy) LinearProgressIndicator()
@@ -238,7 +238,7 @@ internal fun LegacyDocuments(file: File) {
 	val context = LocalContext.current
 	var open by remember { mutableStateOf(false) }
 	var picked by remember { mutableStateOf<File?>(null) }
-	TextButton(onClick = { open = true }) { Text(stringResource(R.string.transfer_records)) }
+	OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.transfer_records)) }
 	if (!open) return
 	val entries by produceState(emptyList<File>(), dir) { value = withContext(Dispatchers.IO) { dir.walkTopDown().filter { it.isFile }.sortedBy { it.path }.toList() } }
 	val body by produceState("", picked) { value = withContext(Dispatchers.IO) { picked?.bufferedReader()?.use { it.readText().take(48000) }.orEmpty() } }
@@ -250,11 +250,11 @@ internal fun LegacyDocuments(file: File) {
 				if (rows.isNotEmpty()) Text(stringResource(label))
 				for (row in rows) {
 					val ms = row.optLong("ms", -1)
-					if (ms >= 0) TextButton(onClick = { context.playRecording(file, ms) }) { Text(formatClipTime(ms.toInt()) + " " + row.getString("text")) }
+					if (ms >= 0) OutlinedButton(onClick = { context.playRecording(file, ms) }) { Text(formatClipTime(ms.toInt()) + " " + row.getString("text")) }
 					else Text(row.getString("text"))
 				}
 			}
-			for (entry in entries) TextButton(onClick = { picked = entry }) { Text(entry.relativeTo(dir).path) }
+			for (entry in entries) OutlinedButton(onClick = { picked = entry }) { Text(entry.relativeTo(dir).path) }
 			if (body.isNotEmpty()) SelectionContainer { Text(body) }
 		}
 	}, confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.done)) } })

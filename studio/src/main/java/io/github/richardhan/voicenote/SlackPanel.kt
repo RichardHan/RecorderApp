@@ -26,23 +26,23 @@ internal fun SlackPanel() {
 	var failed by remember { mutableStateOf(false) }
 	var label by remember { mutableStateOf(prefs.getString("channelLabel", "").orEmpty()) }
 	var show by remember(open) { mutableStateOf(false) }
-	TextButton(onClick = { open = true }) { Text("Slack") }
+	OutlinedButton(onClick = { open = true }) { Text("Slack") }
 	if (!open) return
 	DisposableEffect(Unit) { onDispose { hook = "" } }
 	AlertDialog(onDismissRequest = { open = false }, title = { Text("Slack") }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
 			OutlinedTextField(hook, { hook = it }, singleLine = true, label = { Text("Incoming webhook URL") }, visualTransformation = if (show) androidx.compose.ui.text.input.VisualTransformation.None else PasswordVisualTransformation())
-			TextButton(onClick = {
+			OutlinedButton(onClick = {
 				if (!show && hook.isBlank() && enabled) try { hook = ConnectionVault(context, "studio-slack").load()?.optString("hook").orEmpty() } catch (_: Exception) { failed = true }
 				show = !show
 			}) { Text(stringResource(R.string.ai_webhook_visible)) }
-			TextButton(onClick = {
+			OutlinedButton(onClick = {
 				try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://api.slack.com/messaging/webhooks"))) }
 				catch (_: android.content.ActivityNotFoundException) { failed = true }
 			}) { Text(stringResource(R.string.ai_webhook_help)) }
 			OutlinedTextField(label, { label = it }, singleLine = true, label = { Text(stringResource(R.string.ai_channel_label)) })
 			if (enabled) {
-				TextButton(onClick = { prefs.edit().putString("channelLabel", label.trim()).apply() }) { Text(stringResource(R.string.ai_save_label)) }
+				OutlinedButton(onClick = { prefs.edit().putString("channelLabel", label.trim()).apply() }) { Text(stringResource(R.string.ai_save_label)) }
 				var mask by remember { mutableStateOf(prefs.getBoolean("mask", false)) }
 				StudioToggle(label = stringResource(R.string.mask_contacts), checked = mask, onCheckedChange = { mask = it; prefs.edit().putBoolean("mask", mask).apply() })
 				val sent = prefs.getLong("sentAt", 0)
@@ -61,14 +61,14 @@ internal fun SlackPanel() {
 				}
 				var minutes by remember { mutableStateOf(prefs.getInt("minutes", 5)) }
 				Text(stringResource(R.string.ai_slack_interval, minutes))
-				FlowRow { for (n in listOf(1, 5, 10, 30)) TextButton(onClick = { minutes = n; prefs.edit().putInt("minutes", n).apply() }) { Text(n.toString()) } }
+				FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) { for (n in listOf(1, 5, 10, 30)) OutlinedButton(onClick = { minutes = n; prefs.edit().putInt("minutes", n).apply() }) { Text(n.toString()) } }
 				var test by remember { mutableStateOf(false) }
-				TextButton(onClick = { test = true }) { Text(stringResource(R.string.ai_test)) }
+				OutlinedButton(onClick = { test = true }) { Text(stringResource(R.string.ai_test)) }
 				if (test) AlertDialog(onDismissRequest = { test = false }, text = { Text(stringResource(R.string.ai_slack_test)) },
 					confirmButton = { TextButton(onClick = { test = false; context.enqueueSlack(File(context.filesDir, "studio-connection-test"), "Studio connection test") }) { Text(stringResource(R.string.ai_test)) } },
 					dismissButton = { TextButton(onClick = { test = false }) { Text(stringResource(R.string.cancel)) } })
 
-				TextButton(onClick = {
+				OutlinedButton(onClick = {
 					prefs.edit().remove("generation").remove("live").remove("channelLabel").remove("sentAt").apply()
 					WorkManager.getInstance(context).cancelAllWorkByTag("slack-outbox")
 					ConnectionVault(context, "studio-slack").remove()
@@ -102,7 +102,7 @@ internal fun SlackShare(file: File, transcript: String) {
 		onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
 	}
 	if (!enabled) return
-	TextButton(onClick = { confirm = true }) { Text(stringResource(R.string.slack_send)) }
+	OutlinedButton(onClick = { confirm = true }) { Text(stringResource(R.string.slack_send)) }
 	when (library.catalog.value(file, "slack")) {
 		"sent" -> StatusNote(stringResource(R.string.slack_sent))
 		"pending" -> StatusNote(stringResource(R.string.slack_pending))

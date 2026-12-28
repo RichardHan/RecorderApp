@@ -63,16 +63,16 @@ internal fun LibraryOptions(order: LibraryOrder, ascending: Boolean, period: Dat
 	setOrder: (LibraryOrder) -> Unit, direction: () -> Unit, setPeriod: (DateFilter) -> Unit) {
 	var sortMenu by remember { mutableStateOf(false) }
 	var dateMenu by remember { mutableStateOf(false) }
-	FlowRow {
+	FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 		androidx.compose.foundation.layout.Box {
-			TextButton(onClick = { sortMenu = true }) { Text(stringResource(order.label)) }
+			OutlinedButton(onClick = { sortMenu = true }) { Text(stringResource(order.label)) }
 			DropdownMenu(sortMenu, { sortMenu = false }) { LibraryOrder.entries.forEach {
 				DropdownMenuItem(text = { Text(stringResource(it.label)) }, onClick = { setOrder(it); sortMenu = false })
 			} }
 		}
-		TextButton(onClick = direction) { Text(stringResource(if (ascending) R.string.order_up else R.string.order_down)) }
+		OutlinedButton(onClick = direction) { Text(stringResource(if (ascending) R.string.order_up else R.string.order_down)) }
 		androidx.compose.foundation.layout.Box {
-			TextButton(onClick = { dateMenu = true }) { Text(stringResource(period.label)) }
+			OutlinedButton(onClick = { dateMenu = true }) { Text(stringResource(period.label)) }
 			DropdownMenu(dateMenu, { dateMenu = false }) { DateFilter.entries.forEach {
 				DropdownMenuItem(text = { Text(stringResource(it.label)) }, onClick = { setPeriod(it); dateMenu = false })
 			} }
@@ -98,17 +98,17 @@ internal fun SelectedActions(files: List<File>, library: RecordingLibrary, clear
 	val context = LocalContext.current
 	var category by remember { mutableStateOf<String?>(null) }
 	var trash by remember { mutableStateOf(false) }
-	FlowRow {
-		TextButton(enabled = files.isNotEmpty() && files.all { it.extension in audioTypes }, onClick = {
+	FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
+		OutlinedButton(enabled = files.isNotEmpty() && files.all { it.extension in audioTypes }, onClick = {
 			runCatching { shareAudio(context, files, library) }.onFailure { library.message = R.string.document_error }
 		}) { Text(stringResource(R.string.share_recording)) }
-		TextButton(enabled = files.isNotEmpty(), onClick = { category = "" }) { Text(stringResource(R.string.category)) }
-		TextButton(enabled = files.isNotEmpty(), onClick = {
+		OutlinedButton(enabled = files.isNotEmpty(), onClick = { category = "" }) { Text(stringResource(R.string.category)) }
+		OutlinedButton(enabled = files.isNotEmpty(), onClick = {
 			val mark = files.any { library.catalog.value(it, "favorite") != "1" }
 			files.forEach { library.catalog.update(it, "favorite" to if (mark) "1" else "") }
 			library.refresh(); clear()
 		}) { Text(stringResource(R.string.favorites)) }
-		TextButton(enabled = files.isNotEmpty(), onClick = { trash = true }) { Text(stringResource(R.string.move_trash)) }
+		OutlinedButton(enabled = files.isNotEmpty(), onClick = { trash = true }) { Text(stringResource(R.string.move_trash)) }
 	}
 	if (trash) AlertDialog(onDismissRequest = { trash = false }, text = { Text(stringResource(R.string.batch_trash, files.size)) },
 		confirmButton = { TextButton(onClick = { files.forEach(library::trash); trash = false; clear() }) { Text(stringResource(R.string.move_trash)) } },
