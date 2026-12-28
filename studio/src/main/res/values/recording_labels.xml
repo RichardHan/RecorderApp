@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="auto_labels">Also name, categorize and tag each recording (%1$s)</string>
+	<string name="recording_tags">Tags</string>
+	<string name="recording_tags_hint">Separate with commas</string>
+</resources>

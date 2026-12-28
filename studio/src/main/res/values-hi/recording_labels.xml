@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="auto_labels">हर रिकॉर्डिंग का नाम, श्रेणी और टैग भी दें (%1$s)</string>
+	<string name="recording_tags">टैग</string>
+	<string name="recording_tags_hint">अल्पविराम से अलग करें</string>
+</resources>

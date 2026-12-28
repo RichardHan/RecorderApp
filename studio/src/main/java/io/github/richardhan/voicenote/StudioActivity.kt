@@ -280,7 +280,8 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 	}
 	val hits = transcriptHits(visibleFiles, query, revision)
 	val named = if (query.isEmpty()) visibleFiles else visibleFiles.filter { file ->
-		names[file].orEmpty().contains(query, true) || file.name.contains(query, true) || library.catalog.value(file, "sourceName").contains(query, true)
+		names[file].orEmpty().contains(query, true) || file.name.contains(query, true) || library.catalog.value(file, "sourceName").contains(query, true) ||
+			query.trimStart('#').let { tag -> tag.isNotEmpty() && library.catalog.value(file, "tags").contains(tag, true) }
 	}
 	library.files.firstOrNull { it.name == expanded }?.let { file ->
 		ModalBottomSheet(onDismissRequest = { expanded = null }) {
@@ -367,6 +368,7 @@ private fun StudioLibrary(library: RecordingLibrary, speech: SpeechConnection, s
 							RecordingMetadata(file)
 							if (file.extension in audioTypes) DriveLibraryStatus(library, file, driveTarget)
 							library.catalog.value(file, "category").takeIf(String::isNotBlank)?.let { CategoryLabel(library.catalog, it) }
+							RecordingTags(library.catalog.tags(file))
 							AiRecordingStatus(file, revision)
 						}
 						IconButton(onClick = { expanded = file.name }) {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="auto_labels">Poner también título, categoría y etiquetas a cada grabación (%1$s)</string>
+	<string name="recording_tags">Etiquetas</string>
+	<string name="recording_tags_hint">Separadas por comas</string>
+</resources>

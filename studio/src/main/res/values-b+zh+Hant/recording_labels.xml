@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="auto_labels">轉錄完自動取標題、分類和標籤（%1$s）</string>
+	<string name="recording_tags">標籤</string>
+	<string name="recording_tags_hint">用逗號分隔</string>
+</resources>

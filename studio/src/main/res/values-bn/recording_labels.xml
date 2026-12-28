@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="auto_labels">প্রতিটি রেকর্ডিংয়ের নাম, বিভাগ ও ট্যাগও দিন (%1$s)</string>
+	<string name="recording_tags">ট্যাগ</string>
+	<string name="recording_tags_hint">কমা দিয়ে আলাদা করুন</string>
+</resources>

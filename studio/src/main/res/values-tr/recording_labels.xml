@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="auto_labels">Her kayda başlık, kategori ve etiket de ver (%1$s)</string>
+	<string name="recording_tags">Etiketler</string>
+	<string name="recording_tags_hint">Virgülle ayırın</string>
+</resources>
