@@ -18,7 +18,6 @@
 	<string name="playback_error">無法播放這段錄音。</string>
 	<string name="permission">請在設定允許麥克風權限以錄音。</string>
 	<string name="record_error">無法儲存錄音，請重新錄製。</string>
-	<string name="foreground">離開 Studio 後仍會繼續錄音。</string>
 	<string name="receipt_model">轉錄模型 · %1$s</string>
 	<string name="receipt_fee">回報費用 USD %1$s</string>
 	<string name="receipt_no_fee">服務未回報費用</string>
@@ -175,7 +174,7 @@
 	<string name="slack_sent">Slack 已確認收件</string>
 	<string name="slack_pending">等待傳送</string>
 	<string name="slack_unconfirmed">無法確認送達，請先查看 Slack 再決定是否重送。</string>
-	<string name="live_asr">即時轉錄 · WAV 16 kHz</string>
+	<string name="live_asr">即時轉錄</string>
 	<string name="saved_recording">錄音已儲存</string>
 	<string name="slack_session">要將這次錄音的狀態傳到已連結的 Slack 頻道嗎？啟用即時轉錄時也會傳送辨識到的文字。</string>
 	<string name="slack_allow">錄音並傳送更新</string>
@@ -205,7 +204,7 @@
 	<string name="auto_retry">重試自動轉錄</string>
 	<string name="transcript_ready">逐字稿已完成</string>
 	<string name="get_started">按「開始錄音」或從清單匯入音檔。在錄音詳細資料可寫筆記、管理書籤與分享。下載語音模型即可離線轉錄，也可在「模型與連線」設定雲端服務。</string>
-	<string name="live_cloud">即時雲端轉錄 · WAV 16 kHz</string>
+	<string name="live_cloud">即時雲端轉錄</string>
 	<string name="live_cloud_confirm">要將本次錄音持續傳到 %1$s 並使用 %2$s 轉錄嗎？每個片段都可能收費。</string>
 	<string name="text_tools">逐字稿工具</string>
 	<string name="speech_pace">語速 · 每分鐘約 %1$d 個單詞或中日文字元</string>

@@ -84,6 +84,7 @@ class StudioActivity : ComponentActivity() {
 				if (approveCloud) AlertDialog(onDismissRequest = { approveCloud = false }, text = {
 					Column {
 						if (useCloud) Text(stringResource(R.string.live_cloud_confirm, speech.base, speech.model))
+						if (useCloud) Text(stringResource(R.string.captions_cloud_hint))
 						Text(stringResource(R.string.record_local_backup_hint))
 						if (useCloud && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
 						if (useCloud && speech.refineBoundaries && speech.canAnalyze()) Text(stringResource(R.string.live_refine_confirm, speech.textDestination, speech.chatModel))
@@ -102,9 +103,11 @@ class StudioActivity : ComponentActivity() {
 					}
 				}
 				if (sharedSources.isNotEmpty()) key(sharedSources) { SharedImportDialog(sharedSources, library) { sharedSources = emptyList() } }
-				Studio(library, speech, local, speakers, offline, drive, if (canLiveCloud) ({
-					StudioToggle(label = stringResource(R.string.live_cloud), checked = liveCloud, onCheckedChange = { library.next.setCloud(it, speech.defaultCloud) })
-				}) else null, destination, { destination = null }, appearanceButton = { StudioAppearanceButton(appearance, choose) }) {
+				Studio(library, speech, local, speakers, offline, drive, {
+					StudioToggle(label = stringResource(R.string.captions_cloud), checked = useCloud, enabled = canLiveCloud,
+						detail = stringResource(if (canLiveCloud) R.string.captions_cloud_hint else R.string.captions_cloud_missing),
+						onCheckedChange = { library.next.setCloud(it, speech.defaultCloud) })
+				}, destination, { destination = null }, appearanceButton = { StudioAppearanceButton(appearance, choose) }) {
 					if (library.started != 0L) controlCapture(CaptureAction.FINISH) else startSession()
 				}
 			}

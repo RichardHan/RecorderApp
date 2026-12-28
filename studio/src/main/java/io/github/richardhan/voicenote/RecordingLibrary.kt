@@ -47,7 +47,8 @@ class RecordingLibrary(internal val app: Application) {
 		private set
 	internal var tagLocation by mutableStateOf(settings.getBoolean("location", false))
 		private set
-	internal var liveEnabled by mutableStateOf(settings.getBoolean("live", false))
+	// On-device captions are the default; they only run when an offline model is installed.
+	internal var liveEnabled by mutableStateOf(settings.getBoolean("live", true))
 		private set
 	internal var liveText by mutableStateOf("")
 		private set
@@ -62,6 +63,8 @@ class RecordingLibrary(internal val app: Application) {
 	internal val next = NextRecordingOverrides()
 	/** Whether the next recording records 16 kHz WAV so live captions can be switched on during it. */
 	internal val liveReadyNext get() = next.liveReady(liveReady)
+	/** Whether the next recording starts with on-device captions, before the model check. */
+	internal val localNext get() = next.local(liveEnabled)
 	internal var localCaptions by mutableStateOf(false)
 		private set
 	internal var cloudCaptions by mutableStateOf(false)
@@ -413,7 +416,8 @@ class RecordingLibrary(internal val app: Application) {
 			val cloud = cloudProfile?.takeUnless { localOnly }?.let {
 				SpeechConnection(app).takeIf { saved -> saved.valid() && saved.protocol != SpeechProtocol.Multipart && saved.profileId() == it }
 			}
-			if (liveReadyNext || cloud != null || (liveEnabled && models.installed)) {
+			val local = localNext && models.installed
+			if (liveReadyNext || cloud != null || local) {
 				val target = File(directory, requireNotNull(captureTarget).nameWithoutExtension + ".wav")
 				captureTarget = target
 				val live = LiveCapture(file)
@@ -424,9 +428,9 @@ class RecordingLibrary(internal val app: Application) {
 				message = 0
 				captureLocation = if (tagLocation) app.lastRecordingLocation() else null
 				recognizing.add(target)
-				live.switchLocal(liveEnabled && models.installed)
+				live.switchLocal(local)
 				live.switchCloud(cloud)
-				localCaptions = liveEnabled && models.installed
+				localCaptions = local
 				cloudCaptions = cloud != null
 				supplementLocal = cloud?.offlineSupplement == true
 				sessionSlack = liveSlackGeneration != null

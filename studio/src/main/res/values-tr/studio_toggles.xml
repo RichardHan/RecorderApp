@@ -2,8 +2,7 @@
 <resources>
 	<string name="studio_toggle_on">Açık</string>
 	<string name="studio_toggle_off">Kapalı</string>
-	<string name="live_captions_switch">Kayıt sırasında canlı altyazıya izin ver</string>
-	<string name="live_captions_hint">16 kHz WAV olarak kaydeder. Kaydı durdurmadan cihaz veya bulut altyazısını açıp kapatabilirsiniz. Bulut altyazısı yalnızca açıldıktan sonraki sesi işler.</string>
+	<string name="live_captions_hint">Kaydı durdurmadan cihaz veya bulut altyazısını açıp kapatabilirsiniz.</string>
 	<string name="drive_ai_switch">Yapay zekâ sonuçlarını yedekle</string>
 	<string name="drive_ai_interval_hint">Drive ile yaklaşık 6 saatte bir eşitlenir.</string>
 	<string name="drive_network_switch">Yalnızca sınırsız ağlarda yedekle</string>

@@ -83,6 +83,8 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 					}
 					TextButton(onClick = library::captureBookmark) { Text(stringResource(R.string.bookmark) + " (" + library.bookmarkCount + ")") }
 				}
+				// Captions can be switched here without opening the options sheet.
+				if (library.aiCapture) LiveCaptionSwitches(library, speech, chips = true)
 				if (library.liveText.isNotBlank()) Text(library.liveText)
 				if (library.supplementing) {
 					// On-device words the cloud has not reached yet; replaced as each cloud chunk arrives.
@@ -112,11 +114,9 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 		Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
 			verticalArrangement = Arrangement.spacedBy(8.dp)) {
 			Text(stringResource(R.string.session_options), style = MaterialTheme.typography.titleLarge)
-			if (!active) liveCloudOption?.invoke()
-			LiveMeeting(library, speech)
+			LiveMeeting(library, speech, liveCloudOption.takeIf { !active })
 			library.captureTarget?.let { PhotoActions(library, it, addPhoto) }
-			Text(stringResource(R.string.foreground), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-			if (active) TextButton(onClick = { options = false; discard = true }) {
+			if (active) OutlinedButton(onClick = { options = false; discard = true }) {
 				Text(stringResource(R.string.discard_capture), color = colors.error)
 			}
 		}

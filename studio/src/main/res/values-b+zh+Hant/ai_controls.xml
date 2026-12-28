@@ -7,7 +7,7 @@
 	<string name="ai_test_transcribe">用文字測試轉錄服務</string>
 	<string name="ai_probe_notice">要將一筆測試文字送到 %1$s 使用 %2$s 嗎？可能產生費用。</string>
 	<string name="ai_test">測試一次</string>
-	<string name="ai_ready">允許錄音中切換 AI（16 kHz WAV）</string>
+	<string name="ai_ready">允許錄音中切換 AI</string>
 	<string name="ai_correction_destination">將即時文字送到 %1$s 校正</string>
 	<string name="ai_advanced">錄音 AI 偏好</string>
 	<string name="ai_live_interval">即時雲端轉錄間隔</string>

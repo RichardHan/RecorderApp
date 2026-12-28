@@ -37,4 +37,15 @@ class NextRecordingOverridesTest {
 		// A later change in Settings is then followed, as nothing overrides it.
 		assertEquals(true, next.cloud(true))
 	}
+
+	@Test fun localCaptionsSwitchAppliesOnce() {
+		val next = NextRecordingOverrides()
+		assertTrue(next.local(true))
+		next.setLocal(false, default = true)
+		assertTrue(next.active)
+		assertFalse(next.local(true))
+		next.consume()
+		assertNull(next.local)
+		assertTrue(next.local(true))
+	}
 }

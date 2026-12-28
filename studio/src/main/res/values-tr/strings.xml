@@ -17,7 +17,6 @@
 	<string name="playback_error">Kayıt oynatılamadı.</string>
 	<string name="permission">Kayıt için ayarlardan mikrofon erişimine izin verin.</string>
 	<string name="record_error">Kayıt kaydedilemedi. Yeniden kayıt yapmayı deneyin.</string>
-	<string name="foreground">Studio kapatıldığında kayıt arka planda sürer.</string>
 	<string name="receipt_model">Döküm modeli · %1$s</string>
 	<string name="receipt_fee">Bildirilen ücret · %1$s USD</string>
 	<string name="receipt_no_fee">Ücret bildirilmedi</string>
@@ -174,7 +173,7 @@
 	<string name="slack_sent">Slack teslimatı onayladı</string>
 	<string name="slack_pending">Gönderim bekleniyor</string>
 	<string name="slack_unconfirmed">Teslimat doğrulanmadı. Tekrar göndermeden önce Slack’i kontrol edin.</string>
-	<string name="live_asr">Canlı döküm · WAV 16 kHz</string>
+	<string name="live_asr">Canlı döküm</string>
 	<string name="saved_recording">Kayıt kaydedildi</string>
 	<string name="slack_session">Bu kaydın güncellemeleri bağlı Slack kanalıyla paylaşılsın mı? Canlı döküm tanınan konuşmayı gönderir.</string>
 	<string name="slack_allow">Kaydet ve güncellemeleri gönder</string>
@@ -204,7 +203,7 @@
 	<string name="auto_retry">Otomatik dökümü yeniden dene</string>
 	<string name="transcript_ready">Döküm hazır</string>
 	<string name="get_started">Ses kaydedin veya dosya içe aktarın. Not, yer imi ve paylaşım için kayıt ayrıntılarını açın. Yazıya dökmek için çevrimdışı model indirin veya bir sağlayıcı seçin.</string>
-	<string name="live_cloud">Canlı bulut dökümü · WAV 16 kHz</string>
+	<string name="live_cloud">Canlı bulut dökümü</string>
 	<string name="live_cloud_confirm">Oturumun sesi yazıya dökülmek üzere sürekli %2$s ile %1$s hedefine gönderilsin mi? Her bölüm için ücret alınabilir.</string>
 	<string name="text_tools">Döküm araçları</string>
 	<string name="speech_pace">Konuşma hızı · dakikada yaklaşık %1$d sözcük veya CJK karakteri</string>

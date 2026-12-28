@@ -7,7 +7,7 @@
 	<string name="ai_test_transcribe">Probar con texto el servicio de transcripción</string>
 	<string name="ai_probe_notice">¿Enviar un texto de muestra a %1$s con %2$s? Puede tener coste.</string>
 	<string name="ai_test">Probar una vez</string>
-	<string name="ai_ready">Activar controles de IA durante la grabación (WAV de 16 kHz)</string>
+	<string name="ai_ready">Activar controles de IA durante la grabación</string>
 	<string name="ai_correction_destination">Enviar texto en directo a %1$s para corregirlo</string>
 	<string name="ai_advanced">Preferencias de IA para grabar</string>
 	<string name="ai_live_interval">Intervalo de la nube en directo</string>

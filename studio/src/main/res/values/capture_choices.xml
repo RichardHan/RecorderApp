@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_local">On-device captions</string>
+	<string name="captions_local_hint">Free. Runs on this phone, so it uses CPU and battery.</string>
+	<string name="captions_local_missing">Download an offline model in Settings first.</string>
+	<string name="captions_cloud">Cloud transcription</string>
+	<string name="captions_cloud_hint">Uses your own API key. The provider charges per use.</string>
+	<string name="captions_cloud_missing">Add a cloud API in Settings first.</string>
+	<string name="agenda_empty">Not filled in</string>
+</resources>

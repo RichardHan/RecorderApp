@@ -18,7 +18,6 @@
 	<string name="playback_error">録音を再生できませんでした。</string>
 	<string name="permission">録音するには設定でマイクの使用を許可してください。</string>
 	<string name="record_error">録音を保存できませんでした。もう一度録音してください。</string>
-	<string name="foreground">Studio を閉じても録音は続きます。</string>
 	<string name="receipt_model">文字起こしモデル · %1$s</string>
 	<string name="receipt_fee">報告された料金 USD %1$s</string>
 	<string name="receipt_no_fee">料金情報なし</string>
@@ -175,7 +174,7 @@
 	<string name="slack_sent">Slack への送信完了</string>
 	<string name="slack_pending">送信待ち</string>
 	<string name="slack_unconfirmed">送信結果が不明です。再送前に Slack を確認してください。</string>
-	<string name="live_asr">ライブ文字起こし · WAV 16 kHz</string>
+	<string name="live_asr">ライブ文字起こし</string>
 	<string name="saved_recording">録音を保存しました</string>
 	<string name="slack_session">この録音の状態を Slack に送信しますか？ライブ文字起こし中は認識したテキストも送ります。</string>
 	<string name="slack_allow">録音して更新を送信</string>
@@ -205,7 +204,7 @@
 	<string name="auto_retry">自動文字起こしを再試行</string>
 	<string name="transcript_ready">文字起こし完了</string>
 	<string name="get_started">録音を開始するか、一覧から音声を取り込んでください。録音の詳細からメモ、ブックマーク、共有を利用できます。モデルをダウンロードすると端末内で文字起こしできます。</string>
-	<string name="live_cloud">ライブクラウド文字起こし · WAV 16 kHz</string>
+	<string name="live_cloud">ライブクラウド文字起こし</string>
 	<string name="live_cloud_confirm">この録音の音声を %1$s に継続的に送り %2$s で文字起こししますか？区間ごとに料金がかかる場合があります。</string>
 	<string name="text_tools">文字起こしツール</string>
 	<string name="speech_pace">発話速度 · 約 %1$d 語または漢字・かな／分</string>

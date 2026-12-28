@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_local">ডিভাইসে ক্যাপশন</string>
+	<string name="captions_local_hint">বিনামূল্যে। এই ফোনেই চলে, তাই CPU ও ব্যাটারি খরচ হয়।</string>
+	<string name="captions_local_missing">আগে সেটিংসে একটি অফলাইন মডেল ডাউনলোড করুন।</string>
+	<string name="captions_cloud">ক্লাউড ট্রান্সক্রিপশন</string>
+	<string name="captions_cloud_hint">আপনার নিজের API কী ব্যবহার করে। প্রদানকারী ব্যবহার অনুযায়ী চার্জ নেয়।</string>
+	<string name="captions_cloud_missing">আগে সেটিংসে একটি ক্লাউড API যোগ করুন।</string>
+	<string name="agenda_empty">খালি</string>
+</resources>
