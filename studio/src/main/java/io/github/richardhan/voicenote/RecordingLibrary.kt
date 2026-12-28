@@ -70,11 +70,11 @@ class RecordingLibrary(internal val app: Application) {
 	internal var cloudCaptions by mutableStateOf(false)
 		private set
 	internal var localCaption by mutableStateOf("")
+		private set
 	/** Every caption line of the recording in progress, so the recording screen can show and scroll the whole run. */
 	internal val localLines = mutableStateListOf<String>()
 	internal val cloudLines = mutableStateListOf<String>()
 	private fun keep(lines: MutableList<String>, line: String) { lines.add(line); if (lines.size > 2000) lines.removeAt(0) }
-		private set
 	internal var cloudReplacesCaption by mutableStateOf(settings.getBoolean("cloudReplacesCaption", true))
 		private set
 	private val provisional = ProvisionalCaptions()
