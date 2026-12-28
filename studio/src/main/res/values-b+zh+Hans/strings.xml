@@ -10,7 +10,6 @@
 	<string name="pause_error">无法暂停。请重试或结束录音。</string>
 	<string name="resume_error">无法继续。请重试或保存已录好的部分。</string>
 	<string name="active">录音中</string>
-	<string name="ready">准备录音</string>
 	<string name="library">录音文件</string>
 	<string name="empty">录音完成后会显示在这里。</string>
 	<string name="play">播放</string>

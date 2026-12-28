@@ -7,4 +7,7 @@
 	<string name="captions_cloud_hint">用你自己的 API key，供應商依用量收費。</string>
 	<string name="captions_cloud_missing">先到設定加入雲端 API。</string>
 	<string name="agenda_empty">未填寫</string>
+	<string name="captions_expand">全螢幕</string>
+	<string name="captions_latest">跳到最新</string>
+	<string name="captions_waiting">聆聽中…</string>
 </resources>

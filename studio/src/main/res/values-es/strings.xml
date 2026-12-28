@@ -9,7 +9,6 @@
 	<string name="pause_error">No se pudo pausar. Reintenta o finaliza la grabación.</string>
 	<string name="resume_error">No se pudo reanudar. Reintenta o guarda la parte grabada.</string>
 	<string name="active">Grabando</string>
-	<string name="ready">Listo para grabar</string>
 	<string name="library">Grabaciones</string>
 	<string name="empty">Aquí aparecerán tus grabaciones.</string>
 	<string name="play">Reproducir</string>

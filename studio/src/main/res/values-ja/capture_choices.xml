@@ -7,4 +7,7 @@
 	<string name="captions_cloud_hint">ご自身の API キーを使い、利用量に応じて料金がかかります。</string>
 	<string name="captions_cloud_missing">先に設定でクラウド API を追加してください。</string>
 	<string name="agenda_empty">未入力</string>
+	<string name="captions_expand">全画面</string>
+	<string name="captions_latest">最新へ</string>
+	<string name="captions_waiting">聞き取り中…</string>
 </resources>

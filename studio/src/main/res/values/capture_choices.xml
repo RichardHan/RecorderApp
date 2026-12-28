@@ -7,4 +7,7 @@
 	<string name="captions_cloud_hint">Uses your own API key. The provider charges per use.</string>
 	<string name="captions_cloud_missing">Add a cloud API in Settings first.</string>
 	<string name="agenda_empty">Not filled in</string>
+	<string name="captions_expand">Full screen</string>
+	<string name="captions_latest">Show newest</string>
+	<string name="captions_waiting">Listening…</string>
 </resources>

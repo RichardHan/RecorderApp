@@ -9,7 +9,6 @@
 	<string name="pause_error">Pause fehlgeschlagen. Erneut versuchen oder Aufnahme beenden.</string>
 	<string name="resume_error">Fortsetzen fehlgeschlagen. Erneut versuchen oder bisherigen Teil speichern.</string>
 	<string name="active">Aufnahme läuft</string>
-	<string name="ready">Bereit zur Aufnahme</string>
 	<string name="library">Aufnahmen</string>
 	<string name="empty">Hier erscheinen deine Aufnahmen.</string>
 	<string name="play">Abspielen</string>
