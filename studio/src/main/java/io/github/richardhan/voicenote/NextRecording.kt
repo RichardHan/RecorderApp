@@ -14,13 +14,17 @@ internal class NextRecordingOverrides {
 		private set
 	var liveReady by mutableStateOf<Boolean?>(null)
 		private set
-	val active get() = cloud != null || liveReady != null
+	var local by mutableStateOf<Boolean?>(null)
+		private set
+	val active get() = cloud != null || liveReady != null || local != null
 
 	fun cloud(default: Boolean) = cloud ?: default
 	fun liveReady(default: Boolean) = liveReady ?: default
+	fun local(default: Boolean) = local ?: default
 	fun setCloud(on: Boolean, default: Boolean) { cloud = on.takeIf { it != default } }
 	fun setLiveReady(on: Boolean, default: Boolean) { liveReady = on.takeIf { it != default } }
+	fun setLocal(on: Boolean, default: Boolean) { local = on.takeIf { it != default } }
 
 	/** Called once a recording has really started, and by the reset button. */
-	fun consume() { cloud = null; liveReady = null }
+	fun consume() { cloud = null; liveReady = null; local = null }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_local">डिवाइस पर कैप्शन</string>
+	<string name="captions_local_hint">मुफ़्त। यह इसी फ़ोन पर चलता है, इसलिए CPU और बैटरी खर्च होती है।</string>
+	<string name="captions_local_missing">पहले सेटिंग्स में ऑफ़लाइन मॉडल डाउनलोड करें।</string>
+	<string name="captions_cloud">क्लाउड ट्रांसक्रिप्शन</string>
+	<string name="captions_cloud_hint">आपकी अपनी API कुंजी इस्तेमाल होती है। प्रदाता उपयोग के हिसाब से शुल्क लेता है।</string>
+	<string name="captions_cloud_missing">पहले सेटिंग्स में क्लाउड API जोड़ें।</string>
+	<string name="agenda_empty">खाली</string>
+</resources>

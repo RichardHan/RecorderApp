@@ -7,7 +7,7 @@
 	<string name="ai_test_transcribe">文字で文字起こし接続をテスト</string>
 	<string name="ai_probe_notice">%1$s にテスト文を送り %2$s を使いますか？料金が発生する場合があります。</string>
 	<string name="ai_test">一度テスト</string>
-	<string name="ai_ready">録音中に AI を切り替える（16 kHz WAV）</string>
+	<string name="ai_ready">録音中に AI を切り替える</string>
 	<string name="ai_correction_destination">ライブ原稿を %1$s で校正</string>
 	<string name="ai_advanced">録音 AI の設定</string>
 	<string name="ai_live_interval">クラウド文字起こし間隔</string>

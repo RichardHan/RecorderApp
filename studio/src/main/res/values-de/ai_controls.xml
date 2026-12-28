@@ -7,7 +7,7 @@
 	<string name="ai_test_transcribe">Transkriptionsdienst mit Text testen</string>
 	<string name="ai_probe_notice">Beispieltext mit %2$s an %1$s senden? Es können Kosten entstehen.</string>
 	<string name="ai_test">Einmal testen</string>
-	<string name="ai_ready">KI-Steuerung während der Aufnahme aktivieren (16 kHz WAV)</string>
+	<string name="ai_ready">KI-Steuerung während der Aufnahme aktivieren</string>
 	<string name="ai_correction_destination">Livetext zur Korrektur an %1$s senden</string>
 	<string name="ai_advanced">KI-Einstellungen für Aufnahmen</string>
 	<string name="ai_live_interval">Intervall für Live-Cloudanfragen</string>

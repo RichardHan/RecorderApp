@@ -17,7 +17,6 @@
 	<string name="playback_error">No se pudo reproducir la grabación.</string>
 	<string name="permission">Permite el acceso al micrófono en Ajustes para grabar.</string>
 	<string name="record_error">No se pudo guardar la grabación. Intenta grabar de nuevo.</string>
-	<string name="foreground">La grabación continúa al salir de Studio.</string>
 	<string name="receipt_model">Modelo de transcripción · %1$s</string>
 	<string name="receipt_fee">Coste informado · USD %1$s</string>
 	<string name="receipt_no_fee">Coste no informado</string>
@@ -174,7 +173,7 @@
 	<string name="slack_sent">Slack confirmó la entrega</string>
 	<string name="slack_pending">Pendiente de envío</string>
 	<string name="slack_unconfirmed">Entrega sin confirmar. Revisa Slack antes de reenviar.</string>
-	<string name="live_asr">Transcripción en directo · WAV 16 kHz</string>
+	<string name="live_asr">Transcripción en directo</string>
 	<string name="saved_recording">Grabación guardada</string>
 	<string name="slack_session">¿Compartir actualizaciones de esta grabación con el canal de Slack conectado? La transcripción en directo enviará el habla reconocida.</string>
 	<string name="slack_allow">Grabar y enviar actualizaciones</string>
@@ -204,7 +203,7 @@
 	<string name="auto_retry">Reintentar transcripción automática</string>
 	<string name="transcript_ready">Transcripción lista</string>
 	<string name="get_started">Graba o importa un archivo. Abre sus detalles para añadir notas y marcadores o compartirlo. Para transcribir, descarga un modelo sin conexión o configura un proveedor.</string>
-	<string name="live_cloud">Transcripción en la nube en directo · WAV 16 kHz</string>
+	<string name="live_cloud">Transcripción en la nube en directo</string>
 	<string name="live_cloud_confirm">¿Enviar continuamente el audio de esta sesión a %1$s para transcribirlo con %2$s? Cada segmento puede generar cargos.</string>
 	<string name="text_tools">Herramientas de transcripción</string>
 	<string name="speech_pace">Ritmo · unas %1$d palabras o caracteres CJK por minuto</string>

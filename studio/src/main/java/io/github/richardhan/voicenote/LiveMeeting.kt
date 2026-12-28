@@ -4,16 +4,22 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection) {
+internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection, cloudOption: (@Composable () -> Unit)? = null) {
 	var edit by rememberSaveable { mutableStateOf(false) }
 	var confirm by rememberSaveable { mutableStateOf(false) }
 	val recording = library.captureTarget
-	if (recording == null || library.started != 0L) {
-		TextButton(onClick = { edit = true }) { Text(stringResource(R.string.meeting_agenda)) }
-	}
+	val app = LocalContext.current.applicationContext as StudioApplication
+	if (recording == null || library.started != 0L) AgendaRow(library.agenda) { edit = true }
 	if (edit) {
 		var draft by rememberSaveable { mutableStateOf(library.agenda) }
 		AlertDialog(onDismissRequest = { edit = false }, title = { Text(stringResource(R.string.meeting_agenda)) },
@@ -22,40 +28,32 @@ internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection) {
 			dismissButton = { TextButton(onClick = { edit = false }) { Text(stringResource(R.string.cancel)) } })
 	}
 	if (recording == null) {
-		StudioToggle(label = stringResource(R.string.live_captions_switch), checked = library.liveReadyNext,
-			detail = stringResource(R.string.live_captions_hint), onCheckedChange = { library.next.setLiveReady(it, library.liveReady) })
-		Text(stringResource(R.string.next_recording_only), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-		if (library.next.active) TextButton(onClick = library.next::consume) { Text(stringResource(R.string.next_recording_reset)) }
+		// Applies to the next recording only; the home screen shows a badge while any of these differ from Settings.
+		val installed = app.offline.installed
+		StudioToggle(label = stringResource(R.string.captions_local), checked = installed && library.localNext, enabled = installed,
+			detail = stringResource(if (installed) R.string.captions_local_hint else R.string.captions_local_missing),
+			onCheckedChange = { library.next.setLocal(it, library.liveEnabled) })
+		cloudOption?.invoke()
+		if (library.next.active) OutlinedButton(onClick = library.next::consume) { Text(stringResource(R.string.next_recording_reset)) }
 		return
 	}
 	if (!library.aiCapture) {
 		Text(stringResource(R.string.ai_next_recording))
 		return
 	}
-	val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as StudioApplication
-	var approveCloud by remember { mutableStateOf(false) }
 	var approveSlack by remember { mutableStateOf(false) }
-	Column {
-		if (app.offline.installed) StudioToggle(label = stringResource(R.string.live_asr), checked = library.localCaptions, onCheckedChange = { library.setLocalCaptions(it) })
-		if (library.allowRemote && speech.valid() && speech.protocol != SpeechProtocol.Multipart && speech.hasSavedConnection && speech.savedProfile == speech.profileId()) {
-			StudioToggle(label = stringResource(R.string.live_cloud), checked = library.cloudCaptions, onCheckedChange = { if (it) approveCloud = true else library.setCloudCaptions(false, "") })
-		}
-		if (library.allowRemote && app.slackPrefs().contains("generation")) StudioToggle(label = "Slack", checked = library.sessionSlack, onCheckedChange = { if (it) approveSlack = true else library.setSessionSlack(false) })
-	}
-	if (approveCloud || approveSlack) AlertDialog(onDismissRequest = { approveCloud = false; approveSlack = false }, text = {
+	LiveCaptionSwitches(library, speech, chips = false)
+	if (library.allowRemote && app.slackPrefs().contains("generation")) StudioToggle(label = "Slack", checked = library.sessionSlack, onCheckedChange = { if (it) approveSlack = true else library.setSessionSlack(false) })
+	if (approveSlack) AlertDialog(onDismissRequest = { approveSlack = false }, text = {
 		Column {
-			if (approveSlack) app.slackPrefs().getString("channelLabel", null)?.takeIf(String::isNotBlank)?.let { Text(it) }
-			Text(if (approveCloud) stringResource(R.string.live_cloud_confirm, speech.base, speech.model) else stringResource(R.string.slack_session))
-			if (approveCloud && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
-			if (approveCloud && speech.refineBoundaries && speech.canAnalyze()) Text(stringResource(R.string.live_refine_confirm, speech.textDestination, speech.chatModel))
+			app.slackPrefs().getString("channelLabel", null)?.takeIf(String::isNotBlank)?.let { Text(it) }
+			Text(stringResource(R.string.slack_session))
 		}
-	}, confirmButton = { TextButton(onClick = {
-		if (approveCloud) library.setCloudCaptions(true, speech.savedProfile) else library.setSessionSlack(true)
-		approveCloud = false; approveSlack = false
-	}) { Text(stringResource(R.string.slack_allow)) } }, dismissButton = { TextButton(onClick = { approveCloud = false; approveSlack = false }) { Text(stringResource(R.string.cancel)) } })
+	}, confirmButton = { TextButton(onClick = { library.setSessionSlack(true); approveSlack = false }) { Text(stringResource(R.string.slack_allow)) } },
+		dismissButton = { TextButton(onClick = { approveSlack = false }) { Text(stringResource(R.string.cancel)) } })
 	if (!library.supportsHighlights) return
-	if (library.highlightsEnabled) TextButton(onClick = library::stopHighlights) { Text(stringResource(R.string.meeting_stop_highlights)) }
-	else TextButton(enabled = speech.canHighlight() && speech.hasSavedConnection && speech.profileId() == speech.savedProfile, onClick = { confirm = true }) {
+	if (library.highlightsEnabled) OutlinedButton(onClick = library::stopHighlights) { Text(stringResource(R.string.meeting_stop_highlights)) }
+	else OutlinedButton(enabled = speech.canHighlight() && speech.hasSavedConnection && speech.profileId() == speech.savedProfile, onClick = { confirm = true }) {
 		Text(stringResource(R.string.meeting_live_highlights))
 	}
 	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text(stringResource(R.string.meeting_live_highlights)) },
@@ -67,4 +65,24 @@ internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection) {
 		},
 		confirmButton = { TextButton(onClick = { confirm = false; library.startHighlights(speech.savedProfile) }) { Text(stringResource(R.string.meeting_live_highlights)) } },
 		dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
+}
+
+/** A list row for the agenda: what it is, what is in it so far, and a chevron, like the other rows in the sheet. */
+@Composable
+private fun AgendaRow(agenda: String, onClick: () -> Unit) {
+	val colors = MaterialTheme.colorScheme
+	// A filled, rounded surface so it reads as something to tap, not a bare text link.
+	Surface(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh) {
+	Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+		verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+		Icon(painterResource(R.drawable.ic_meeting), contentDescription = null, modifier = Modifier.size(21.dp))
+		Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+			Text(stringResource(R.string.meeting_agenda), style = MaterialTheme.typography.bodyMedium)
+			val first = agenda.lineSequence().map(String::trim).firstOrNull(String::isNotEmpty)
+			Text(first ?: stringResource(R.string.agenda_empty), style = MaterialTheme.typography.bodySmall,
+				color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+		}
+		Icon(painterResource(R.drawable.ic_next), contentDescription = null, modifier = Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+	}
+	}
 }

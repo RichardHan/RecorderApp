@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_local">端末内字幕</string>
+	<string name="captions_local_hint">無料。この端末で処理するため、CPU と電池を使います。</string>
+	<string name="captions_local_missing">先に設定でオフラインモデルをダウンロードしてください。</string>
+	<string name="captions_cloud">クラウド文字起こし</string>
+	<string name="captions_cloud_hint">ご自身の API キーを使い、利用量に応じて料金がかかります。</string>
+	<string name="captions_cloud_missing">先に設定でクラウド API を追加してください。</string>
+	<string name="agenda_empty">未入力</string>
+</resources>

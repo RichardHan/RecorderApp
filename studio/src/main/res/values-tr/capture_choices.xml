@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_local">Cihaz üzerinde altyazı</string>
+	<string name="captions_local_hint">Ücretsiz. Bu telefonda çalışır, CPU ve pil kullanır.</string>
+	<string name="captions_local_missing">Önce Ayarlar\'dan çevrimdışı bir model indirin.</string>
+	<string name="captions_cloud">Bulut transkripsiyonu</string>
+	<string name="captions_cloud_hint">Kendi API anahtarınızı kullanır. Sağlayıcı kullanıma göre ücret alır.</string>
+	<string name="captions_cloud_missing">Önce Ayarlar\'dan bir bulut API\'si ekleyin.</string>
+	<string name="agenda_empty">Boş</string>
+</resources>

@@ -7,7 +7,7 @@
 	<string name="ai_test_transcribe">Test transcription service with text</string>
 	<string name="ai_probe_notice">Send one sample text to %1$s using %2$s? A fee may apply.</string>
 	<string name="ai_test">Test once</string>
-	<string name="ai_ready">Enable in-session AI controls (16 kHz WAV)</string>
+	<string name="ai_ready">Enable in-session AI controls</string>
 	<string name="ai_correction_destination">Send live text to %1$s for correction</string>
 	<string name="ai_advanced">Recording AI preferences</string>
 	<string name="ai_live_interval">Live cloud interval</string>

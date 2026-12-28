@@ -17,7 +17,6 @@
 	<string name="playback_error">Aufnahme konnte nicht abgespielt werden.</string>
 	<string name="permission">Erlaube in den Einstellungen den Mikrofonzugriff, um aufzunehmen.</string>
 	<string name="record_error">Aufnahme konnte nicht gespeichert werden. Bitte erneut aufnehmen.</string>
-	<string name="foreground">Die Aufnahme läuft beim Verlassen von Studio weiter.</string>
 	<string name="receipt_model">Transkriptionsmodell · %1$s</string>
 	<string name="receipt_fee">Gemeldete Kosten · USD %1$s</string>
 	<string name="receipt_no_fee">Keine Kostenangabe</string>
@@ -174,7 +173,7 @@
 	<string name="slack_sent">Slack hat den Empfang bestätigt</string>
 	<string name="slack_pending">Versand ausstehend</string>
 	<string name="slack_unconfirmed">Zustellung unbestätigt. Vor erneutem Senden Slack prüfen.</string>
-	<string name="live_asr">Live-Transkription · WAV 16 kHz</string>
+	<string name="live_asr">Live-Transkription</string>
 	<string name="saved_recording">Aufnahme gespeichert</string>
 	<string name="slack_session">Aktualisierungen dieser Aufnahme mit dem verbundenen Slack-Kanal teilen? Bei der Live-Transkription wird erkannte Sprache gesendet.</string>
 	<string name="slack_allow">Aufnehmen und Aktualisierungen senden</string>
@@ -204,7 +203,7 @@
 	<string name="auto_retry">Automatische Transkription erneut versuchen</string>
 	<string name="transcript_ready">Transkript fertig</string>
 	<string name="get_started">Nimm Audio auf oder importiere eine Datei. In den Details kannst du Notizen und Lesezeichen hinzufügen oder die Aufnahme teilen. Lade für Transkripte ein Offline-Modell herunter oder richte einen Anbieter ein.</string>
-	<string name="live_cloud">Live-Cloud-Transkription · WAV 16 kHz</string>
+	<string name="live_cloud">Live-Cloud-Transkription</string>
 	<string name="live_cloud_confirm">Audio dieser Sitzung fortlaufend zur Transkription mit %2$s an %1$s senden? Jeder Abschnitt kann Kosten verursachen.</string>
 	<string name="text_tools">Transkriptwerkzeuge</string>
 	<string name="speech_pace">Sprechtempo · ca. %1$d Wörter oder CJK-Zeichen pro Minute</string>

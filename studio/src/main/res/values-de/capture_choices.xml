@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_local">Untertitel auf dem Gerät</string>
+	<string name="captions_local_hint">Kostenlos. Läuft auf diesem Telefon und braucht CPU und Akku.</string>
+	<string name="captions_local_missing">Lade zuerst in den Einstellungen ein Offline-Modell herunter.</string>
+	<string name="captions_cloud">Cloud-Transkription</string>
+	<string name="captions_cloud_hint">Nutzt deinen eigenen API-Schlüssel. Der Anbieter rechnet nach Nutzung ab.</string>
+	<string name="captions_cloud_missing">Füge zuerst in den Einstellungen eine Cloud-API hinzu.</string>
+	<string name="agenda_empty">Noch leer</string>
+</resources>

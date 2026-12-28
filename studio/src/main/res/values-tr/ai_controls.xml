@@ -7,7 +7,7 @@
 	<string name="ai_test_transcribe">Döküm hizmetini metinle dene</string>
 	<string name="ai_probe_notice">%2$s kullanarak %1$s hedefine örnek metin gönderilsin mi? Ücret alınabilir.</string>
 	<string name="ai_test">Bir kez dene</string>
-	<string name="ai_ready">Kayıt sırasında yapay zekâ denetimlerini aç (16 kHz WAV)</string>
+	<string name="ai_ready">Kayıt sırasında yapay zekâ denetimlerini aç</string>
 	<string name="ai_correction_destination">Canlı metni düzeltmek için %1$s hedefine gönder</string>
 	<string name="ai_advanced">Kayıt için yapay zekâ tercihleri</string>
 	<string name="ai_live_interval">Canlı bulut aralığı</string>

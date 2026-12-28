@@ -7,7 +7,7 @@
 	<string name="ai_test_transcribe">प्रतिलेखन सेवा को टेक्स्ट से जाँचें</string>
 	<string name="ai_probe_notice">%2$s से %1$s को नमूना टेक्स्ट भेजें? शुल्क लग सकता है।</string>
 	<string name="ai_test">एक बार जाँचें</string>
-	<string name="ai_ready">रिकॉर्डिंग के दौरान AI नियंत्रण चालू करें (16 kHz WAV)</string>
+	<string name="ai_ready">रिकॉर्डिंग के दौरान AI नियंत्रण चालू करें</string>
 	<string name="ai_correction_destination">सुधार के लिए लाइव टेक्स्ट %1$s को भेजें</string>
 	<string name="ai_advanced">रिकॉर्डिंग की AI प्राथमिकताएँ</string>
 	<string name="ai_live_interval">लाइव क्लाउड अंतराल</string>

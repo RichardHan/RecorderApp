@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_local">Subtítulos en el dispositivo</string>
+	<string name="captions_local_hint">Gratis. Se ejecuta en este teléfono y usa CPU y batería.</string>
+	<string name="captions_local_missing">Primero descarga un modelo sin conexión en Ajustes.</string>
+	<string name="captions_cloud">Transcripción en la nube</string>
+	<string name="captions_cloud_hint">Usa tu propia clave de API. El proveedor cobra según el uso.</string>
+	<string name="captions_cloud_missing">Primero añade una API en la nube en Ajustes.</string>
+	<string name="agenda_empty">Sin rellenar</string>
+</resources>

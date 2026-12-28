@@ -7,7 +7,7 @@
 	<string name="ai_test_transcribe">用文本测试转录服务</string>
 	<string name="ai_probe_notice">要将一条测试文本发送到 %1$s 使用 %2$s 吗？可能产生费用。</string>
 	<string name="ai_test">测试一次</string>
-	<string name="ai_ready">允许录音中切换 AI（16 kHz WAV）</string>
+	<string name="ai_ready">允许录音中切换 AI</string>
 	<string name="ai_correction_destination">将实时文本发送到 %1$s 校正</string>
 	<string name="ai_advanced">录音 AI 偏好</string>
 	<string name="ai_live_interval">实时云端转录间隔</string>

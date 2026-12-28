@@ -18,7 +18,6 @@
 	<string name="playback_error">Could not play the recording.</string>
 	<string name="permission">Allow microphone access in Settings to record.</string>
 	<string name="record_error">Could not save the recording. Try recording again.</string>
-	<string name="foreground">Recording continues when you leave Studio.</string>
 	<string name="receipt_model">Transcription model · %1$s</string>
 	<string name="receipt_fee">Reported cost USD %1$s</string>
 	<string name="receipt_no_fee">Cost not reported</string>
@@ -175,7 +174,7 @@
 	<string name="slack_sent">Slack confirmed delivery</string>
 	<string name="slack_pending">Waiting to send</string>
 	<string name="slack_unconfirmed">Delivery unconfirmed. Check Slack before sending again.</string>
-	<string name="live_asr">Live transcription · WAV 16 kHz</string>
+	<string name="live_asr">Live transcription</string>
 	<string name="saved_recording">Recording saved</string>
 	<string name="slack_session">Share updates from this recording with your connected Slack channel? Live transcription will send recognized speech.</string>
 	<string name="slack_allow">Record and send updates</string>
@@ -205,7 +204,7 @@
 	<string name="auto_retry">Retry automatic transcription</string>
 	<string name="transcript_ready">Transcript ready</string>
 	<string name="get_started">Start a recording or import audio from the library. Use recording details for notes, bookmarks and sharing. Download a speech model for offline transcription, or choose a provider under Model and connection.</string>
-	<string name="live_cloud">Live cloud transcription · WAV 16 kHz</string>
+	<string name="live_cloud">Live cloud transcription</string>
 	<string name="live_cloud_confirm">Continuously send audio from this session to %1$s for transcription with %2$s? Each segment may incur a charge.</string>
 	<string name="text_tools">Transcript tools</string>
 	<string name="speech_pace">Speech pace · about %1$d words or CJK characters per minute</string>

@@ -17,7 +17,6 @@
 	<string name="playback_error">रिकॉर्डिंग नहीं चल सकी।</string>
 	<string name="permission">रिकॉर्ड करने के लिए सेटिंग में माइक्रोफ़ोन की अनुमति दें।</string>
 	<string name="record_error">रिकॉर्डिंग सहेजी नहीं जा सकी। फिर से रिकॉर्ड करें।</string>
-	<string name="foreground">Studio से बाहर जाने पर भी रिकॉर्डिंग जारी रहेगी।</string>
 	<string name="receipt_model">प्रतिलेखन मॉडल · %1$s</string>
 	<string name="receipt_fee">बताई गई लागत · USD %1$s</string>
 	<string name="receipt_no_fee">लागत नहीं बताई गई</string>
@@ -174,7 +173,7 @@
 	<string name="slack_sent">Slack ने डिलीवरी की पुष्टि की</string>
 	<string name="slack_pending">भेजने की प्रतीक्षा में</string>
 	<string name="slack_unconfirmed">डिलीवरी की पुष्टि नहीं हुई। दोबारा भेजने से पहले Slack जाँचें।</string>
-	<string name="live_asr">लाइव प्रतिलेखन · WAV 16 kHz</string>
+	<string name="live_asr">लाइव प्रतिलेखन</string>
 	<string name="saved_recording">रिकॉर्डिंग सहेजी गई</string>
 	<string name="slack_session">इस रिकॉर्डिंग के अपडेट जुड़े Slack चैनल में साझा करें? लाइव प्रतिलेखन पहचानी गई बोली भेजेगा।</string>
 	<string name="slack_allow">रिकॉर्ड करें और अपडेट भेजें</string>
@@ -204,7 +203,7 @@
 	<string name="auto_retry">स्वचालित प्रतिलेखन फिर आज़माएँ</string>
 	<string name="transcript_ready">प्रतिलेख तैयार</string>
 	<string name="get_started">रिकॉर्ड करें या ऑडियो आयात करें। नोट्स, बुकमार्क और साझा करने के लिए विवरण खोलें। प्रतिलेख के लिए ऑफ़लाइन मॉडल डाउनलोड करें या कोई सेवा चुनें।</string>
-	<string name="live_cloud">लाइव क्लाउड प्रतिलेखन · WAV 16 kHz</string>
+	<string name="live_cloud">लाइव क्लाउड प्रतिलेखन</string>
 	<string name="live_cloud_confirm">इस सत्र का ऑडियो प्रतिलेखन के लिए लगातार %2$s से %1$s को भेजें? हर खंड पर शुल्क लग सकता है।</string>
 	<string name="text_tools">प्रतिलेख टूल</string>
 	<string name="speech_pace">बोलने की गति · प्रति मिनट लगभग %1$d शब्द या CJK अक्षर</string>
