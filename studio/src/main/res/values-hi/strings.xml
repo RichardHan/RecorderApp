@@ -9,7 +9,6 @@
 	<string name="pause_error">रोक नहीं सके। फिर प्रयास करें या रिकॉर्डिंग समाप्त करें।</string>
 	<string name="resume_error">फिर शुरू नहीं हो सका। फिर प्रयास करें या रिकॉर्ड किया हिस्सा सहेजें।</string>
 	<string name="active">रिकॉर्डिंग जारी है</string>
-	<string name="ready">रिकॉर्डिंग के लिए तैयार</string>
 	<string name="library">रिकॉर्डिंग</string>
 	<string name="empty">आपकी रिकॉर्डिंग यहाँ दिखेंगी।</string>
 	<string name="play">चलाएँ</string>

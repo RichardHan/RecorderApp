@@ -7,4 +7,7 @@
 	<string name="captions_cloud_hint">आपकी अपनी API कुंजी इस्तेमाल होती है। प्रदाता उपयोग के हिसाब से शुल्क लेता है।</string>
 	<string name="captions_cloud_missing">पहले सेटिंग्स में क्लाउड API जोड़ें।</string>
 	<string name="agenda_empty">खाली</string>
+	<string name="captions_expand">पूरी स्क्रीन</string>
+	<string name="captions_latest">नवीनतम देखें</string>
+	<string name="captions_waiting">सुन रहा है…</string>
 </resources>

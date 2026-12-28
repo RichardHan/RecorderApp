@@ -7,4 +7,7 @@
 	<string name="captions_cloud_hint">Kendi API anahtarınızı kullanır. Sağlayıcı kullanıma göre ücret alır.</string>
 	<string name="captions_cloud_missing">Önce Ayarlar\'dan bir bulut API\'si ekleyin.</string>
 	<string name="agenda_empty">Boş</string>
+	<string name="captions_expand">Tam ekran</string>
+	<string name="captions_latest">En yeniye git</string>
+	<string name="captions_waiting">Dinleniyor…</string>
 </resources>

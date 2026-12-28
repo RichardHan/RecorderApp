@@ -7,4 +7,7 @@
 	<string name="captions_cloud_hint">Usa tu propia clave de API. El proveedor cobra según el uso.</string>
 	<string name="captions_cloud_missing">Primero añade una API en la nube en Ajustes.</string>
 	<string name="agenda_empty">Sin rellenar</string>
+	<string name="captions_expand">Pantalla completa</string>
+	<string name="captions_latest">Ir a lo último</string>
+	<string name="captions_waiting">Escuchando…</string>
 </resources>

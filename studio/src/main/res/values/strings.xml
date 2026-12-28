@@ -10,7 +10,6 @@
 	<string name="pause_error">Could not pause. Try again or finish recording.</string>
 	<string name="resume_error">Could not resume. Try again or save the recorded part.</string>
 	<string name="active">Recording</string>
-	<string name="ready">Ready to record</string>
 	<string name="library">Recordings</string>
 	<string name="empty">Your recordings will appear here.</string>
 	<string name="play">Play</string>

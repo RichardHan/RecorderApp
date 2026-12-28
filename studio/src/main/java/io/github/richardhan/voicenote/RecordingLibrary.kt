@@ -71,6 +71,10 @@ class RecordingLibrary(internal val app: Application) {
 		private set
 	internal var localCaption by mutableStateOf("")
 		private set
+	/** Every caption line of the recording in progress, so the recording screen can show and scroll the whole run. */
+	internal val localLines = mutableStateListOf<String>()
+	internal val cloudLines = mutableStateListOf<String>()
+	private fun keep(lines: MutableList<String>, line: String) { lines.add(line); if (lines.size > 2000) lines.removeAt(0) }
 	internal var cloudReplacesCaption by mutableStateOf(settings.getBoolean("cloudReplacesCaption", true))
 		private set
 	private val provisional = ProvisionalCaptions()
@@ -411,7 +415,7 @@ class RecordingLibrary(internal val app: Application) {
 			captureTarget = File(directory, names.nextStem(directory, defaults) + "." + format.ext)
 			liveSlackGeneration = slackGeneration?.takeIf { !localOnly && it == app.slackPrefs().getString("generation", null) && app.slackPrefs().getBoolean("live", false) }
 			val models = (app as StudioApplication).offline
-			localCaption = ""; liveText = ""
+			localCaption = ""; liveText = ""; localLines.clear(); cloudLines.clear()
 			restartProvisional(0.0)
 			val cloud = cloudProfile?.takeUnless { localOnly }?.let {
 				SpeechConnection(app).takeIf { saved -> saved.valid() && saved.protocol != SpeechProtocol.Multipart && saved.profileId() == it }
@@ -445,7 +449,7 @@ class RecordingLibrary(internal val app: Application) {
 								try {
 									live.recognize(input, models, remote, target, { line, start, end -> withContext(Dispatchers.Main) {
 										if (liveCapture === live) {
-											if (remote) liveText = line else localCaption = line
+											if (remote) { liveText = line; keep(cloudLines, line) } else { localCaption = line; keep(localLines, line) }
 											if (!remote && supplementing) { provisional.addLocal(start, end, line); provisionalText = provisional.display() }
 											if (remote || !cloudCaptions || liveText.isBlank() || usingProvisionalHighlights(highlightsConnection ?: return@withContext))
 												updateHighlights(target, line, remote)
@@ -454,7 +458,7 @@ class RecordingLibrary(internal val app: Application) {
 										onCovered = { end -> withContext(Dispatchers.Main) {
 											if (liveCapture === live) { provisional.cover(end); provisionalText = provisional.display() }
 										} },
-										onRevised = { text -> withContext(Dispatchers.Main) { if (liveCapture === live && cloudCaptions) liveText = text } })
+										onRevised = { text -> withContext(Dispatchers.Main) { if (liveCapture === live && cloudCaptions) { liveText = text; if (cloudLines.isNotEmpty()) cloudLines[cloudLines.lastIndex] = text } } })
 								} catch (e: CancellationException) { throw e }
 								catch (_: Exception) { withContext(Dispatchers.Main) { message = R.string.failed } }
 								catch (_: LinkageError) { withContext(Dispatchers.Main) { message = R.string.offline_error } }

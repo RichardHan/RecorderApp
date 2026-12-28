@@ -9,7 +9,6 @@
 	<string name="pause_error">বিরতি দেওয়া যায়নি। আবার চেষ্টা করুন বা রেকর্ডিং শেষ করুন।</string>
 	<string name="resume_error">আবার শুরু করা যায়নি। ফের চেষ্টা করুন বা রেকর্ড করা অংশ সংরক্ষণ করুন।</string>
 	<string name="active">রেকর্ড হচ্ছে</string>
-	<string name="ready">রেকর্ডিংয়ের জন্য প্রস্তুত</string>
 	<string name="library">রেকর্ডিং</string>
 	<string name="empty">আপনার রেকর্ডিং এখানে দেখা যাবে।</string>
 	<string name="play">চালান</string>

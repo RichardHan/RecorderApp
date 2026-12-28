@@ -7,4 +7,7 @@
 	<string name="captions_cloud_hint">Nutzt deinen eigenen API-Schlüssel. Der Anbieter rechnet nach Nutzung ab.</string>
 	<string name="captions_cloud_missing">Füge zuerst in den Einstellungen eine Cloud-API hinzu.</string>
 	<string name="agenda_empty">Noch leer</string>
+	<string name="captions_expand">Vollbild</string>
+	<string name="captions_latest">Zum Neuesten</string>
+	<string name="captions_waiting">Hört zu…</string>
 </resources>

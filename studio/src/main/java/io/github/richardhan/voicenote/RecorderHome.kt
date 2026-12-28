@@ -42,30 +42,29 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 			delay(250)
 		} while (true)
 	}
+	val captionsShown = active && (library.localCaptions || library.cloudCaptions || library.localLines.isNotEmpty() || library.cloudLines.isNotEmpty())
 	val colors = MaterialTheme.colorScheme
 	BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
 		val height = maxHeight
 		Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(scroll).heightIn(min = height)
 			.padding(horizontal = 22.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
 			Spacer(Modifier.weight(1f))
-			PlayerPill(stringResource(when { paused -> R.string.recording_paused; active -> R.string.active; else -> R.string.ready }), leading = {
-				Spacer(Modifier.size(8.dp).background(if (active && !paused) colors.primary else colors.outline, CircleShape))
-			})
-			Spacer(Modifier.height(16.dp))
-			Box(Modifier.widthIn(max = 330.dp).fillMaxWidth(0.86f).aspectRatio(1.25f).clip(RoundedCornerShape(28.dp)).background(coverBrush()),
+			// The timer and the stop button already say a recording is running; only a pause needs saying.
+			if (paused) {
+				PlayerPill(stringResource(R.string.recording_paused), leading = {
+					Spacer(Modifier.size(8.dp).background(colors.outline, CircleShape))
+				})
+				Spacer(Modifier.height(12.dp))
+			}
+			Box(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(20.dp)).background(coverBrush()).padding(horizontal = 16.dp),
 				contentAlignment = Alignment.Center) {
-				Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally,
-					verticalArrangement = Arrangement.spacedBy(10.dp)) {
-					Icon(painterResource(R.drawable.ic_microphone), null, Modifier.size(56.dp),
-						tint = coverInk().copy(alpha = if (active && !paused) 0.95f else 0.75f))
-					LiveWaveform(library, coverInk())
-				}
+				LiveWaveform(library, coverInk())
 			}
 			Spacer(Modifier.height(12.dp))
 			androidx.compose.foundation.text.BasicText(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
 				style = MaterialTheme.typography.displayMedium.copy(fontFamily = FontFamily.Monospace,
 					color = colors.onSurface, fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp), maxLines = 1, softWrap = false,
-				autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = 58.sp))
+				autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = if (captionsShown) 44.sp else 58.sp))
 			Column(Modifier.clickable(role = Role.Button, onClick = toggle).padding(horizontal = 16.dp, vertical = 8.dp),
 				horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
 				Box(Modifier.size(88.dp).border(1.5.dp, colors.primary.copy(alpha = 0.35f), CircleShape).padding(6.dp)
@@ -77,20 +76,12 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 					style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
 			}
 			if (active) {
-				FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-					OutlinedButton(onClick = { context.controlCapture(if (paused) CaptureAction.RESUME else CaptureAction.PAUSE) }) {
-						Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording))
-					}
-					OutlinedButton(onClick = library::captureBookmark) { Text(stringResource(R.string.bookmark) + " (" + library.bookmarkCount + ")") }
+				OutlinedButton(onClick = { context.controlCapture(if (paused) CaptureAction.RESUME else CaptureAction.PAUSE) }) {
+					Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording))
 				}
 				// Captions can be switched here without opening the options sheet.
 				if (library.aiCapture) LiveCaptionSwitches(library, speech, chips = true)
-				if (library.liveText.isNotBlank()) Text(library.liveText)
-				if (library.supplementing) {
-					// On-device words the cloud has not reached yet; replaced as each cloud chunk arrives.
-					if (library.provisionalText.isNotBlank()) Text(library.provisionalText, color = colors.onSurfaceVariant)
-				} else if (library.localCaptions && library.localCaption.isNotBlank() &&
-					!(library.cloudReplacesCaption && library.cloudCaptions && library.liveText.isNotBlank())) Text(library.localCaption)
+				if (captionsShown) LiveCaptionPanel(library, Modifier.padding(top = 8.dp).height(300.dp))
 				if (library.highlightsEnabled) Text(
 					if (library.highlights.isNotBlank()) library.highlights else stringResource(R.string.meeting_no_highlights),
 					color = if (library.highlights.isNotBlank()) colors.onSurface else colors.onSurfaceVariant

@@ -10,7 +10,6 @@
 	<string name="pause_error">一時停止できませんでした。もう一度試すか、録音を終了してください。</string>
 	<string name="resume_error">再開できませんでした。もう一度試すか、録音済みの部分を保存してください。</string>
 	<string name="active">録音中</string>
-	<string name="ready">録音の準備完了</string>
 	<string name="library">録音一覧</string>
 	<string name="empty">録音を終えるとここに表示されます。</string>
 	<string name="play">再生</string>

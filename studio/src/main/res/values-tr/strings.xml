@@ -9,7 +9,6 @@
 	<string name="pause_error">Duraklatılamadı. Tekrar deneyin veya kaydı bitirin.</string>
 	<string name="resume_error">Sürdürülemedi. Tekrar deneyin veya kaydedilen kısmı saklayın.</string>
 	<string name="active">Kaydediliyor</string>
-	<string name="ready">Kayda hazır</string>
 	<string name="library">Kayıtlar</string>
 	<string name="empty">Kayıtlarınız burada görünecek.</string>
 	<string name="play">Oynat</string>
