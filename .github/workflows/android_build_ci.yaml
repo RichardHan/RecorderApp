@@ -39,9 +39,44 @@ jobs:
       - name: Install Android SDK packages
         run: '"${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0"'
 
+      # Sign with the same stable debug key as the PR test APKs (pr-apk.yml), so the main APK installs over
+      # the test builds on the phone without uninstalling (recordings are kept). Fork PRs get no secrets and
+      # keep a throw-away key; a push to main fails closed if the secret is missing.
+      - name: Fixed debug keystore
+        id: signing
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_B64" ]; then
+            umask 077
+            mkdir -p "$HOME/.android"
+            printf '%s' "$DEBUG_KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+            echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+            echo "stable=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            echo "::error::DEBUG_KEYSTORE_B64 not set: refusing to build a main APK that cannot install over the test builds"
+            exit 1
+          else
+            echo "::warning::DEBUG_KEYSTORE_B64 not available: APK uses a random debug key"
+          fi
+
       # Single app module (:studio). Lint + debug APK + release bundle (same checks as the former studio preview).
       - name: 🏗️ Lint, debug APK and release bundle
         run: ./gradlew lintDebug assembleDebug bundleRelease --stacktrace
+
+      - name: Verify stable APK signing certificate
+        if: steps.signing.outputs.stable == 'true'
+        run: |
+          set -euo pipefail
+          apk=studio/build/outputs/apk/debug/studio-debug.apk
+          cert=$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p')
+          expected=7bfd64eeb026604169a8731421a48d2204db51ab925c6863ebb7e39d02184d36
+          echo "APK certificate SHA-256: $cert"
+          [[ "$cert" == "$expected" ]] || { echo "::error::Main APK signature differs from the stable debug certificate"; exit 1; }
+
+      - name: Remove keystore from runner
+        if: always()
+        run: rm -f ~/.android/debug.keystore
 
       - name: Upload lint report
         if: always()
