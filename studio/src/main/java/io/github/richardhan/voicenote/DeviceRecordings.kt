@@ -28,7 +28,7 @@ internal fun DeviceRecordings(library: RecordingLibrary) {
 	var denied by remember { mutableStateOf(false) }
 	val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
 	val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> open = granted; denied = !granted }
-	TextButton(enabled = !library.importing, onClick = {
+	OutlinedButton(enabled = !library.importing, onClick = {
 		if (context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) { denied = false; open = true }
 		else request.launch(permission)
 	}) { Text(stringResource(R.string.device_audio)) }
@@ -56,7 +56,7 @@ internal fun DeviceRecordings(library: RecordingLibrary) {
 			else if (failed) Text(stringResource(R.string.import_error))
 			else if (files!!.isEmpty()) Text(stringResource(R.string.no_matches))
 			else LazyColumn { items(files.orEmpty(), key = { it.uri.toString() }) { audio ->
-				TextButton(onClick = { library.importDocuments(listOf(audio.uri)); open = false }) { Text(audio.name) }
+				OutlinedButton(onClick = { library.importDocuments(listOf(audio.uri)); open = false }) { Text(audio.name) }
 			} }
 		}
 	}, confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.done)) } })

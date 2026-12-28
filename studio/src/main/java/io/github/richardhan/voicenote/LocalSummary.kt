@@ -95,7 +95,7 @@ internal fun SummaryModelPanel(local: LocalSummary) {
 			local.downloaded > 0 -> R.string.resume_model
 			else -> R.string.download_model
 		}
-		TextButton(enabled = !local.busy, onClick = { if (local.installed) local.remove() else local.download() }) {
+		OutlinedButton(enabled = !local.busy, onClick = { if (local.installed) local.remove() else local.download() }) {
 			Text(stringResource(label))
 		}
 	}
@@ -105,9 +105,9 @@ internal fun SummaryModelPanel(local: LocalSummary) {
 		if (local.downloading && local.downloaded == modelBytes) Text(stringResource(R.string.check_model))
 		else Text(stringResource(R.string.download_percent, local.downloaded * 100 / modelBytes))
 		if (local.downloading) {
-			TextButton(onClick = local::pause) { Text(stringResource(R.string.pause_model)) }
+			OutlinedButton(onClick = local::pause) { Text(stringResource(R.string.pause_model)) }
 		} else {
-			TextButton(enabled = !local.busy, onClick = { local.discardPartial() }) { Text(stringResource(R.string.discard_model)) }
+			OutlinedButton(enabled = !local.busy, onClick = { local.discardPartial() }) { Text(stringResource(R.string.discard_model)) }
 		}
 	} else if (local.busy) LinearProgressIndicator()
 	if (local.failed) Text(stringResource(R.string.summary_error), color = MaterialTheme.colorScheme.error)
@@ -119,6 +119,6 @@ internal fun SummaryAction(local: LocalSummary, file: File, transcript: String) 
 	val summary by produceState("", file, transcript, local.revision) {
 		value = withContext(Dispatchers.IO) { summaryFile(file, transcript).takeIf { it.exists() }?.readText().orEmpty() }
 	}
-	if (local.installed) TextButton(enabled = !local.busy, onClick = { local.summarize(file, transcript) }) { Text(stringResource(R.string.summarize)) }
+	if (local.installed) OutlinedButton(enabled = !local.busy, onClick = { local.summarize(file, transcript) }) { Text(stringResource(R.string.summarize)) }
 	if (summary.isNotEmpty()) Text(summary)
 }

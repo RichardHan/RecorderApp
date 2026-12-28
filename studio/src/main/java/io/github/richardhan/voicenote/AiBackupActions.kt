@@ -23,7 +23,7 @@ internal fun AndroidRecordingSettings() {
 	val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
 		exempt = manager.isIgnoringBatteryOptimizations(context.packageName)
 	}
-	TextButton(onClick = {
+	OutlinedButton(onClick = {
 		failed = false
 		try {
 			val intent = if (exempt) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
@@ -34,7 +34,7 @@ internal fun AndroidRecordingSettings() {
 			catch (_: ActivityNotFoundException) { failed = true }
 		}
 	}) { Text(stringResource(if (exempt) R.string.battery_unrestricted else R.string.battery_settings)) }
-	TextButton(onClick = {
+	OutlinedButton(onClick = {
 		val system = Intent(Settings.ACTION_LOCALE_SETTINGS)
 		val intent = if (android.os.Build.VERSION.SDK_INT >= 33) Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)) else system
 		try { context.startActivity(intent) } catch (_: ActivityNotFoundException) {
@@ -77,8 +77,8 @@ internal fun AiBackupActions(library: RecordingLibrary, file: File) {
 	}
 	val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { transfer(it, false) }
 	val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { transfer(it, true) }
-	TextButton(enabled = !busy, onClick = { save.launch(file.nameWithoutExtension + ".studio-ai.json") }) { Text(stringResource(R.string.ai_export_backup)) }
-	TextButton(enabled = !busy, onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text(stringResource(R.string.ai_restore_backup)) }
+	OutlinedButton(enabled = !busy, onClick = { save.launch(file.nameWithoutExtension + ".studio-ai.json") }) { Text(stringResource(R.string.ai_export_backup)) }
+	OutlinedButton(enabled = !busy, onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text(stringResource(R.string.ai_restore_backup)) }
 	if (busy) LinearProgressIndicator()
 	if (result != 0) Text(stringResource(result))
 }
@@ -112,10 +112,10 @@ internal fun CollectionChatsPanel(collection: File) {
 	}
 	val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { transfer(it, false) }
 	val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { transfer(it, true) }
-	TextButton(enabled = !busy && logs.isNotEmpty(), onClick = { save.launch("studio-collection-chats.json") }) { Text(stringResource(R.string.collection_backup)) }
-	TextButton(enabled = !busy, onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text(stringResource(R.string.collection_restore)) }
+	OutlinedButton(enabled = !busy && logs.isNotEmpty(), onClick = { save.launch("studio-collection-chats.json") }) { Text(stringResource(R.string.collection_backup)) }
+	OutlinedButton(enabled = !busy, onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) { Text(stringResource(R.string.collection_restore)) }
 	if (result != 0) Text(stringResource(result))
-	if (logs.isNotEmpty()) TextButton(onClick = { browse = !browse }) { Text(stringResource(R.string.ai_previous_chat)) }
+	if (logs.isNotEmpty()) OutlinedButton(onClick = { browse = !browse }) { Text(stringResource(R.string.ai_previous_chat)) }
 	if (browse) for (log in logs) key(log, revision) {
 		val history by produceState("", log) {
 			value = withContext(Dispatchers.IO) {

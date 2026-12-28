@@ -9,7 +9,7 @@ import androidx.compose.ui.res.stringResource
 @Composable
 internal fun RecordingGuide() {
 	var step by rememberSaveable { mutableIntStateOf(-1) }
-	TextButton(onClick = { step = 0 }) { Text(stringResource(R.string.capture_guide)) }
+	OutlinedButton(onClick = { step = 0 }) { Text(stringResource(R.string.capture_guide)) }
 	if (step < 0) return
 	val titles = listOf(R.string.record, R.string.library, R.string.meeting_workspace)
 	val body = listOf(R.string.guide_microphone, R.string.get_started, R.string.meeting_empty)

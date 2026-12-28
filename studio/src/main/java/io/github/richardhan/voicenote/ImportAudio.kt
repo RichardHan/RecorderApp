@@ -97,8 +97,8 @@ internal fun ImportActions(library: RecordingLibrary) {
 		library.importDocuments(uris)
 	}
 	Row {
-		TextButton(enabled = !library.importing && library.started == 0L, onClick = { picker.launch(arrayOf("audio/*")) }) { Text(stringResource(R.string.choose_audio_files)) }
-		TextButton(enabled = !library.importing, onClick = { show = true }) { Text(stringResource(R.string.import_url)) }
+		OutlinedButton(enabled = !library.importing && library.started == 0L, onClick = { picker.launch(arrayOf("audio/*")) }) { Text(stringResource(R.string.choose_audio_files)) }
+		OutlinedButton(enabled = !library.importing, onClick = { show = true }) { Text(stringResource(R.string.import_url)) }
 	}
 	if (library.importTotal > 1) {
 		Text(stringResource(R.string.batch_progress, library.importCompleted, library.importTotal))
@@ -108,7 +108,7 @@ internal fun ImportActions(library: RecordingLibrary) {
 		Text(stringResource(R.string.batch_result, batch.total - batch.failures.size, batch.total))
 		if (batch.failures.isNotEmpty()) {
 			var details by remember(batch) { mutableStateOf(false) }
-			TextButton(onClick = { details = true }) { Text(stringResource(R.string.failed_imports)) }
+			OutlinedButton(onClick = { details = true }) { Text(stringResource(R.string.failed_imports)) }
 			if (details) AlertDialog(onDismissRequest = { details = false },
 				title = { Text(stringResource(R.string.failed_imports)) },
 				text = { LazyColumn { items(batch.failures) { failure ->

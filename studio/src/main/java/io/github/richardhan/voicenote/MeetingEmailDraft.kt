@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -41,7 +42,7 @@ internal fun MeetingEmailDraftButton(subject: String, body: String) {
 	val context = LocalContext.current
 	var selectedBody by remember { mutableStateOf<String?>(null) }
 	var selectedSubject by remember { mutableStateOf("") }
-	TextButton(enabled = body.isNotBlank(), onClick = { selectedSubject = subject; selectedBody = body }) {
+	OutlinedButton(enabled = body.isNotBlank(), onClick = { selectedSubject = subject; selectedBody = body }) {
 		Text(stringResource(R.string.meeting_email_review))
 	}
 	val snapshot = selectedBody ?: return

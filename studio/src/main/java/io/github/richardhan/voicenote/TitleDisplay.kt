@@ -37,7 +37,7 @@ internal fun sanitizeExportName(displayName: String, maxLength: Int = 160): Stri
 @Composable
 internal fun TitleDisplayModeRow(selected: TitleDisplayMode, onPick: (TitleDisplayMode) -> Unit) {
 	Text(stringResource(R.string.title_display))
-	FlowRow {
+	FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 		for (mode in TitleDisplayMode.entries) {
 			FilterChip(selected = selected == mode, onClick = { onPick(mode) }, label = { Text(stringResource(mode.label)) })
 		}

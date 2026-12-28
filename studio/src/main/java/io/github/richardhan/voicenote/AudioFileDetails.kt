@@ -15,7 +15,7 @@ import java.io.File
 @Composable
 internal fun AudioFileDetails(file: File) {
 	var open by remember { mutableStateOf(false) }
-	TextButton(onClick = { open = !open }) { Text(stringResource(R.string.media_info)) }
+	OutlinedButton(onClick = { open = !open }) { Text(stringResource(R.string.media_info)) }
 	if (!open) return
 	val context = LocalContext.current
 	val facts by produceState("", file) {

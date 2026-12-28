@@ -85,7 +85,7 @@ internal fun TranscriptDocuments(file: File, transcript: String) {
 		}
 	}
 	androidx.compose.foundation.layout.Box {
-		TextButton(onClick = { failed = false; menu = true }) { Text(stringResource(R.string.transcript_export)) }
+		OutlinedButton(onClick = { failed = false; menu = true }) { Text(stringResource(R.string.transcript_export)) }
 		DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
 			DropdownMenuItem(text = { Text(stringResource(R.string.export_context)) }, trailingIcon = { Checkbox(includeDetails, null) }, onClick = { includeDetails = !includeDetails })
 			DocumentFormat.entries.forEach { option ->

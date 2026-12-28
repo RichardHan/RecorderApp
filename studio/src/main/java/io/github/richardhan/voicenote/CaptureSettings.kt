@@ -38,7 +38,7 @@ internal fun CaptureSettings(library: RecordingLibrary, modelInstalled: Boolean)
 	if (modelInstalled) StudioToggle(label = stringResource(R.string.live_asr), checked = library.liveEnabled, onCheckedChange = { library.enableLive(it) })
 	StudioToggle(label = stringResource(R.string.live_captions_default), checked = library.liveReady,
 		detail = stringResource(R.string.live_captions_hint), onCheckedChange = library::readyForLive)
-	if (!library.liveReady && (!modelInstalled || !library.liveEnabled)) FlowRow {
+	if (!library.liveReady && (!modelInstalled || !library.liveEnabled)) FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 		Box {
 			FilledTonalButton(onClick = { formatMenu = true }) { Text(library.format.label) }
 			DropdownMenu(formatMenu, { formatMenu = false }) {

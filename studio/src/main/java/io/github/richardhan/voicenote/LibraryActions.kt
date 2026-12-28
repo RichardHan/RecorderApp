@@ -35,10 +35,10 @@ internal fun LibraryCatalog.exportFileName(file: File, extension: String = file.
 @Composable
 internal fun LibraryFilters(library: RecordingLibrary, category: String, select: (String) -> Unit, favorites: Boolean, changeFavorites: () -> Unit) {
 	var menu by remember { mutableStateOf(false) }
-	FlowRow {
+	FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 		FilterChip(selected = favorites, onClick = changeFavorites, label = { Text(stringResource(R.string.favorites)) })
 		Box {
-			TextButton(onClick = { menu = true }) { Text(category.ifEmpty { stringResource(R.string.all_categories) }) }
+			OutlinedButton(onClick = { menu = true }) { Text(category.ifEmpty { stringResource(R.string.all_categories) }) }
 			DropdownMenu(menu, { menu = false }) {
 				for (label in listOf("") + (library.catalog.categoryNames + library.files.map { library.catalog.value(it, "category") }).filter(String::isNotBlank).distinct().sorted()) {
 					DropdownMenuItem(text = { if (label.isEmpty()) Text(stringResource(R.string.all_categories)) else CategoryLabel(library.catalog, label) }, onClick = { select(label); menu = false })
@@ -55,15 +55,15 @@ internal fun LibraryTrashButton(library: RecordingLibrary) {
 	var purge by remember { mutableStateOf<File?>(null) }
 	var automatic by remember { mutableStateOf(context.getSharedPreferences("trash_settings", 0).getBoolean("enabled", false)) }
 	var trash by rememberSaveable { mutableStateOf(false) }
-	TextButton(onClick = { trash = true }) { Text(stringResource(R.string.trash)) }
+	OutlinedButton(onClick = { trash = true }) { Text(stringResource(R.string.trash)) }
 	if (trash) AlertDialog(onDismissRequest = { trash = false }, title = { Text(stringResource(R.string.trash)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
 			StudioToggle(label = stringResource(R.string.auto_trash), checked = automatic, onCheckedChange = { automatic = it; context.automaticTrash(automatic) })
 			if (library.trashedFiles.isEmpty()) Text(stringResource(R.string.empty))
 			for (file in library.trashedFiles) {
 				Text(library.catalog.title(file))
-				TextButton(onClick = { purge = file }) { Text(stringResource(R.string.purge)) }
-				TextButton(onClick = { library.restore(file) }) { Text(stringResource(R.string.restore)) }
+				OutlinedButton(onClick = { purge = file }) { Text(stringResource(R.string.purge)) }
+				OutlinedButton(onClick = { library.restore(file) }) { Text(stringResource(R.string.restore)) }
 			}
 		}
 	}, confirmButton = { TextButton(onClick = { trash = false }) { Text(stringResource(R.string.done)) } })
@@ -94,7 +94,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 			}
 		}
 	}
-	TextButton(onClick = { open = true }) { Text(stringResource(R.string.details)) }
+	OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.details)) }
 	if (!open) return
 	var title by rememberSaveable { mutableStateOf(catalog.value(file, "title")) }
 	var category by rememberSaveable { mutableStateOf(catalog.value(file, "category")) }
@@ -105,11 +105,11 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(catalog.title(file)) }, text = {
 		Column(Modifier.verticalScroll(rememberScrollState())) {
 			val original = library.files.firstOrNull { it.name == catalog.value(file, "clipSource") }
-			if (original != null) TextButton(onClick = { context.playRecording(original, catalog.value(file, "clipStart").toLongOrNull() ?: 0L) }) { Text(stringResource(R.string.source_audio)) }
+			if (original != null) OutlinedButton(onClick = { context.playRecording(original, catalog.value(file, "clipStart").toLongOrNull() ?: 0L) }) { Text(stringResource(R.string.source_audio)) }
 			for (clip in library.files.filter { catalog.value(it, "clipSource") == file.name }) {
-				TextButton(onClick = { context.playRecording(clip) }) { Text("▶ " + catalog.title(clip)) }
+				OutlinedButton(onClick = { context.playRecording(clip) }) { Text("▶ " + catalog.title(clip)) }
 			}
-			if (file.extension in audioTypes) TextButton(onClick = { context.syncPublicAudio(file, add = true) }) { Text(stringResource(R.string.android_library)) }
+			if (file.extension in audioTypes) OutlinedButton(onClick = { context.syncPublicAudio(file, add = true) }) { Text(stringResource(R.string.android_library)) }
 			AudioFileDetails(file)
 			catalog.value(file, "artist").takeIf(String::isNotBlank)?.let { Text(stringResource(R.string.naming_artist_value, it)) }
 			if (catalog.value(file, "artistTag") == "failed") Text(stringResource(R.string.naming_tag_failed))
@@ -125,7 +125,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 			if (catalog.categoryNames.isNotEmpty()) {
 				var choose by remember { mutableStateOf(false) }
 				Box {
-					TextButton(onClick = { choose = true }) { Text(stringResource(R.string.all_categories)) }
+					OutlinedButton(onClick = { choose = true }) { Text(stringResource(R.string.all_categories)) }
 					DropdownMenu(choose, { choose = false }) {
 						for (item in catalog.categoryNames.sorted()) DropdownMenuItem(text = { Text(item) }, onClick = { category = item; choose = false })
 					}
@@ -138,19 +138,19 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 			FilterChip(selected = favorite, onClick = { catalog.update(file, "favorite" to if (favorite) "" else "1"); context.refreshWidgets() }, label = { Text(stringResource(R.string.favorites)) })
 			if (file.extension in audioTypes) {
 				OutlinedTextField(label, { label = it }, singleLine = true, label = { Text(stringResource(R.string.bookmark_name)) })
-				TextButton(enabled = library.playingFile == file, onClick = {
+				OutlinedButton(enabled = library.playingFile == file, onClick = {
 					catalog.saveMarkers(file, markers + RecordingMarker(library.playbackPosition(), label.trim()))
 					label = ""
 				}) { Text(stringResource(R.string.bookmark)) }
 				for ((index, marker) in markers.withIndex()) Row {
-					TextButton(modifier = Modifier.weight(1f), enabled = library.started == 0L, onClick = { context.playRecording(file, marker.ms) }) {
+					OutlinedButton(modifier = Modifier.weight(1f), enabled = library.started == 0L, onClick = { context.playRecording(file, marker.ms) }) {
 						Text(formatClipTime(marker.ms.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) + " " + marker.label)
 					}
-					TextButton(onClick = { catalog.saveMarkers(file, markers.filterIndexed { i, _ -> i != index }) }) { Text(stringResource(R.string.remove_marker)) }
+					OutlinedButton(onClick = { catalog.saveMarkers(file, markers.filterIndexed { i, _ -> i != index }) }) { Text(stringResource(R.string.remove_marker)) }
 				}
-				if (markers.isNotEmpty()) TextButton(onClick = { csv.launch(file.nameWithoutExtension + "-bookmarks.csv") }) { Text(stringResource(R.string.export_markers)) }
+				if (markers.isNotEmpty()) OutlinedButton(onClick = { csv.launch(file.nameWithoutExtension + "-bookmarks.csv") }) { Text(stringResource(R.string.export_markers)) }
 			}
-			TextButton(onClick = {
+			OutlinedButton(onClick = {
 				scope.launch {
 					try {
 						val send = Intent(Intent.ACTION_SEND)
@@ -167,7 +167,7 @@ internal fun RecordingActions(file: File, library: RecordingLibrary) {
 					catch (_: Exception) { library.message = R.string.document_error }
 				}
 			}) { Text(stringResource(R.string.share_recording)) }
-			if (catalog.value(file, "auto") == "failed") TextButton(onClick = { context.queueTranscription(file) }) { Text(stringResource(R.string.auto_retry)) }
+			if (catalog.value(file, "auto") == "failed") OutlinedButton(onClick = { context.queueTranscription(file) }) { Text(stringResource(R.string.auto_retry)) }
 			AiBackupActions(library, file)
 			LegacyAiImport(file, library)
 			LegacyDocuments(file)

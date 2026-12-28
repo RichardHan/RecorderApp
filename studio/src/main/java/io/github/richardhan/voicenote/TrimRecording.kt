@@ -131,7 +131,7 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 	if (file.extension !in audioTypes) return
 	var open by rememberSaveable { mutableStateOf(false) }
 	var initialMs by rememberSaveable { mutableLongStateOf(0) }
-	TextButton(enabled = library.started == 0L, onClick = {
+	OutlinedButton(enabled = library.started == 0L, onClick = {
 		initialMs = if (library.playingFile == file) library.playbackPosition() else 0
 		library.stopPlayback()
 		open = true
@@ -196,12 +196,12 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 			Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 				PlaybackWaveform(file, duration, sliderEnd.toLong(), sliderStart.toLong())
 				if (editable) {
-					TextButton(onClick = { startText = formatClipTime(initialMs.coerceAtMost(duration.toLong()).toInt()); endInput = formatClipTime((initialMs + 30000).coerceAtMost(duration.toLong()).toInt()) }) { Text(stringResource(R.string.clip_from_playback)) }
+					OutlinedButton(onClick = { startText = formatClipTime(initialMs.coerceAtMost(duration.toLong()).toInt()); endInput = formatClipTime((initialMs + 30000).coerceAtMost(duration.toLong()).toInt()) }) { Text(stringResource(R.string.clip_from_playback)) }
 					var bookmarks by remember { mutableStateOf(false) }
 					val markers = library.catalog.markers(file)
 					if (markers.isNotEmpty()) {
-						TextButton(onClick = { bookmarks = !bookmarks }) { Text(stringResource(R.string.clip_from_marker)) }
-						if (bookmarks) for (marker in markers) TextButton(onClick = {
+						OutlinedButton(onClick = { bookmarks = !bookmarks }) { Text(stringResource(R.string.clip_from_marker)) }
+						if (bookmarks) for (marker in markers) OutlinedButton(onClick = {
 							startText = formatClipTime((marker.ms - 15000).coerceIn(0L, duration.toLong()).toInt())
 							endInput = formatClipTime((marker.ms + 15000).coerceIn(0L, duration.toLong()).toInt())
 							bookmarks = false
@@ -227,21 +227,21 @@ internal fun TrimAction(file: File, library: RecordingLibrary) {
 					if (valid) Text(stringResource(R.string.clip_length, formatClipTime(end - start)))
 					else Text(stringResource(R.string.clip_invalid_range), color = MaterialTheme.colorScheme.error)
 				}
-				TextButton(enabled = valid && !saving, onClick = { error = 0; previewing = !previewing }) {
+				OutlinedButton(enabled = valid && !saving, onClick = { error = 0; previewing = !previewing }) {
 					Text(stringResource(if (previewing) R.string.stop_preview else R.string.preview_clip))
 				}
 				if (valid) {
 					val selection = ClipSpan(start, end)
 					for (remove in listOf(false, true)) {
 						val next = selectClip(spans, selection, remove)
-						TextButton(enabled = editable && next.isNotEmpty() && next != spans, onClick = { applySelection(remove) }) {
+						OutlinedButton(enabled = editable && next.isNotEmpty() && next != spans, onClick = { applySelection(remove) }) {
 							Text(stringResource(if (remove) R.string.cut_range else R.string.keep_range))
 						}
 					}
 				}
 				androidx.compose.foundation.layout.Row {
-					TextButton(enabled = editable && step > 0, onClick = { step-- }) { Text(stringResource(R.string.undo)) }
-					TextButton(enabled = editable && step + 1 < history.size, onClick = { step++ }) { Text(stringResource(R.string.redo)) }
+					OutlinedButton(enabled = editable && step > 0, onClick = { step-- }) { Text(stringResource(R.string.undo)) }
+					OutlinedButton(enabled = editable && step + 1 < history.size, onClick = { step++ }) { Text(stringResource(R.string.redo)) }
 				}
 				if (step > 0) Text(spans.joinToString(" · ") { formatClipTime(it.start) + "–" + formatClipTime(it.end) })
 				if (file.extension !in setOf("amr", "awb", "3gp", "m4a", "aac")) {

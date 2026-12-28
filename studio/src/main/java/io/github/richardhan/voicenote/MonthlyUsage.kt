@@ -60,7 +60,7 @@ internal fun UsagePanel() {
 	val context = LocalContext.current
 	val usage = remember(context) { MonthlyUsage(context) }
 	var open by remember { mutableStateOf(false) }
-	TextButton(onClick = { open = true }) { Text(stringResource(R.string.meeting_usage)) }
+	OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.meeting_usage)) }
 	if (!open) return
 	val months = usage.months()
 	var month by remember { mutableStateOf(months.firstOrNull() ?: YearMonth.now().toString()) }
@@ -69,7 +69,7 @@ internal fun UsagePanel() {
 	val row = if (month == "30") usage.last30() else usage.row(month)
 	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.meeting_usage)) }, text = {
 		Column {
-			TextButton(onClick = { choose = true }, enabled = months.isNotEmpty()) { Text(if (month == "30") stringResource(R.string.ai_last30) else month) }
+			OutlinedButton(onClick = { choose = true }, enabled = months.isNotEmpty()) { Text(if (month == "30") stringResource(R.string.ai_last30) else month) }
 			DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
 				DropdownMenuItem(text = { Text(stringResource(R.string.ai_last30)) }, onClick = { month = "30"; choose = false })
 				for (item in months) DropdownMenuItem(text = { Text(item) }, onClick = { month = item; choose = false })

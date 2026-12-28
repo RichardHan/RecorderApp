@@ -93,7 +93,7 @@ internal fun LegacyAiImport(file: File, library: RecordingLibrary) {
 	var working by remember(file) { mutableStateOf(false) }
 	var result by remember(file) { mutableIntStateOf(0) }
 	val select = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri = it?.toString() }
-	TextButton(enabled = !working && uri == null, onClick = { select.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }) { Text(stringResource(R.string.legacy_import)) }
+	OutlinedButton(enabled = !working && uri == null, onClick = { select.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }) { Text(stringResource(R.string.legacy_import)) }
 	LaunchedEffect(uri) {
 		val current = uri ?: return@LaunchedEffect
 		val temp = File.createTempFile("legacy-ai-", ".zip", context.cacheDir)
@@ -125,7 +125,7 @@ internal fun LegacyAiImport(file: File, library: RecordingLibrary) {
 	if (uri != null && archive == null) LinearProgressIndicator()
 	val source = archive
 	if (source != null) AlertDialog(onDismissRequest = { if (!working) uri = null }, title = { Text(stringResource(R.string.legacy_pair, library.catalog.title(file))) }, text = {
-		LazyColumn { items(options) { name -> TextButton(enabled = !working, onClick = {
+		LazyColumn { items(options) { name -> OutlinedButton(enabled = !working, onClick = {
 			working = true
 			scope.launch {
 				try {
@@ -145,12 +145,12 @@ internal fun LegacyAiImport(file: File, library: RecordingLibrary) {
 	}
 	if (unattachedSummary.isNotBlank()) {
 		var expanded by remember { mutableStateOf(false) }
-		TextButton(onClick = { expanded = !expanded }) { Text(stringResource(R.string.meeting_summary)) }
+		OutlinedButton(onClick = { expanded = !expanded }) { Text(stringResource(R.string.meeting_summary)) }
 		if (expanded) androidx.compose.foundation.text.selection.SelectionContainer { Text(unattachedSummary) }
 	}
 	var show by remember { mutableStateOf(false) }
 	val log = File(file.parentFile, file.name + ".legacy-chat.meeting")
-	if (remember(file, library.transcriptRevision) { log.isFile }) TextButton(onClick = { show = true }) { Text(stringResource(R.string.legacy_chat)) }
+	if (remember(file, library.transcriptRevision) { log.isFile }) OutlinedButton(onClick = { show = true }) { Text(stringResource(R.string.legacy_chat)) }
 	if (show) {
 		val messages by produceState(JSONArray(), log, library.transcriptRevision) {
 			value = withContext(Dispatchers.IO) { validateLegacyChat(log.readText()).getJSONArray("messages") }
@@ -163,7 +163,7 @@ internal fun LegacyAiImport(file: File, library: RecordingLibrary) {
 					val refs = row.optJSONArray("citations") ?: continue
 					for (j in 0 until refs.length()) {
 						val ms = refs.optJSONObject(j)?.optLong("startMs", -1) ?: -1
-						if (ms >= 0 && file.extension in audioTypes) TextButton(enabled = library.started == 0L, onClick = { context.playRecording(file, ms) }) {
+						if (ms >= 0 && file.extension in audioTypes) OutlinedButton(enabled = library.started == 0L, onClick = { context.playRecording(file, ms) }) {
 							Text(formatClipTime(ms.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()))
 						}
 					}

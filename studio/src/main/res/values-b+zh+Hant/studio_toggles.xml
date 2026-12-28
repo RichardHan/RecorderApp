@@ -6,6 +6,6 @@
 	<string name="drive_ai_switch">備份 AI 成果</string>
 	<string name="drive_ai_interval_hint">約每 6 小時同步到 Drive。</string>
 	<string name="drive_network_switch">Drive 備份只用不計量網路</string>
-	<string name="drive_network_hint">通常會等 Wi-Fi。關閉後也能用行動數據備份。</string>
+	<string name="drive_network_hint">等 Wi-Fi 才上傳，不用行動網路。</string>
 	<string name="auto_transcribe_switch">自動雲端轉錄</string>
 </resources>

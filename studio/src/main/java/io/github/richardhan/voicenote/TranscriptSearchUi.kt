@@ -92,7 +92,7 @@ internal fun SearchResult(hit: TranscriptHit, title: String, canPlay: Boolean, p
 				}
 			}
 			if (hit.total > hit.matches.size || (hit.matches.isNotEmpty() && hit.matches.all { it.timeMs == null || !playable })) {
-				TextButton(onClick = showAll, modifier = Modifier.padding(horizontal = 4.dp)) {
+				OutlinedButton(onClick = showAll, modifier = Modifier.padding(horizontal = 4.dp)) {
 					Text(stringResource(R.string.search_show_all, hit.total))
 				}
 			}
@@ -132,16 +132,16 @@ internal fun MatchedTranscript(file: File, query: String, revision: Int, close: 
 								style = MaterialTheme.typography.labelLarge)
 							if (last > 0) {
 								Row {
-									TextButton(onClick = { position = current - 1 }, enabled = current > 0) {
+									OutlinedButton(onClick = { position = current - 1 }, enabled = current > 0) {
 										Text(stringResource(R.string.previous_match))
 									}
-									TextButton(onClick = { position = current + 1 }, enabled = current < last) {
+									OutlinedButton(onClick = { position = current + 1 }, enabled = current < last) {
 										Text(stringResource(R.string.next_match))
 									}
 								}
 							}
 							val playbackTime = remember(matches, current) { matches.timeAt(matches.offsets[current]) }
-							if (playbackTime != null && file.extension in audioTypes) TextButton(onClick = { context.playRecording(file, playbackTime) },
+							if (playbackTime != null && file.extension in audioTypes) OutlinedButton(onClick = { context.playRecording(file, playbackTime) },
 								enabled = (context.applicationContext as StudioApplication).library.started == 0L) {
 								Text(stringResource(R.string.play) + " · " + formatClipTime(playbackTime.toInt()))
 							}

@@ -46,7 +46,7 @@ private fun SpeakerFilter(ids: Set<Int>, names: Map<Int, String>, selected: Int?
 internal fun SpeakerAction(file: File, state: SpeakerAnalysis, transcriptRevision: Int, library: RecordingLibrary) {
 	if (file.extension == "youtube") return
 	var open by rememberSaveable(file.path) { mutableStateOf(false) }
-	TextButton(enabled = library.started == 0L, onClick = {
+	OutlinedButton(enabled = library.started == 0L, onClick = {
 		library.stopPlayback()
 		open = true
 	}) { Text(stringResource(R.string.turns)) }
@@ -122,12 +122,12 @@ internal fun SpeakerAction(file: File, state: SpeakerAnalysis, transcriptRevisio
 					val playLabel = stringResource(if (active) R.string.stop_preview else R.string.turn_listen)
 					val playDescription = stringResource(R.string.turn_play_description, playLabel, speaker, range)
 					Row(verticalAlignment = Alignment.CenterVertically) {
-						TextButton(modifier = Modifier.weight(1f), enabled = !state.busy, onClick = {
+						OutlinedButton(modifier = Modifier.weight(1f), enabled = !state.busy, onClick = {
 							playing = null
 							alias = timeline?.names?.get(turn.speaker).orEmpty()
 							edit = turn.speaker
 						}) { Text("$speaker · $range") }
-						TextButton(
+						OutlinedButton(
 							modifier = Modifier.semantics { contentDescription = playDescription },
 							enabled = !state.busy,
 							onClick = { failedTurn = null; playing = if (active) null else index }
