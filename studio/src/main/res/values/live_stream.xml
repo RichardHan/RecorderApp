@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_stream">Live captions</string>
+	<string name="stream_on">On</string>
+	<string name="stream_off">Off</string>
+	<string name="stream_intro">Shows the English words as people speak, with a Chinese translation under each line.</string>
+	<string name="stream_use">Use live captions</string>
+	<string name="stream_service">Service</string>
+	<string name="stream_openrouter_key">Uses your saved OpenRouter key</string>
+	<string name="stream_needs_openrouter">Save an OpenRouter key in the transcription settings first</string>
+	<string name="stream_key">Soniox key</string>
+	<string name="stream_translate">Add Chinese translation</string>
+	<string name="stream_translate_hint">Translated by your summary model</string>
+	<string name="stream_translate_destination">Translations go to %1$s (%2$s).</string>
+	<string name="stream_summary">Update key points while recording</string>
+	<string name="stream_summary_hint">Uses your summary model</string>
+	<string name="stream_always">Turn on for every recording</string>
+	<string name="stream_save">Save</string>
+	<string name="stream_saved">Saved on this device</string>
+	<string name="stream_remove">Remove key</string>
+	<string name="stream_hint">English as people speak, with translation</string>
+	<string name="stream_reconnecting">Live captions lost the connection. Trying again.</string>
+</resources>

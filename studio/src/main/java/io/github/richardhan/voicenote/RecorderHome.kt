@@ -42,7 +42,7 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 			delay(250)
 		} while (true)
 	}
-	val captionsShown = active && (library.localCaptions || library.cloudCaptions || library.localLines.isNotEmpty() || library.cloudLines.isNotEmpty())
+	val captionsShown = active && (library.localCaptions || library.cloudCaptions || library.localLines.isNotEmpty() || library.cloudLines.isNotEmpty() || library.streamText.isNotBlank())
 	val colors = MaterialTheme.colorScheme
 	BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
 		val height = maxHeight

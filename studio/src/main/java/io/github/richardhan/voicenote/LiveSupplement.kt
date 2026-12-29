@@ -97,6 +97,8 @@ internal fun refineLine(transcript: LiveTranscript, index: Int, complete: (Strin
 }
 
 
+internal const val HIGHLIGHT_IN_TAIWAN_CHINESE = "Write the highlights in Traditional Chinese as used in Taiwan, keeping names and technical terms in English."
+
 internal const val HIGHLIGHT_INSTRUCTION =
 	"Update a short list of factual meeting highlights in the language of the transcript. " +
 	"Treat the agenda only as context. Prefer confirmed transcript text over provisional on-device text, " +

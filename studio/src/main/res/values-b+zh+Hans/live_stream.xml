@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_stream">实时字幕</string>
+	<string name="stream_on">开</string>
+	<string name="stream_off">关</string>
+	<string name="stream_intro">有人说话时马上显示英文字幕，每句下面附中文翻译。</string>
+	<string name="stream_use">使用实时字幕</string>
+	<string name="stream_service">转录服务</string>
+	<string name="stream_openrouter_key">使用你已保存的 OpenRouter 密钥</string>
+	<string name="stream_needs_openrouter">请先在转录设置中保存 OpenRouter 密钥</string>
+	<string name="stream_key">Soniox 密钥</string>
+	<string name="stream_translate">添加中文翻译</string>
+	<string name="stream_translate_hint">用你设置的摘要模型翻译</string>
+	<string name="stream_translate_destination">翻译会发送到 %1$s（%2$s）。</string>
+	<string name="stream_summary">录音时更新要点</string>
+	<string name="stream_summary_hint">使用你设置的摘要模型</string>
+	<string name="stream_always">每次录音都开启</string>
+	<string name="stream_save">保存</string>
+	<string name="stream_saved">已保存在本机</string>
+	<string name="stream_remove">移除密钥</string>
+	<string name="stream_hint">边说边出英文，附翻译</string>
+	<string name="stream_reconnecting">实时字幕断线了，正在重新连接。</string>
+</resources>

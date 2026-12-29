@@ -21,11 +21,17 @@ internal class LiveCapture(private val temp: File) {
 		private set
 	private var source: AudioRecord? = null
 	private var writer: Thread? = null
-	internal data class Input(val startByte: Long, val service: SpeechConnection?)
+	internal data class Input(val startByte: Long, val service: SpeechConnection?, val stream: StreamConfig? = null)
 	@Volatile private var localInput: Input? = null
 	@Volatile private var cloudInput: Input? = null
 	fun switchLocal(on: Boolean) { localInput = if (on) Input(written, null) else null }
-	fun switchCloud(service: SpeechConnection?) { cloudInput = service?.let { Input(written, it) } }
+	fun switchCloud(service: SpeechConnection?, stream: StreamConfig? = null) {
+		cloudInput = if (stream != null) Input(written, null, stream) else service?.let { Input(written, it) }
+	}
+	/** The cloud input when it streams; the chunked cloud reader leaves it to [stream]. */
+	internal val streamInput get() = cloudInput?.takeIf { it.stream != null }
+	internal val capturedBytes get() = written
+	internal val captureFinished get() = !running && writer?.isAlive != true
 	fun reader() = RandomAccessFile(temp, "r")
 	val published = CompletableDeferred<Boolean>()
 
@@ -108,7 +114,7 @@ internal class LiveCapture(private val temp: File) {
 			val startedAt = android.os.SystemClock.elapsedRealtime()
 			var label = ""
 			var requests = 0
-			fun mode() = if (cloud) cloudInput else localInput
+			fun mode() = if (cloud) cloudInput?.takeIf { it.stream == null } else localInput
 			try {
 				while (true) {
 					currentCoroutineContext().ensureActive()

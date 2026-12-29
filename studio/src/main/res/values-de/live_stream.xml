@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_stream">Live-Untertitel</string>
+	<string name="stream_on">An</string>
+	<string name="stream_off">Aus</string>
+	<string name="stream_intro">Zeigt die englischen Worte, während gesprochen wird, mit chinesischer Übersetzung unter jeder Zeile.</string>
+	<string name="stream_use">Live-Untertitel verwenden</string>
+	<string name="stream_service">Dienst</string>
+	<string name="stream_openrouter_key">Nutzt deinen gespeicherten OpenRouter-Schlüssel</string>
+	<string name="stream_needs_openrouter">Speichere zuerst einen OpenRouter-Schlüssel in den Transkriptionseinstellungen</string>
+	<string name="stream_key">Soniox-Schlüssel</string>
+	<string name="stream_translate">Chinesische Übersetzung hinzufügen</string>
+	<string name="stream_translate_hint">Übersetzt mit deinem Zusammenfassungsmodell</string>
+	<string name="stream_translate_destination">Übersetzungen gehen an %1$s (%2$s).</string>
+	<string name="stream_summary">Kernpunkte während der Aufnahme aktualisieren</string>
+	<string name="stream_summary_hint">Nutzt dein Zusammenfassungsmodell</string>
+	<string name="stream_always">Bei jeder Aufnahme einschalten</string>
+	<string name="stream_save">Speichern</string>
+	<string name="stream_saved">Auf diesem Gerät gespeichert</string>
+	<string name="stream_remove">Schlüssel entfernen</string>
+	<string name="stream_hint">Englisch beim Sprechen, mit Übersetzung</string>
+	<string name="stream_reconnecting">Verbindung der Live-Untertitel unterbrochen. Neuer Versuch läuft.</string>
+</resources>

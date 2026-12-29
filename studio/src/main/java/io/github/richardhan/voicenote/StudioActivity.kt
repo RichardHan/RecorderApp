@@ -53,10 +53,12 @@ class StudioActivity : ComponentActivity() {
 			StudioTheme { appearance, choose ->
 				var approveCloud by rememberSaveable { mutableStateOf(false) }
 				// The options-sheet switch only changes the next recording; Settings keeps the default.
-				val liveCloud = library.next.cloud(speech.defaultCloud)
+				val stream = (application as StudioApplication).liveStream
+				val cloudDefault = speech.defaultCloud || stream.ready(speech) && stream.alwaysOn
+				val liveCloud = library.next.cloud(cloudDefault)
 				var localOnly by rememberSaveable { mutableStateOf(false) }
 				var approvedCloud by rememberSaveable { mutableStateOf<String?>(null) }
-				val canLiveCloud = speech.protocol != SpeechProtocol.Multipart && speech.hasSavedConnection && speech.savedProfile == speech.profileId()
+				val canLiveCloud = stream.ready(speech) || speech.protocol != SpeechProtocol.Multipart && speech.hasSavedConnection && speech.savedProfile == speech.profileId()
 				val useCloud = liveCloud && canLiveCloud
 				var slackSession by rememberSaveable { mutableStateOf<String?>(null) }
 				val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -83,14 +85,15 @@ class StudioActivity : ComponentActivity() {
 				}
 				if (approveCloud) AlertDialog(onDismissRequest = { approveCloud = false }, text = {
 					Column {
-						if (useCloud) Text(stringResource(R.string.live_cloud_confirm, speech.base, speech.model))
-						if (useCloud) Text(stringResource(R.string.captions_cloud_hint))
+						if (useCloud && stream.ready(speech)) StreamConsent(stream, speech)
+						if (useCloud && !stream.ready(speech)) Text(stringResource(R.string.live_cloud_confirm, speech.base, speech.model))
+						if (useCloud && !stream.ready(speech)) Text(stringResource(R.string.captions_cloud_hint))
 						Text(stringResource(R.string.record_local_backup_hint))
-						if (useCloud && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
-						if (useCloud && speech.refineBoundaries && speech.canAnalyze()) Text(stringResource(R.string.live_refine_confirm, speech.textDestination, speech.chatModel))
+						if (useCloud && !stream.ready(speech) && speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
+						if (useCloud && !stream.ready(speech) && speech.refineBoundaries && speech.canAnalyze()) Text(stringResource(R.string.live_refine_confirm, speech.textDestination, speech.chatModel))
 					}
 				},
-					confirmButton = { TextButton(onClick = { approveCloud = false; begin(cloud = speech.savedProfile.takeIf { useCloud }) }) { Text(stringResource(R.string.slack_allow)) } },
+					confirmButton = { TextButton(onClick = { approveCloud = false; begin(cloud = (if (stream.ready(speech)) STREAM_PROFILE else speech.savedProfile).takeIf { useCloud }) }) { Text(stringResource(R.string.slack_allow)) } },
 					dismissButton = { TextButton(onClick = { approveCloud = false; begin(onlyOnDevice = true) }) { Text(stringResource(R.string.record_local)) } })
 				fun startSession() {
 					if (useCloud) approveCloud = true else begin()
@@ -104,9 +107,9 @@ class StudioActivity : ComponentActivity() {
 				}
 				if (sharedSources.isNotEmpty()) key(sharedSources) { SharedImportDialog(sharedSources, library) { sharedSources = emptyList() } }
 				Studio(library, speech, local, speakers, offline, drive, {
-					StudioToggle(label = stringResource(R.string.captions_cloud), checked = useCloud, enabled = canLiveCloud,
-						detail = stringResource(if (canLiveCloud) R.string.captions_cloud_hint else R.string.captions_cloud_missing),
-						onCheckedChange = { library.next.setCloud(it, speech.defaultCloud) })
+					StudioToggle(label = stringResource(if (stream.ready(speech)) R.string.captions_stream else R.string.captions_cloud), checked = useCloud, enabled = canLiveCloud,
+						detail = stringResource(if (stream.ready(speech)) R.string.stream_hint else if (canLiveCloud) R.string.captions_cloud_hint else R.string.captions_cloud_missing),
+						onCheckedChange = { library.next.setCloud(it, cloudDefault) })
 				}, destination, { destination = null }, appearanceButton = { StudioAppearanceButton(appearance, choose) }) {
 					if (library.started != 0L) controlCapture(CaptureAction.FINISH) else startSession()
 				}
@@ -216,7 +219,7 @@ private fun Studio(
 						StudioTab.Library -> StudioLibrary(library, speech, speakers, filesList, { openRecording(it, RecordingPage.Audio) }, addPhoto)
 						StudioTab.Settings -> LazyColumn(state = settingsList, contentPadding = PaddingValues(20.dp),
 							verticalArrangement = Arrangement.spacedBy(16.dp)) {
-							item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); DrivePanel(drive); SlackPanel() } }
+							item { StudioSection(R.string.nav_connections) { ConnectionPanel(speech); LiveStreamPanel(speech); DrivePanel(drive); SlackPanel() } }
 							item { StudioSection(R.string.nav_offline_models, collapsible = true) {
 								OfflineModelPanel(offline, speech.busy || library.recognizing.isNotEmpty())
 								SummaryModelPanel(local)

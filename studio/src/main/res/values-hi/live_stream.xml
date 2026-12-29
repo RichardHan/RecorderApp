@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_stream">लाइव कैप्शन</string>
+	<string name="stream_on">चालू</string>
+	<string name="stream_off">बंद</string>
+	<string name="stream_intro">लोग बोलते समय अंग्रेज़ी शब्द दिखाता है और हर पंक्ति के नीचे चीनी अनुवाद।</string>
+	<string name="stream_use">लाइव कैप्शन इस्तेमाल करें</string>
+	<string name="stream_service">सेवा</string>
+	<string name="stream_openrouter_key">आपकी सहेजी गई OpenRouter कुंजी इस्तेमाल होती है</string>
+	<string name="stream_needs_openrouter">पहले ट्रांसक्रिप्शन सेटिंग में OpenRouter कुंजी सहेजें</string>
+	<string name="stream_key">Soniox कुंजी</string>
+	<string name="stream_translate">चीनी अनुवाद जोड़ें</string>
+	<string name="stream_translate_hint">आपके सारांश मॉडल से अनुवाद होता है</string>
+	<string name="stream_translate_destination">अनुवाद %1$s (%2$s) को भेजे जाते हैं।</string>
+	<string name="stream_summary">रिकॉर्डिंग के दौरान मुख्य बातें अपडेट करें</string>
+	<string name="stream_summary_hint">आपका सारांश मॉडल इस्तेमाल होता है</string>
+	<string name="stream_always">हर रिकॉर्डिंग में चालू करें</string>
+	<string name="stream_save">सहेजें</string>
+	<string name="stream_saved">इस डिवाइस पर सहेजा गया</string>
+	<string name="stream_remove">कुंजी हटाएँ</string>
+	<string name="stream_hint">बोलते ही अंग्रेज़ी, अनुवाद के साथ</string>
+	<string name="stream_reconnecting">लाइव कैप्शन का कनेक्शन टूट गया। फिर से कोशिश हो रही है।</string>
+</resources>

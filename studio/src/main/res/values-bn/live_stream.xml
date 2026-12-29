@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_stream">লাইভ ক্যাপশন</string>
+	<string name="stream_on">চালু</string>
+	<string name="stream_off">বন্ধ</string>
+	<string name="stream_intro">কেউ কথা বলার সাথে সাথে ইংরেজি শব্দ দেখায়, প্রতিটি লাইনের নিচে চীনা অনুবাদ সহ।</string>
+	<string name="stream_use">লাইভ ক্যাপশন ব্যবহার করুন</string>
+	<string name="stream_service">পরিষেবা</string>
+	<string name="stream_openrouter_key">আপনার সংরক্ষিত OpenRouter কী ব্যবহার করে</string>
+	<string name="stream_needs_openrouter">আগে ট্রান্সক্রিপশন সেটিংসে একটি OpenRouter কী সংরক্ষণ করুন</string>
+	<string name="stream_key">Soniox কী</string>
+	<string name="stream_translate">চীনা অনুবাদ যোগ করুন</string>
+	<string name="stream_translate_hint">আপনার সারাংশ মডেল দিয়ে অনুবাদ হয়</string>
+	<string name="stream_translate_destination">অনুবাদ %1$s (%2$s)-এ যায়।</string>
+	<string name="stream_summary">রেকর্ডিংয়ের সময় মূল বিষয় হালনাগাদ করুন</string>
+	<string name="stream_summary_hint">আপনার সারাংশ মডেল ব্যবহার করে</string>
+	<string name="stream_always">প্রতিটি রেকর্ডিংয়ে চালু করুন</string>
+	<string name="stream_save">সংরক্ষণ করুন</string>
+	<string name="stream_saved">এই ডিভাইসে সংরক্ষিত</string>
+	<string name="stream_remove">কী সরান</string>
+	<string name="stream_hint">বলার সাথে সাথে ইংরেজি, অনুবাদ সহ</string>
+	<string name="stream_reconnecting">লাইভ ক্যাপশনের সংযোগ বিচ্ছিন্ন হয়েছে। আবার চেষ্টা করা হচ্ছে।</string>
+</resources>

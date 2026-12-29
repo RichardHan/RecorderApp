@@ -13,6 +13,7 @@ class StudioApplication : Application() {
 	internal var requestWidgetCapture by androidx.compose.runtime.mutableStateOf(false)
 	internal val offline by lazy { OfflineSpeechModels(this) }
 	internal val library by lazy { RecordingLibrary(this) }
+	internal val liveStream by lazy { LiveStreamSettings(this) }
 }
 
 internal enum class CaptureAction { START, PAUSE, RESUME, FINISH, DISCARD }
