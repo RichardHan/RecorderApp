@@ -57,7 +57,7 @@ internal fun LiveCaptionSwitches(library: RecordingLibrary, speech: SpeechConnec
 @Composable
 internal fun StreamConsent(stream: LiveStreamSettings, speech: SpeechConnection) {
 	val provider = stream.provider
-	val service = when { provider.openRouter -> "OpenRouter"; provider == StreamProvider.OpenAi -> "OpenAI"; else -> "Soniox" }
+	val service = when { provider.openRouter -> "OpenRouter"; provider == StreamProvider.OpenAi -> "OpenAI"; provider == StreamProvider.Gemini -> "Google Gemini"; else -> "Soniox" }
 	Text(stringResource(R.string.live_cloud_confirm, service, provider.label))
 	val openAi = stream.openAiText()
 	if (stream.translate && !provider.nativeTranslation) {
