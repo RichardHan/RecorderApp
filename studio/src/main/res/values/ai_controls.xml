@@ -62,7 +62,6 @@
 	<string name="ai_next_recording">To use captions, turn them on before you start recording.</string>
 	<string name="ai_device_ram">Available memory · %1$d of %2$d MiB</string>
 	<string name="ai_hide_locked">Hide the recording notification on the lock screen</string>
-	<string name="ai_replace_captions">Show cloud captions instead of phone captions when ready</string>
 	<string name="ai_highlight_connection">Use the live speech connection for highlights</string>
 	<string name="ai_summary_timestamps">Include source timestamps</string>
 	<string name="ai_webhook_visible">Show or hide webhook URL</string>

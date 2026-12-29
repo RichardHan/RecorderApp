@@ -62,7 +62,6 @@
 	<string name="ai_next_recording">Antes de la próxima grabación activa los controles de IA para subtítulos y puntos clave en directo.</string>
 	<string name="ai_device_ram">Memoria disponible · %1$d de %2$d MiB</string>
 	<string name="ai_hide_locked">Ocultar la notificación de grabación en la pantalla de bloqueo</string>
-	<string name="ai_replace_captions">Sustituir los subtítulos locales provisionales al recibir los de la nube</string>
 	<string name="ai_highlight_connection">Usar la conexión de voz en directo para los puntos clave</string>
 	<string name="ai_summary_timestamps">Incluir marcas de tiempo de la fuente</string>
 	<string name="ai_webhook_visible">Mostrar u ocultar URL del webhook</string>

@@ -19,7 +19,7 @@
 	<string name="batch_trash">%1$d kayıt çöp kutusuna taşınsın mı?</string>
 	<string name="search_recordings_all">Kayıtları ve dökümleri ara</string>
 	<string name="bt_capture">Bağlı Bluetooth mikrofonunu kullan</string>
-	<string name="bt_unavailable">Bluetooth mikrofonu kullanılamıyor. Bir kulaklık bağlayın veya Bluetooth girişini kapatın.</string>
+	<string name="bt_unavailable">Bluetooth mikrofon bağlı değil, bu kayıt telefonun mikrofonunu kullanıyor.</string>
 	<string name="wallpaper_colors">Duvar kağıdı renkleri</string>
 	<string name="last_played">Son oynatılan kayıt</string>
 	<string name="source_audio">Kaynak kaydı oynat</string>

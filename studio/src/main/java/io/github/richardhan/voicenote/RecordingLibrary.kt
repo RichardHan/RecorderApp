@@ -36,7 +36,10 @@ class RecordingLibrary(internal val app: Application) {
 	internal fun publicAudio(enabled: Boolean) { publicAudio = enabled; settings.edit().putBoolean("publicAudio", enabled).apply() }
 	internal var bluetooth by mutableStateOf(settings.getBoolean("bluetooth", false))
 		private set
-	internal fun bluetooth(enabled: Boolean) { bluetooth = enabled; settings.edit().putBoolean("bluetooth", enabled).apply() }
+	internal fun bluetooth(enabled: Boolean) {
+		bluetooth = enabled; settings.edit().putBoolean("bluetooth", enabled).apply()
+		if (!enabled && message == R.string.bt_unavailable) message = 0
+	}
 	internal var stereo by mutableStateOf(settings.getBoolean("stereo", false))
 		private set
 	internal fun stereo(enabled: Boolean) { stereo = enabled; settings.edit().putBoolean("stereo", enabled).apply() }
@@ -138,8 +141,6 @@ class RecordingLibrary(internal val app: Application) {
 			nextHighlightAt = SystemClock.elapsedRealtime() + connection.firstHighlightSeconds * 1000L
 		} else if (connection.hasSavedConnection) startHighlights(connection.savedProfile)
 	}
-	internal var cloudReplacesCaption by mutableStateOf(settings.getBoolean("cloudReplacesCaption", true))
-		private set
 	private val provisional = ProvisionalCaptions()
 	/** On-device text for audio the live cloud has not covered yet, shown muted under the cloud caption. */
 	internal var provisionalText by mutableStateOf("")
@@ -147,7 +148,6 @@ class RecordingLibrary(internal val app: Application) {
 	private var supplementLocal = false
 	internal val supplementing get() = cloudCaptions && localCaptions && supplementLocal
 	private fun restartProvisional(at: Double) { provisional.restart(at); provisionalText = "" }
-	internal fun replaceLocalCaption(on: Boolean) { cloudReplacesCaption = on; settings.edit().putBoolean("cloudReplacesCaption", on).apply() }
 	internal var hideOnLockScreen by mutableStateOf(hideRecordingOnLockScreen(if (settings.contains("hideOnLockScreen")) settings.getBoolean("hideOnLockScreen", false) else null))
 		private set
 	internal fun lockScreenPrivacy(on: Boolean) { hideOnLockScreen = on; settings.edit().putBoolean("hideOnLockScreen", on).apply() }
@@ -515,13 +515,15 @@ class RecordingLibrary(internal val app: Application) {
 		if (liveCapture != null || recorder != null) return
 		stopPlayback()
 		try {
+			// No Bluetooth microphone connected: record with the phone's own microphone and say so in one line.
+			var phoneMic = false
 			val input = if (bluetooth) try {
 				BluetoothInput(app).also { bluetoothInput = it }.request()
 			} catch (_: Exception) {
 				runCatching { bluetoothInput?.close() }
 				bluetoothInput = null
-				message = R.string.bt_unavailable
-				return
+				phoneMic = true
+				null
 			} else null
 			val file = File.createTempFile("capture-", ".part", directory)
 			pending = file
@@ -550,10 +552,11 @@ class RecordingLibrary(internal val app: Application) {
 				live.start(input)
 				started = SystemClock.elapsedRealtime()
 				next.consume()
-				message = 0
+				message = if (phoneMic) R.string.bt_unavailable else 0
 				captureLocation = if (tagLocation) app.lastRecordingLocation() else null
 				recognizing.add(target)
 				live.switchLocal(local)
+				live.standIn = models.installed
 				live.switchCloud(cloud, stream)
 				localCaptions = local
 				cloudCaptions = cloud != null || stream != null
@@ -619,7 +622,7 @@ class RecordingLibrary(internal val app: Application) {
 			postLive(requireNotNull(captureTarget), app.getString(R.string.active), liveSlackGeneration)
 			started = SystemClock.elapsedRealtime()
 			next.consume()
-			message = 0
+			message = if (phoneMic) R.string.bt_unavailable else 0
 		} catch (_: Exception) {
 			release()
 			message = R.string.record_error

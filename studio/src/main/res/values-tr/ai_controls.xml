@@ -62,7 +62,6 @@
 	<string name="ai_next_recording">Sonraki kayıttan önce canlı altyazı ve önemli noktalar için kayıt içi yapay zekâ denetimlerini açın.</string>
 	<string name="ai_device_ram">Boş bellek · %2$d MiB içinde %1$d MiB</string>
 	<string name="ai_hide_locked">Kilit ekranında kayıt bildirimini gizle</string>
-	<string name="ai_replace_captions">Bulut altyazıları gelince geçici yerel altyazıları değiştir</string>
 	<string name="ai_highlight_connection">Önemli noktalar için canlı konuşma bağlantısını kullan</string>
 	<string name="ai_summary_timestamps">Kaynak zaman damgalarını ekle</string>
 	<string name="ai_webhook_visible">Webhook URL’sini göster veya gizle</string>

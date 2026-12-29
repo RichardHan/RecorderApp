@@ -19,7 +19,7 @@
 	<string name="batch_trash">%1$d रिकॉर्डिंग ट्रैश में भेजें?</string>
 	<string name="search_recordings_all">रिकॉर्डिंग और ट्रांसक्रिप्ट खोजें</string>
 	<string name="bt_capture">कनेक्टेड ब्लूटूथ माइक्रोफ़ोन का उपयोग करें</string>
-	<string name="bt_unavailable">ब्लूटूथ माइक्रोफ़ोन उपलब्ध नहीं है। हेडसेट जोड़ें या ब्लूटूथ इनपुट बंद करें।</string>
+	<string name="bt_unavailable">ब्लूटूथ माइक्रोफ़ोन जुड़ा नहीं है, इसलिए यह रिकॉर्डिंग फ़ोन के माइक्रोफ़ोन से हो रही है।</string>
 	<string name="wallpaper_colors">वॉलपेपर के रंग</string>
 	<string name="last_played">पिछली चलाई गई रिकॉर्डिंग</string>
 	<string name="source_audio">मूल रिकॉर्डिंग चलाएँ</string>

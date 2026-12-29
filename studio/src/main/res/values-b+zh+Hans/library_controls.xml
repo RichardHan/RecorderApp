@@ -19,7 +19,7 @@
 	<string name="batch_trash">将 %1$d 条录音移到回收站？</string>
 	<string name="search_recordings_all">搜索录音名称和转写稿</string>
 	<string name="bt_capture">使用已连接的蓝牙麦克风</string>
-	<string name="bt_unavailable">找不到蓝牙麦克风，请连接耳机或关闭蓝牙输入。</string>
+	<string name="bt_unavailable">没接蓝牙麦克风，这次改用手机麦克风录音。</string>
 	<string name="wallpaper_colors">系统壁纸配色</string>
 	<string name="last_played">上次播放的录音</string>
 	<string name="source_audio">播放源录音</string>

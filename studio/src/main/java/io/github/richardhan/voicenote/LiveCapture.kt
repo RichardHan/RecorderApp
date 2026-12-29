@@ -34,6 +34,8 @@ internal class LiveCapture(private val temp: File) {
 	internal val captureFinished get() = !running && writer?.isAlive != true
 	/** True while streaming captions are connected; on-device captions rest then and pick up again if it drops. */
 	@Volatile internal var streamConnected = false
+	/** True when the offline model is installed: it fills a dropped stream even with on-device captions off. */
+	@Volatile internal var standIn = false
 	fun reader() = RandomAccessFile(temp, "r")
 	val published = CompletableDeferred<Boolean>()
 
@@ -116,7 +118,7 @@ internal class LiveCapture(private val temp: File) {
 			val startedAt = android.os.SystemClock.elapsedRealtime()
 			var label = ""
 			var requests = 0
-			fun mode() = if (cloud) cloudInput?.takeIf { it.stream == null } else localInput
+			fun mode() = if (cloud) cloudInput?.takeIf { it.stream == null } else localInput ?: streamInput?.takeIf { standIn }
 			try {
 				while (true) {
 					currentCoroutineContext().ensureActive()
