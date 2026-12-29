@@ -18,7 +18,7 @@
 	<string name="stream_save">儲存</string>
 	<string name="stream_saved">已存在這支手機</string>
 	<string name="stream_remove">移除金鑰</string>
-	<string name="stream_hint">邊講邊出英文，附翻譯</string>
+	<string name="stream_hint">邊講邊出英文</string>
 	<string name="stream_reconnecting">即時字幕斷線了，正在重新連線。</string>
 	<string name="stream_text_openai">翻譯和摘要也用 OpenAI</string>
 	<string name="stream_text_model">OpenAI 文字模型</string>
@@ -28,4 +28,5 @@
 	<string name="highlights_hide">收起</string>
 	<string name="cost_estimate">這次約 US$%1$s（估計）</string>
 	<string name="cost_running">約 US$%1$s</string>
+	<string name="stream_settings">即時字幕與翻譯</string>
 </resources>

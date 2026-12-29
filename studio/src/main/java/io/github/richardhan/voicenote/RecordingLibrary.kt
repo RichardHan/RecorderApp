@@ -118,6 +118,11 @@ class RecordingLibrary(internal val app: Application) {
 	internal var translateLive by mutableStateOf(true)
 		private set
 	internal fun setLiveTranslation(on: Boolean) { translateLive = on }
+	/** The next recording's translation choice from the options sheet; null follows Settings. */
+	internal var translateNext by mutableStateOf<Boolean?>(null)
+		private set
+	internal fun setTranslateNext(on: Boolean, default: Boolean) { translateNext = on.takeIf { it != default } }
+	internal fun clearTranslateNext() { translateNext = null }
 	/** Live key points switched on or off from the recording screen. */
 	internal fun setStreamHighlights(on: Boolean) { if (on) startStreamHighlights(asked = true) else stopHighlights() }
 	private fun startStreamHighlights(asked: Boolean = false) {
@@ -553,7 +558,8 @@ class RecordingLibrary(internal val app: Application) {
 				localCaptions = local
 				cloudCaptions = cloud != null || stream != null
 				streaming = stream != null
-				translateLive = stream?.translate ?: true
+				translateLive = translateNext ?: stream?.translate ?: true
+				translateNext = null
 				if (stream != null) startStreamHighlights()
 				supplementLocal = cloud?.offlineSupplement == true
 				sessionSlack = liveSlackGeneration != null

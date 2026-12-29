@@ -21,7 +21,7 @@
 	<string name="receipt_no_fee">Ücret bildirilmedi</string>
 	<string name="receipt_time">İstek süresi · %1$.2f sn</string>
 	<string name="model">Döküm modeli</string>
-	<string name="configure">Model ve bağlantı</string>
+	<string name="configure">Kayıttan sonra yazıya dökme ve özet</string>
 	<string name="custom">Özel API uç noktası</string>
 	<string name="standard">OpenRouter</string>
 	<string name="key">API anahtarı</string>

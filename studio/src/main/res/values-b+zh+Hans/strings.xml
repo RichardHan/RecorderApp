@@ -22,7 +22,7 @@
 	<string name="receipt_no_fee">服务未报告费用</string>
 	<string name="receipt_time">请求耗时 %1$.2f 秒</string>
 	<string name="model">转录模型</string>
-	<string name="configure">模型与连接</string>
+	<string name="configure">录完转录与摘要</string>
 	<string name="custom">自定义 API 端点</string>
 	<string name="standard">OpenRouter</string>
 	<string name="key">API 密钥</string>

@@ -29,7 +29,7 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, scroll: ScrollState,
-	liveCloudOption: (@Composable () -> Unit)?, addPhoto: AddPhoto, toggle: () -> Unit, meeting: () -> Unit) {
+	liveCloudOption: (@Composable () -> Unit)?, addPhoto: AddPhoto, toggle: () -> Unit) {
 	val context = LocalContext.current
 	val active = library.started != 0L
 	val paused = library.isPaused
@@ -103,11 +103,8 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 			Spacer(Modifier.height(20.dp))
 			Spacer(Modifier.weight(1f))
 			Surface(shape = RoundedCornerShape(24.dp), color = colors.surfaceContainerHigh.copy(alpha = 0.9f)) {
-				Column {
-					StudioActionRow(R.string.session_options, R.drawable.ic_sliders, R.drawable.ic_next) { options = true }
-					HorizontalDivider(Modifier.padding(start = 54.dp, end = 16.dp), color = colors.outlineVariant)
-					StudioActionRow(R.string.meeting_workspace, R.drawable.ic_meeting, R.drawable.ic_next, meeting)
-				}
+				// AI meeting tools open from a recording in the library; this screen is for starting a new one.
+				StudioActionRow(R.string.session_options, R.drawable.ic_sliders, R.drawable.ic_next) { options = true }
 			}
 		}
 	}

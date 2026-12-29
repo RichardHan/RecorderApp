@@ -22,7 +22,7 @@
 	<string name="receipt_no_fee">服務未回報費用</string>
 	<string name="receipt_time">請求耗時 %1$.2f 秒</string>
 	<string name="model">轉錄模型</string>
-	<string name="configure">模型與連線</string>
+	<string name="configure">錄完轉錄與摘要</string>
 	<string name="custom">自訂 API 端點</string>
 	<string name="standard">OpenRouter</string>
 	<string name="key">API 金鑰</string>

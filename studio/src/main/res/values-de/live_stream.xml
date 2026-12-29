@@ -18,7 +18,7 @@
 	<string name="stream_save">Speichern</string>
 	<string name="stream_saved">Auf diesem Gerät gespeichert</string>
 	<string name="stream_remove">Schlüssel entfernen</string>
-	<string name="stream_hint">Englisch beim Sprechen, mit Übersetzung</string>
+	<string name="stream_hint">Englisch beim Sprechen</string>
 	<string name="stream_reconnecting">Verbindung der Live-Untertitel unterbrochen. Neuer Versuch läuft.</string>
 	<string name="stream_text_openai">Auch mit OpenAI übersetzen und zusammenfassen</string>
 	<string name="stream_text_model">OpenAI-Textmodell</string>
@@ -28,4 +28,5 @@
 	<string name="highlights_hide">Ausblenden</string>
 	<string name="cost_estimate">Diesmal etwa US$%1$s (Schätzung)</string>
 	<string name="cost_running">ca. US$%1$s</string>
+	<string name="stream_settings">Live-Untertitel und Übersetzung</string>
 </resources>

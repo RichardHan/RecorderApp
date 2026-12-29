@@ -18,7 +18,7 @@
 	<string name="stream_save">保存</string>
 	<string name="stream_saved">已保存在本机</string>
 	<string name="stream_remove">移除密钥</string>
-	<string name="stream_hint">边说边出英文，附翻译</string>
+	<string name="stream_hint">边说边出英文</string>
 	<string name="stream_reconnecting">实时字幕断线了，正在重新连接。</string>
 	<string name="stream_text_openai">翻译和摘要也用 OpenAI</string>
 	<string name="stream_text_model">OpenAI 文本模型</string>
@@ -28,4 +28,5 @@
 	<string name="highlights_hide">收起</string>
 	<string name="cost_estimate">本次约 US$%1$s（估计）</string>
 	<string name="cost_running">约 US$%1$s</string>
+	<string name="stream_settings">实时字幕与翻译</string>
 </resources>

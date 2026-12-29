@@ -18,7 +18,7 @@
 	<string name="stream_save">保存</string>
 	<string name="stream_saved">この端末に保存済み</string>
 	<string name="stream_remove">キーを削除</string>
-	<string name="stream_hint">話すそばから英語と訳を表示</string>
+	<string name="stream_hint">話すそばから英語を表示</string>
 	<string name="stream_reconnecting">ライブ字幕の接続が切れました。再接続しています。</string>
 	<string name="stream_text_openai">翻訳と要約も OpenAI で行う</string>
 	<string name="stream_text_model">OpenAI テキストモデル</string>
@@ -28,4 +28,5 @@
 	<string name="highlights_hide">閉じる</string>
 	<string name="cost_estimate">今回は約 US$%1$s（概算）</string>
 	<string name="cost_running">約 US$%1$s</string>
+	<string name="stream_settings">ライブ字幕と翻訳</string>
 </resources>

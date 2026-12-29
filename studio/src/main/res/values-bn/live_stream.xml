@@ -18,7 +18,7 @@
 	<string name="stream_save">সংরক্ষণ করুন</string>
 	<string name="stream_saved">এই ডিভাইসে সংরক্ষিত</string>
 	<string name="stream_remove">কী সরান</string>
-	<string name="stream_hint">বলার সাথে সাথে ইংরেজি, অনুবাদ সহ</string>
+	<string name="stream_hint">বলার সাথে সাথে ইংরেজি</string>
 	<string name="stream_reconnecting">লাইভ ক্যাপশনের সংযোগ বিচ্ছিন্ন হয়েছে। আবার চেষ্টা করা হচ্ছে।</string>
 	<string name="stream_text_openai">অনুবাদ ও সারাংশও OpenAI দিয়ে করুন</string>
 	<string name="stream_text_model">OpenAI টেক্সট মডেল</string>
@@ -28,4 +28,5 @@
 	<string name="highlights_hide">লুকান</string>
 	<string name="cost_estimate">এবার প্রায় US$%1$s (আনুমানিক)</string>
 	<string name="cost_running">প্রায় US$%1$s</string>
+	<string name="stream_settings">লাইভ ক্যাপশন ও অনুবাদ</string>
 </resources>

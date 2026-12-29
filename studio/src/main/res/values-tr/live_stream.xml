@@ -18,7 +18,7 @@
 	<string name="stream_save">Kaydet</string>
 	<string name="stream_saved">Bu cihazda kayıtlı</string>
 	<string name="stream_remove">Anahtarı kaldır</string>
-	<string name="stream_hint">Konuşulurken İngilizce, çeviriyle</string>
+	<string name="stream_hint">Konuşulurken İngilizce</string>
 	<string name="stream_reconnecting">Canlı altyazının bağlantısı koptu. Yeniden deneniyor.</string>
 	<string name="stream_text_openai">Çeviri ve özet için de OpenAI kullan</string>
 	<string name="stream_text_model">OpenAI metin modeli</string>
@@ -28,4 +28,5 @@
 	<string name="highlights_hide">Gizle</string>
 	<string name="cost_estimate">Bu sefer yaklaşık US$%1$s (tahmini)</string>
 	<string name="cost_running">~US$%1$s</string>
+	<string name="stream_settings">Canlı altyazı ve çeviri</string>
 </resources>

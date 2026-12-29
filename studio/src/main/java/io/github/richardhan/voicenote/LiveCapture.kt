@@ -137,7 +137,9 @@ internal class LiveCapture(private val temp: File) {
 						delay(160); continue
 					}
 					val service = enabled.service
-					val chunk = (service?.liveSeconds ?: 8) * 32000L
+					// On-device captions read 8-second pieces; while they stand in for a dropped stream, 3 seconds so
+					// words show sooner, at some cost in accuracy.
+					val chunk = (service?.liveSeconds ?: if (streamInput != null && !streamConnected) 3 else 8) * 32000L
 					val remaining = written - offset
 					if (finished && remaining == 0L) break
 					if (remaining < chunk && !finished) { delay(160); continue }
