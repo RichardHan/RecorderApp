@@ -19,7 +19,7 @@
 	<string name="batch_trash">將 %1$d 筆錄音移到垃圾桶？</string>
 	<string name="search_recordings_all">搜尋錄音名稱與逐字稿</string>
 	<string name="bt_capture">使用已連線的藍牙麥克風</string>
-	<string name="bt_unavailable">找不到藍牙麥克風，請連接耳機或關閉藍牙輸入。</string>
+	<string name="bt_unavailable">沒接藍牙麥克風，這次改用手機麥克風錄音。</string>
 	<string name="wallpaper_colors">系統桌布配色</string>
 	<string name="last_played">上次播放的錄音</string>
 	<string name="source_audio">播放來源錄音</string>

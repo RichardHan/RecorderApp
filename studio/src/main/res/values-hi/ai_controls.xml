@@ -62,7 +62,6 @@
 	<string name="ai_next_recording">अगली रिकॉर्डिंग से पहले लाइव कैप्शन और मुख्य बिंदुओं के लिए AI नियंत्रण चालू करें।</string>
 	<string name="ai_device_ram">उपलब्ध मेमोरी · %2$d MiB में से %1$d MiB</string>
 	<string name="ai_hide_locked">लॉक स्क्रीन पर रिकॉर्डिंग सूचना छिपाएँ</string>
-	<string name="ai_replace_captions">क्लाउड कैप्शन मिलने पर अस्थायी स्थानीय कैप्शन बदलें</string>
 	<string name="ai_highlight_connection">मुख्य बिंदुओं के लिए लाइव वाक् सेवा इस्तेमाल करें</string>
 	<string name="ai_summary_timestamps">स्रोत के टाइमस्टैम्प शामिल करें</string>
 	<string name="ai_webhook_visible">वेबहुक URL दिखाएँ या छिपाएँ</string>

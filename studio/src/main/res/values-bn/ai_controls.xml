@@ -62,7 +62,6 @@
 	<string name="ai_next_recording">পরের রেকর্ডিংয়ের আগে লাইভ ক্যাপশন ও মূল পয়েন্টের জন্য AI নিয়ন্ত্রণ চালু করুন।</string>
 	<string name="ai_device_ram">উপলভ্য মেমরি · %2$d MiB-এর মধ্যে %1$d MiB</string>
 	<string name="ai_hide_locked">লক স্ক্রিনে রেকর্ডিং বিজ্ঞপ্তি লুকান</string>
-	<string name="ai_replace_captions">ক্লাউড ক্যাপশন এলে অস্থায়ী স্থানীয় ক্যাপশন প্রতিস্থাপন করুন</string>
 	<string name="ai_highlight_connection">মূল পয়েন্টের জন্য লাইভ কথন সংযোগ ব্যবহার করুন</string>
 	<string name="ai_summary_timestamps">উৎসের টাইমস্ট্যাম্প যোগ করুন</string>
 	<string name="ai_webhook_visible">ওয়েবহুক URL দেখান বা লুকান</string>

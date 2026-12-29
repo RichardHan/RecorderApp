@@ -19,7 +19,7 @@
 	<string name="batch_trash">Move %1$d recordings to trash?</string>
 	<string name="search_recordings_all">Search recordings and transcripts</string>
 	<string name="bt_capture">Use connected Bluetooth microphone</string>
-	<string name="bt_unavailable">Bluetooth microphone unavailable. Connect a headset or turn off Bluetooth input.</string>
+	<string name="bt_unavailable">No Bluetooth microphone connected, so this recording uses the phone\'s microphone.</string>
 	<string name="wallpaper_colors">System wallpaper colors</string>
 	<string name="last_played">Last played recording</string>
 	<string name="source_audio">Play source recording</string>

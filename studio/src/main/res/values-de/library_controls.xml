@@ -19,7 +19,7 @@
 	<string name="batch_trash">%1$d Aufnahmen in den Papierkorb verschieben?</string>
 	<string name="search_recordings_all">Aufnahmen und Transkripte durchsuchen</string>
 	<string name="bt_capture">Verbundenes Bluetooth-Mikrofon verwenden</string>
-	<string name="bt_unavailable">Bluetooth-Mikrofon nicht verfügbar. Headset verbinden oder Bluetooth-Eingang ausschalten.</string>
+	<string name="bt_unavailable">Kein Bluetooth-Mikrofon verbunden, diese Aufnahme nutzt das Mikrofon des Handys.</string>
 	<string name="wallpaper_colors">Farben des Hintergrundbilds</string>
 	<string name="last_played">Zuletzt abgespielte Aufnahme</string>
 	<string name="source_audio">Originalaufnahme abspielen</string>

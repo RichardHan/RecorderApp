@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 
 /** Lines to show while recording: cloud captions when they lead, otherwise the phone's. */
 internal fun captionLines(library: RecordingLibrary): List<String> =
-	if (library.cloudCaptions && (library.cloudLines.isNotEmpty() || library.streaming) && (library.cloudReplacesCaption || !library.localCaptions)) library.cloudLines
+	if (library.cloudCaptions && (library.cloudLines.isNotEmpty() || library.streaming)) library.cloudLines
 	else library.localLines
 
 /**

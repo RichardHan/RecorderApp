@@ -19,7 +19,7 @@
 	<string name="batch_trash">¿Mover %1$d grabaciones a la papelera?</string>
 	<string name="search_recordings_all">Buscar grabaciones y transcripciones</string>
 	<string name="bt_capture">Usar el micrófono Bluetooth conectado</string>
-	<string name="bt_unavailable">Micrófono Bluetooth no disponible. Conecta los auriculares o desactiva la entrada Bluetooth.</string>
+	<string name="bt_unavailable">No hay micrófono Bluetooth conectado; esta grabación usa el micrófono del teléfono.</string>
 	<string name="wallpaper_colors">Colores del fondo de pantalla</string>
 	<string name="last_played">Última grabación reproducida</string>
 	<string name="source_audio">Reproducir grabación original</string>

@@ -19,7 +19,7 @@
 	<string name="batch_trash">%1$dটি রেকর্ডিং ট্র্যাশে পাঠাবেন?</string>
 	<string name="search_recordings_all">রেকর্ডিং ও প্রতিলিপি খুঁজুন</string>
 	<string name="bt_capture">সংযুক্ত ব্লুটুথ মাইক্রোফোন ব্যবহার করুন</string>
-	<string name="bt_unavailable">ব্লুটুথ মাইক্রোফোন উপলভ্য নয়। হেডসেট সংযোগ করুন বা ব্লুটুথ ইনপুট বন্ধ করুন।</string>
+	<string name="bt_unavailable">ব্লুটুথ মাইক্রোফোন যুক্ত নেই, তাই এই রেকর্ডিং ফোনের মাইক্রোফোনে হচ্ছে।</string>
 	<string name="wallpaper_colors">ওয়ালপেপারের রং</string>
 	<string name="last_played">শেষ চালানো রেকর্ডিং</string>
 	<string name="source_audio">মূল রেকর্ডিং চালান</string>

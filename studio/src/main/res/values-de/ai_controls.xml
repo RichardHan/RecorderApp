@@ -62,7 +62,6 @@
 	<string name="ai_next_recording">Aktiviere vor der nächsten Aufnahme die KI-Steuerung für Live-Untertitel und Höhepunkte.</string>
 	<string name="ai_device_ram">Verfügbarer Arbeitsspeicher · %1$d von %2$d MiB</string>
 	<string name="ai_hide_locked">Aufnahmebenachrichtigung auf dem Sperrbildschirm ausblenden</string>
-	<string name="ai_replace_captions">Vorläufige lokale Untertitel durch eintreffende Cloud-Untertitel ersetzen</string>
 	<string name="ai_highlight_connection">Live-Sprachverbindung für Höhepunkte verwenden</string>
 	<string name="ai_summary_timestamps">Zeitmarken der Quelle einfügen</string>
 	<string name="ai_webhook_visible">Webhook-URL ein- oder ausblenden</string>
