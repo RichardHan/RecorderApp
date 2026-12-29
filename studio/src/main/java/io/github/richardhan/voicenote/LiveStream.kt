@@ -35,10 +35,11 @@ import java.util.concurrent.TimeUnit
  */
 internal enum class StreamProvider(val label: String, val model: String, val nativeTranslation: Boolean, val sessionMinutes: Int) {
 	OpenAi("OpenAI gpt-live-transcribe", "gpt-live-transcribe", false, 55),
+	OpenRouterScribe("ElevenLabs Scribe v3", "elevenlabs/scribe-v3-live", false, 28),
 	OpenRouterAssembly("AssemblyAI STT-3.7", "assemblyai/assemblyai-stt-3-7-realtime", false, 28),
 	OpenRouterAssemblyAgent("AssemblyAI STT-3.7 agent", "assemblyai/assemblyai-stt-3-7-realtime-agent", false, 28),
 	Soniox("Soniox", "stt-rt-v6", true, 290);
-	val openRouter get() = this == OpenRouterAssembly || this == OpenRouterAssemblyAgent
+	val openRouter get() = this == OpenRouterScribe || this == OpenRouterAssembly || this == OpenRouterAssemblyAgent
 	/** Services that need their own key, typed in the live captions settings. */
 	val ownKey get() = !openRouter
 }
@@ -137,11 +138,13 @@ internal fun streamStartRequest(config: StreamConfig): JSONObject {
 	return start
 }
 
-/** The OpenRouter realtime address for an AssemblyAI model; options go in the query, audio is raw 16 kHz PCM. */
-internal fun openRouterStreamUrl(provider: StreamProvider): String =
-	"https://openrouter.ai/api/alpha/realtime".toHttpUrl().newBuilder().addQueryParameter("model", provider.model)
-		.addQueryParameter("sample_rate", "16000").addQueryParameter("encoding", "pcm_s16le").build().toString()
-		.replaceFirst("https://", "wss://")
+/** The OpenRouter realtime address for a model; each provider takes its options in the query, audio is 16 kHz PCM. */
+internal fun openRouterStreamUrl(provider: StreamProvider): String {
+	val url = "https://openrouter.ai/api/alpha/realtime".toHttpUrl().newBuilder().addQueryParameter("model", provider.model)
+	if (provider == StreamProvider.OpenRouterScribe) url.addQueryParameter("audio_format", "pcm_16000").addQueryParameter("commit_strategy", "vad")
+	else url.addQueryParameter("sample_rate", "16000").addQueryParameter("encoding", "pcm_s16le")
+	return url.build().toString().replaceFirst("https://", "wss://")
+}
 
 internal const val TRANSLATE_CAPTION = "You translate live meeting captions from English into Traditional Chinese as used in Taiwan. " +
 	"Translate only the line after \"Caption:\"; earlier lines are context. Keep names, products and technical terms in English. " +
@@ -228,9 +231,63 @@ private class AssemblySocket(config: StreamConfig) : StreamSocket(openRouterStre
 	override fun end() { socket.send("{\"type\":\"Terminate\"}") }
 }
 
+/**
+ * ElevenLabs Scribe through OpenRouter: base64 audio in input_audio_chunk messages, the service closes segments on
+ * pauses (commit_strategy=vad); partial_transcript shows while people speak, committed_transcript ends a line.
+ */
+private class ScribeSocket(config: StreamConfig) : StreamSocket(openRouterStreamUrl(config.provider), config.key) {
+	private var segment = 0
+	private var partial = ""
+	@Volatile private var sentMs = 0L
+	private var startMs = -1L
+	@Volatile private var ending = false
+	init { accepting = false }
+
+	override fun read(reply: JSONObject) {
+		when (reply.optString("message_type")) {
+			"session_started" -> accepting = true
+			"partial_transcript" -> {
+				partial = reply.optString("text")
+				if (startMs < 0 && partial.isNotBlank()) startMs = sentMs
+				events.trySend(StreamEvent.Turn(segment, partial, false, maxOf(startMs, 0L), sentMs))
+			}
+			"committed_transcript" -> {
+				events.trySend(StreamEvent.Turn(segment, reply.optString("text"), true, maxOf(startMs, 0L), sentMs))
+				segment++; partial = ""; startMs = -1L
+				if (ending) finished()
+			}
+			// A refused commit or too little speech is harmless; other errors end this connection.
+			"commit_throttled", "insufficient_audio_activity" -> {}
+			"auth_error", "quota_exceeded", "transcriber_error", "input_error", "invalid_request", "error", "unaccepted_terms",
+			"rate_limited", "queue_overflow", "resource_exhausted", "session_time_limit_exceeded", "chunk_size_exceeded" -> fail()
+		}
+	}
+
+	override fun send(bytes: ByteArray, count: Int): Boolean {
+		val chunk = JSONObject().put("message_type", "input_audio_chunk").put("commit", false).put("sample_rate", 16000)
+			.put("audio_base_64", android.util.Base64.encodeToString(bytes, 0, count, android.util.Base64.NO_WRAP))
+		if (!socket.send(chunk.toString())) return false
+		sentMs += count / 32
+		return true
+	}
+
+	/** Commits the open segment; the stream waits for it, and [drop] keeps the partial text if it never comes. */
+	override fun end() {
+		ending = true
+		if (partial.isBlank()) { finished(); return }
+		socket.send(JSONObject().put("message_type", "input_audio_chunk").put("commit", true).put("sample_rate", 16000).put("audio_base_64", "").toString())
+	}
+
+	override fun drop() {
+		if (partial.isNotBlank()) events.trySend(StreamEvent.Turn(segment, partial, true, maxOf(startMs, 0L), sentMs))
+		partial = ""
+	}
+}
+
 private fun openSocket(config: StreamConfig): StreamSocket = when (config.provider) {
 	StreamProvider.Soniox -> SonioxSocket(config)
 	StreamProvider.OpenAi -> OpenAiSocket(config)
+	StreamProvider.OpenRouterScribe -> ScribeSocket(config)
 	else -> AssemblySocket(config)
 }
 

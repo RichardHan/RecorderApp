@@ -95,6 +95,13 @@ class LiveStreamTokensTest {
 		assertTrue(url.contains("encoding=pcm_s16le"))
 	}
 
+	@Test fun scribeAddressAsksForPauseCommits() {
+		val url = openRouterStreamUrl(StreamProvider.OpenRouterScribe)
+		assertTrue(url.contains("scribe-v3-live"))
+		assertTrue(url.contains("audio_format=pcm_16000"))
+		assertTrue(url.contains("commit_strategy=vad"))
+	}
+
 	@Test fun translationRequestKeepsThePreviousLineAsContext() {
 		assertEquals("Caption: Hello", captionToTranslate("Hello", ""))
 		assertEquals("Previous: Hi\nCaption: Hello", captionToTranslate("Hello", "Hi"))
