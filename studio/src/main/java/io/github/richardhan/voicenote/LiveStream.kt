@@ -175,6 +175,9 @@ internal abstract class StreamSocket(request: Request) : WebSocketListener() {
 		private set
 	@Volatile var closed = false
 		private set
+	/** True once the socket has connected. */
+	@Volatile var opened = false
+		private set
 	/** False until the service is ready for audio. */
 	@Volatile protected var accepting = true
 	protected val socket: WebSocket = streamClient.newWebSocket(request, this)
@@ -191,6 +194,7 @@ internal abstract class StreamSocket(request: Request) : WebSocketListener() {
 	protected fun fail() { failed = true; closed = true; events.close(); socket.cancel() }
 	protected fun finished() { closed = true; events.close() }
 
+	override fun onOpen(webSocket: WebSocket, response: Response) { opened = true }
 	override fun onMessage(webSocket: WebSocket, text: String) {
 		val reply = try { JSONObject(text) } catch (_: Exception) { return }
 		try { read(reply) } catch (_: Exception) { fail() }
@@ -356,6 +360,8 @@ internal interface StreamListener {
 	suspend fun translations(texts: List<String>)
 	suspend fun partial(text: String, translation: String)
 	suspend fun failure()
+	/** Whether the stream is connected; on-device captions fill in while it is not. */
+	suspend fun connection(up: Boolean)
 	/** The estimated transcription cost of this recording so far, in US dollars. */
 	suspend fun transcriptionCost(usd: Double)
 }
@@ -385,6 +391,13 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 		var billing: StreamProvider? = null
 		var connectionBytes = 0L
 		var lastReport = 0L
+		var connected = false
+		suspend fun markConnected(up: Boolean) {
+			if (up == connected) return
+			connected = up
+			streamConnected = up
+			listener.connection(up)
+		}
 		fun openUsd(): Double {
 			val provider = billing ?: return 0.0
 			val minutes = if (LivePrices.billedByConnection(provider)) (SystemClock.elapsedRealtime() - connectedAt) / 60_000.0 else connectionBytes / 32000.0 / 60.0
@@ -468,6 +481,7 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 					if (enabled != null && config != null) connect(config, enabled.startByte)
 				}
 				val open = socket
+				markConnected(open != null && open.opened && !open.closed && enabled != null)
 				if (open == null) {
 					if (config != null && SystemClock.elapsedRealtime() >= retryAt) connect(config, offset)
 					else if (finished) break
@@ -514,6 +528,7 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 				if (count == buffer.size) failures = 0
 				if (remaining <= buffer.size) delay(80)
 			}
+			markConnected(false)
 			toTranslate.close()
 			withTimeoutOrNull(30_000) { translator?.join() }
 			translator?.cancel()
@@ -527,6 +542,6 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 						TranscriptionReceipt(label, SystemClock.elapsedRealtime() - startedAt, null, estimateUsd = estimate()), segments)
 				}
 			}
-		} finally { socket?.cancel(); translator?.cancel() }
+		} finally { streamConnected = false; socket?.cancel(); translator?.cancel() }
 	}
 }

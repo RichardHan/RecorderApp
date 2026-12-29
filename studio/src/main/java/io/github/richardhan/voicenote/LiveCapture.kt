@@ -32,6 +32,8 @@ internal class LiveCapture(private val temp: File) {
 	internal val streamInput get() = cloudInput?.takeIf { it.stream != null }
 	internal val capturedBytes get() = written
 	internal val captureFinished get() = !running && writer?.isAlive != true
+	/** True while streaming captions are connected; on-device captions rest then and pick up again if it drops. */
+	@Volatile internal var streamConnected = false
 	fun reader() = RandomAccessFile(temp, "r")
 	val published = CompletableDeferred<Boolean>()
 
@@ -127,6 +129,13 @@ internal class LiveCapture(private val temp: File) {
 						delay(160); continue
 					}
 					if (active !== enabled) { active = enabled; offset = enabled.startByte }
+					if (!cloud && streamConnected) {
+						// The cloud stream covers this audio; skip it so a later drop resumes from that moment.
+						offset = maxOf(offset, written - written % 2)
+						decoder?.close(); decoder = null
+						if (finished) break
+						delay(160); continue
+					}
 					val service = enabled.service
 					val chunk = (service?.liveSeconds ?: 8) * 32000L
 					val remaining = written - offset
