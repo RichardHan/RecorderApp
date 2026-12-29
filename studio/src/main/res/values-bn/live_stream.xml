@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_stream">লাইভ ক্যাপশন</string>
+	<string name="stream_on">চালু</string>
+	<string name="stream_off">বন্ধ</string>
+	<string name="stream_intro">কেউ কথা বলার সাথে সাথে ইংরেজি শব্দ দেখায়, প্রতিটি লাইনের নিচে চীনা অনুবাদ সহ। soniox.com থেকে আপনার নিজের Soniox কী লাগবে। ব্যবহারের সময় অনুযায়ী Soniox চার্জ করে।</string>
+	<string name="stream_key">Soniox কী</string>
+	<string name="stream_translate">চীনা অনুবাদ যোগ করুন</string>
+	<string name="stream_summary">রেকর্ডিংয়ের সময় মূল বিষয় হালনাগাদ করুন</string>
+	<string name="stream_summary_hint">আপনার সারাংশ মডেল ব্যবহার করে</string>
+	<string name="stream_always">প্রতিটি রেকর্ডিংয়ে চালু করুন</string>
+	<string name="stream_save">সংরক্ষণ করুন</string>
+	<string name="stream_saved">এই ডিভাইসে সংরক্ষিত</string>
+	<string name="stream_remove">কী সরান</string>
+	<string name="stream_hint">বলার সাথে সাথে ইংরেজি, অনুবাদ সহ</string>
+	<string name="stream_confirm">ক্যাপশন ও অনুবাদের জন্য রেকর্ডিংয়ের সময় অডিও Soniox-এ পাঠাবেন? খরচ হতে পারে।</string>
+	<string name="stream_reconnecting">লাইভ ক্যাপশনের সংযোগ বিচ্ছিন্ন হয়েছে। আবার চেষ্টা করা হচ্ছে।</string>
+</resources>

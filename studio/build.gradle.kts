@@ -31,6 +31,7 @@ dependencies {
 	implementation("de.sciss:jump3r:1.0.5")
 	implementation("com.google.android.gms:play-services-auth:22.0.0")
 	implementation("androidx.work:work-runtime:2.12.0")
+	implementation("com.squareup.okhttp3:okhttp:4.12.0")
 	androidTestImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 	androidTestImplementation("com.squareup.okhttp3:okhttp-tls:4.12.0")
 	androidTestImplementation("androidx.work:work-testing:2.12.0")

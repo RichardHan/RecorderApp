@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_stream">ライブ字幕</string>
+	<string name="stream_on">オン</string>
+	<string name="stream_off">オフ</string>
+	<string name="stream_intro">話している英語をすぐに字幕にし、各行の下に中国語訳を表示します。soniox.com で取得したご自身の Soniox キーが必要です。料金は利用時間に応じて Soniox から請求されます。</string>
+	<string name="stream_key">Soniox キー</string>
+	<string name="stream_translate">中国語訳を付ける</string>
+	<string name="stream_summary">録音中に要点を更新</string>
+	<string name="stream_summary_hint">設定した要約モデルを使います</string>
+	<string name="stream_always">毎回の録音でオン</string>
+	<string name="stream_save">保存</string>
+	<string name="stream_saved">この端末に保存済み</string>
+	<string name="stream_remove">キーを削除</string>
+	<string name="stream_hint">話すそばから英語と訳を表示</string>
+	<string name="stream_confirm">録音中の音声を Soniox に送って字幕と翻訳を作りますか？料金がかかる場合があります。</string>
+	<string name="stream_reconnecting">ライブ字幕の接続が切れました。再接続しています。</string>
+</resources>

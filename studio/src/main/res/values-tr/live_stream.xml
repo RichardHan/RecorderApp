@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_stream">Canlı altyazı</string>
+	<string name="stream_on">Açık</string>
+	<string name="stream_off">Kapalı</string>
+	<string name="stream_intro">Konuşulurken İngilizce sözcükleri gösterir, her satırın altında Çince çeviriyle. soniox.com adresinden kendi Soniox anahtarınız gerekir. Soniox kullanılan süre için ücret alır.</string>
+	<string name="stream_key">Soniox anahtarı</string>
+	<string name="stream_translate">Çince çeviri ekle</string>
+	<string name="stream_summary">Kayıt sırasında önemli noktaları güncelle</string>
+	<string name="stream_summary_hint">Özet modelinizi kullanır</string>
+	<string name="stream_always">Her kayıtta aç</string>
+	<string name="stream_save">Kaydet</string>
+	<string name="stream_saved">Bu cihazda kayıtlı</string>
+	<string name="stream_remove">Anahtarı kaldır</string>
+	<string name="stream_hint">Konuşulurken İngilizce, çeviriyle</string>
+	<string name="stream_confirm">Altyazı ve çeviri için kayıt sırasında ses Soniox\'a gönderilsin mi? Ücret alınabilir.</string>
+	<string name="stream_reconnecting">Canlı altyazının bağlantısı koptu. Yeniden deneniyor.</string>
+</resources>

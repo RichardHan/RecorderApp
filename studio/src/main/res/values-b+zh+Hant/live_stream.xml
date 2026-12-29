@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="captions_stream">即時字幕</string>
+	<string name="stream_on">開</string>
+	<string name="stream_off">關</string>
+	<string name="stream_intro">有人說話時馬上出英文字幕，每句下面跟著中文翻譯。需要你自己的 Soniox 金鑰（到 soniox.com 申請），依使用時間由 Soniox 收費。</string>
+	<string name="stream_key">Soniox 金鑰</string>
+	<string name="stream_translate">加上中文翻譯</string>
+	<string name="stream_summary">錄音時更新重點摘要</string>
+	<string name="stream_summary_hint">使用你設定的摘要模型</string>
+	<string name="stream_always">每次錄音都開</string>
+	<string name="stream_save">儲存</string>
+	<string name="stream_saved">已存在這支手機</string>
+	<string name="stream_remove">移除金鑰</string>
+	<string name="stream_hint">邊講邊出英文，附翻譯</string>
+	<string name="stream_confirm">錄音時要把聲音即時傳到 Soniox 做字幕和翻譯嗎？可能會收費。</string>
+	<string name="stream_reconnecting">即時字幕斷線了，正在重新連線。</string>
+</resources>

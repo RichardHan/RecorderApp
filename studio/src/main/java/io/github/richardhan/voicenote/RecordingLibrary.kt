@@ -75,6 +75,36 @@ class RecordingLibrary(internal val app: Application) {
 	internal val localLines = mutableStateListOf<String>()
 	internal val cloudLines = mutableStateListOf<String>()
 	private fun keep(lines: MutableList<String>, line: String) { lines.add(line); if (lines.size > 2000) lines.removeAt(0) }
+	/** True while the cloud captions stream word by word; then [cloudTranslations] runs beside [cloudLines]. */
+	internal var streaming by mutableStateOf(false)
+		private set
+	/** The translation of each streamed line, by the same index as [cloudLines]; empty until it arrives. */
+	internal val cloudTranslations = mutableStateListOf<String>()
+	/** Index in [cloudLines] of the oldest line still waiting for its translation. */
+	internal var translationIndex by mutableIntStateOf(0)
+		private set
+	/** Streamed words not yet part of a line, and the translation being written. */
+	internal var streamText by mutableStateOf("")
+		private set
+	internal var streamTranslation by mutableStateOf("")
+		private set
+	private var highlightsInChinese = false
+	private fun keepStreamed(line: String) {
+		cloudLines.add(line); cloudTranslations.add("")
+		if (cloudLines.size > 2000) { cloudLines.removeAt(0); cloudTranslations.removeAt(0); translationIndex = maxOf(0, translationIndex - 1) }
+	}
+	private fun clearStream() {
+		cloudTranslations.clear(); translationIndex = 0; streamText = ""; streamTranslation = ""
+	}
+	/** Streaming captions for this recording, when the user saved a Soniox key and cloud is allowed. */
+	private fun streamConfig(): StreamConfig? = if (localOnly) null else (app as StudioApplication).liveStream.config(SpeechConnection(app))
+	private fun startStreamHighlights() {
+		val settings = (app as StudioApplication).liveStream
+		highlightsInChinese = settings.translate
+		if (!settings.summarize) return
+		val connection = SpeechConnection(app)
+		if (connection.hasSavedConnection) startHighlights(connection.savedProfile)
+	}
 	internal var cloudReplacesCaption by mutableStateOf(settings.getBoolean("cloudReplacesCaption", true))
 		private set
 	private val provisional = ProvisionalCaptions()
@@ -98,8 +128,11 @@ class RecordingLibrary(internal val app: Application) {
 	}
 	internal fun setCloudCaptions(on: Boolean, profile: String) {
 		val live = liveCapture ?: return
-		val service = if (on) SpeechConnection(app).takeIf { !localOnly && it.valid() && it.protocol != SpeechProtocol.Multipart && it.profileId() == profile } ?: return else null
-		live.switchCloud(service); cloudCaptions = on
+		val stream = if (on) streamConfig() else null
+		val service = if (on && stream == null) SpeechConnection(app).takeIf { !localOnly && it.valid() && it.protocol != SpeechProtocol.Multipart && it.profileId() == profile } ?: return else null
+		live.switchCloud(service, stream); cloudCaptions = on
+		if (stream != null) { streaming = true; startStreamHighlights() }
+		if (!on) { streamText = ""; streamTranslation = "" }
 		supplementLocal = service?.offlineSupplement == true
 		restartProvisional(live.capturedSeconds)
 		if (!on) liveText = ""
@@ -175,7 +208,8 @@ class RecordingLibrary(internal val app: Application) {
 		highlightsJob = scope.launch {
 			try {
 				val result = withContext(Dispatchers.IO) {
-					connection.highlightCompletion(text, HIGHLIGHT_INSTRUCTION + " " + connection.highlightPrompt)
+					connection.highlightCompletion(text, HIGHLIGHT_INSTRUCTION + " " + connection.highlightPrompt +
+						if (highlightsInChinese) " $HIGHLIGHT_IN_TAIWAN_CHINESE" else "")
 				}
 				if (captureTarget == target && highlightsEnabled) {
 					highlights = acceptedHighlights(result)
@@ -190,6 +224,33 @@ class RecordingLibrary(internal val app: Application) {
 				}
 			} catch (e: CancellationException) { throw e }
 			catch (_: Exception) { stopHighlights(); message = R.string.failed }
+		}
+	}
+
+	private fun streamListener(live: LiveCapture, target: File) = object : StreamListener {
+		override suspend fun lines(lines: List<LiveStreamTokens.Line>) {
+			withContext(Dispatchers.Main) {
+				if (liveCapture === live) for (line in lines) {
+					keepStreamed(line.text)
+					liveText = line.text
+					updateHighlights(target, line.text, true)
+				}
+			}
+		}
+		override suspend fun translations(texts: List<String>) {
+			withContext(Dispatchers.Main) {
+				if (liveCapture === live) for (text in texts) {
+					if (translationIndex < cloudTranslations.size) { cloudTranslations[translationIndex] = text; translationIndex++ }
+				}
+			}
+		}
+		override suspend fun partial(text: String, translation: String, waiting: Int) {
+			withContext(Dispatchers.Main) {
+				if (liveCapture === live) { streamText = text; streamTranslation = translation }
+			}
+		}
+		override suspend fun failure() {
+			withContext(Dispatchers.Main) { if (liveCapture === live) { message = R.string.stream_reconnecting } }
 		}
 	}
 
@@ -415,13 +476,14 @@ class RecordingLibrary(internal val app: Application) {
 			captureTarget = File(directory, names.nextStem(directory, defaults) + "." + format.ext)
 			liveSlackGeneration = slackGeneration?.takeIf { !localOnly && it == app.slackPrefs().getString("generation", null) && app.slackPrefs().getBoolean("live", false) }
 			val models = (app as StudioApplication).offline
-			localCaption = ""; liveText = ""; localLines.clear(); cloudLines.clear()
+			localCaption = ""; liveText = ""; localLines.clear(); cloudLines.clear(); clearStream()
 			restartProvisional(0.0)
-			val cloud = cloudProfile?.takeUnless { localOnly }?.let {
+			val stream = cloudProfile?.let { streamConfig() }
+			val cloud = cloudProfile?.takeUnless { localOnly || stream != null }?.let {
 				SpeechConnection(app).takeIf { saved -> saved.valid() && saved.protocol != SpeechProtocol.Multipart && saved.profileId() == it }
 			}
 			val local = localNext && models.installed
-			if (liveReadyNext || cloud != null || local) {
+			if (liveReadyNext || cloud != null || stream != null || local) {
 				val target = File(directory, requireNotNull(captureTarget).nameWithoutExtension + ".wav")
 				captureTarget = target
 				val live = LiveCapture(file)
@@ -433,9 +495,11 @@ class RecordingLibrary(internal val app: Application) {
 				captureLocation = if (tagLocation) app.lastRecordingLocation() else null
 				recognizing.add(target)
 				live.switchLocal(local)
-				live.switchCloud(cloud)
+				live.switchCloud(cloud, stream)
 				localCaptions = local
-				cloudCaptions = cloud != null
+				cloudCaptions = cloud != null || stream != null
+				streaming = stream != null
+				if (stream != null) startStreamHighlights()
 				supplementLocal = cloud?.offlineSupplement == true
 				sessionSlack = liveSlackGeneration != null
 				if (sessionSlack) setSessionSlack(true)
@@ -445,7 +509,7 @@ class RecordingLibrary(internal val app: Application) {
 					try {
 						supervisorScope {
 							val localSaved = CompletableDeferred<Unit>()
-							readers.map { (remote, input) -> launch(Dispatchers.IO) {
+							(readers.map { (remote, input) -> launch(Dispatchers.IO) {
 								try {
 									live.recognize(input, models, remote, target, { line, start, end -> withContext(Dispatchers.Main) {
 										if (liveCapture === live) {
@@ -463,7 +527,12 @@ class RecordingLibrary(internal val app: Application) {
 								catch (_: Exception) { withContext(Dispatchers.Main) { message = R.string.failed } }
 								catch (_: LinkageError) { withContext(Dispatchers.Main) { message = R.string.offline_error } }
 								finally { if (!remote) localSaved.complete(Unit) }
-							} }.joinAll()
+							} } + launch(Dispatchers.IO) {
+								try {
+									live.stream(live.reader(), target, streamListener(live, target)) { localSaved.await() }
+								} catch (e: CancellationException) { throw e }
+								catch (_: Exception) { withContext(Dispatchers.Main) { if (liveCapture === live) message = R.string.failed } }
+							}).joinAll()
 						}
 					} finally { recognizing.remove(target); transcriptRevision++ }
 				}
@@ -648,7 +717,7 @@ class RecordingLibrary(internal val app: Application) {
 		liveCapture?.let { if (!it.published.isCompleted) it.abort() }
 		liveCapture = null
 		liveSlackGeneration = null
-		sessionSlack = false; cloudCaptions = false; localCaptions = false
+		sessionSlack = false; cloudCaptions = false; localCaptions = false; streaming = false; highlightsInChinese = false
 		supplementLocal = false; restartProvisional(0.0)
 		captureMarkers.clear()
 		captureLocation = null

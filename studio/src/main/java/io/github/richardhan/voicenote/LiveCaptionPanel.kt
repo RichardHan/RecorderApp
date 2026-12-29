@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 
 /** Lines to show while recording: cloud captions when they lead, otherwise the phone's. */
 internal fun captionLines(library: RecordingLibrary): List<String> =
-	if (library.cloudCaptions && library.cloudLines.isNotEmpty() && (library.cloudReplacesCaption || !library.localCaptions)) library.cloudLines
+	if (library.cloudCaptions && (library.cloudLines.isNotEmpty() || library.streaming) && (library.cloudReplacesCaption || !library.localCaptions)) library.cloudLines
 	else library.localLines
 
 /**
@@ -47,21 +47,45 @@ internal fun LiveCaptionPanel(library: RecordingLibrary, modifier: Modifier = Mo
 @Composable
 private fun CaptionList(library: RecordingLibrary, modifier: Modifier, large: Boolean = false) {
 	val lines = captionLines(library)
-	val pending = if (library.supplementing) library.provisionalText else ""
+	val streamed = library.streaming && lines === library.cloudLines
+	val pending = if (streamed) library.streamText else if (library.supplementing) library.provisionalText else ""
+	// The translation in progress belongs to the oldest line without one, or to the words not yet in a line.
+	val translating = if (streamed) library.streamTranslation else ""
+	val translatingIndex = if (streamed && library.translationIndex < lines.size) library.translationIndex else -1
 	val list = rememberLazyListState()
-	val count = lines.size + if (pending.isNotBlank()) 1 else 0
+	val showPending = pending.isNotBlank() || (translatingIndex < 0 && translating.isNotBlank())
+	val count = lines.size + if (showPending) 1 else 0
 	// Following the newest line while the last item is (nearly) in view; scrolling up stops it.
 	val follow by remember { derivedStateOf {
 		val info = list.layoutInfo
 		(info.visibleItemsInfo.lastOrNull()?.index ?: -1) >= info.totalItemsCount - 2
 	} }
-	LaunchedEffect(count, lines.lastOrNull(), pending) { if (follow && count > 0) list.animateScrollToItem(count - 1) }
+	LaunchedEffect(count, lines.lastOrNull(), pending, translating) { if (follow && count > 0) list.animateScrollToItem(count - 1) }
 	val style = if (large) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.bodyLarge
+	val translationStyle = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyMedium
+	val muted = MaterialTheme.colorScheme.onSurfaceVariant
+	val accent = MaterialTheme.colorScheme.primary
 	Box(modifier) {
 		if (count == 0) Text(stringResource(R.string.captions_waiting), style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
 		LazyColumn(Modifier.fillMaxSize(), state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-			itemsIndexed(lines) { _, line -> Text(line, style = style) }
-			if (pending.isNotBlank()) item { Text(pending, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+			if (streamed) {
+				itemsIndexed(lines) { index, line ->
+					Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+						Text(line, style = style)
+						val translation = library.cloudTranslations.getOrNull(index).orEmpty().ifBlank { if (index == translatingIndex) translating else "" }
+						if (translation.isNotBlank()) Text(translation, style = translationStyle, color = if (index == translatingIndex) muted else accent)
+					}
+				}
+				if (showPending) item {
+					Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+						if (pending.isNotBlank()) Text(pending, style = style, color = muted)
+						if (translatingIndex < 0 && translating.isNotBlank()) Text(translating, style = translationStyle, color = muted)
+					}
+				}
+			} else {
+				itemsIndexed(lines) { _, line -> Text(line, style = style) }
+				if (pending.isNotBlank()) item { Text(pending, style = style, color = muted) }
+			}
 		}
 		val scope = rememberCoroutineScope()
 		if (!follow && count > 0) FilledTonalButton(onClick = { scope.launch { list.animateScrollToItem(count - 1) } }, modifier = Modifier.align(Alignment.BottomCenter)) {
