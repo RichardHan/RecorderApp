@@ -18,7 +18,7 @@
 	<string name="stream_save">Save</string>
 	<string name="stream_saved">Saved on this device</string>
 	<string name="stream_remove">Remove key</string>
-	<string name="stream_hint">English as people speak, with translation</string>
+	<string name="stream_hint">English as people speak</string>
 	<string name="stream_reconnecting">Live captions lost the connection. Trying again.</string>
 	<string name="stream_text_openai">Translate and summarize with OpenAI too</string>
 	<string name="stream_text_model">OpenAI text model</string>

@@ -18,7 +18,7 @@
 	<string name="stream_save">Guardar</string>
 	<string name="stream_saved">Guardada en este dispositivo</string>
 	<string name="stream_remove">Quitar clave</string>
-	<string name="stream_hint">Inglés mientras se habla, con traducción</string>
+	<string name="stream_hint">Inglés mientras se habla</string>
 	<string name="stream_reconnecting">Los subtítulos en vivo perdieron la conexión. Reintentando.</string>
 	<string name="stream_text_openai">Traducir y resumir también con OpenAI</string>
 	<string name="stream_text_model">Modelo de texto de OpenAI</string>

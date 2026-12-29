@@ -110,6 +110,9 @@ class StudioActivity : ComponentActivity() {
 					StudioToggle(label = stringResource(if (stream.ready(speech)) R.string.captions_stream else R.string.captions_cloud), checked = useCloud, enabled = canLiveCloud,
 						detail = stringResource(if (stream.ready(speech)) R.string.stream_hint else if (canLiveCloud) R.string.captions_cloud_hint else R.string.captions_cloud_missing),
 						onCheckedChange = { library.next.setCloud(it, cloudDefault) })
+					// Translation is a choice of its own: off shows English only.
+					if (stream.ready(speech) && useCloud) StudioToggle(label = stringResource(R.string.stream_translate),
+						checked = library.translateNext ?: stream.translate, onCheckedChange = { library.setTranslateNext(it, stream.translate) })
 				}, destination, { destination = null }, appearanceButton = { StudioAppearanceButton(appearance, choose) }) {
 					if (library.started != 0L) controlCapture(CaptureAction.FINISH) else startSession()
 				}
@@ -215,7 +218,7 @@ private fun Studio(
 			}) {
 				pageState.SaveableStateProvider(tab.name) {
 					when (tab) {
-						StudioTab.Recorder -> RecorderHome(library, speech, recorderList, liveCloudOption, addPhoto, toggle) { openRecording(null, RecordingPage.Ai) }
+						StudioTab.Recorder -> RecorderHome(library, speech, recorderList, liveCloudOption, addPhoto, toggle)
 						StudioTab.Library -> StudioLibrary(library, speech, speakers, filesList, { openRecording(it, RecordingPage.Audio) }, addPhoto)
 						StudioTab.Settings -> LazyColumn(state = settingsList, contentPadding = PaddingValues(20.dp),
 							verticalArrangement = Arrangement.spacedBy(16.dp)) {

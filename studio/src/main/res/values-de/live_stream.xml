@@ -18,7 +18,7 @@
 	<string name="stream_save">Speichern</string>
 	<string name="stream_saved">Auf diesem Gerät gespeichert</string>
 	<string name="stream_remove">Schlüssel entfernen</string>
-	<string name="stream_hint">Englisch beim Sprechen, mit Übersetzung</string>
+	<string name="stream_hint">Englisch beim Sprechen</string>
 	<string name="stream_reconnecting">Verbindung der Live-Untertitel unterbrochen. Neuer Versuch läuft.</string>
 	<string name="stream_text_openai">Auch mit OpenAI übersetzen und zusammenfassen</string>
 	<string name="stream_text_model">OpenAI-Textmodell</string>

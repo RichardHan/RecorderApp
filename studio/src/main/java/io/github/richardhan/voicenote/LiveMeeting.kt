@@ -34,7 +34,9 @@ internal fun LiveMeeting(library: RecordingLibrary, speech: SpeechConnection, cl
 			detail = stringResource(if (installed) R.string.captions_local_hint else R.string.captions_local_missing),
 			onCheckedChange = { library.next.setLocal(it, library.liveEnabled) })
 		cloudOption?.invoke()
-		if (library.next.active) OutlinedButton(onClick = library.next::consume) { Text(stringResource(R.string.next_recording_reset)) }
+		if (library.next.active || library.translateNext != null) OutlinedButton(onClick = { library.next.consume(); library.clearTranslateNext() }) {
+			Text(stringResource(R.string.next_recording_reset))
+		}
 		return
 	}
 	if (!library.aiCapture) {
