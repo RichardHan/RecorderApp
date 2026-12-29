@@ -38,7 +38,7 @@ class OpenAiStreamTest {
 		order.delta("a", "Hello", 0)
 		order.delta("b", "Second", 2000)
 		var turns = order.completed("b", "Second one.", 3000)
-		assertEquals("Hello Second", turns.single().text)
+		assertEquals("Hello Second one.", turns.single().text)
 		assertFalse(turns.single().final)
 		turns = order.completed("a", "Hello there.", 3100)
 		assertEquals(listOf("Hello there.", "Second one."), turns.map { it.text })

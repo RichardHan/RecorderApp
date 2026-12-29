@@ -7,6 +7,7 @@ import java.net.URI
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import javax.net.ssl.HttpsURLConnection
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** OpenAI realtime transcription wants 24 kHz PCM; the capture is 16 kHz. Linear steps of 2/3, carried across slices. */
@@ -24,7 +25,7 @@ internal class Resample16To24 {
 			val fraction = position - i
 			val a = source[i].toInt()
 			val b = source[minOf(i + 1, source.size - 1)].toInt()
-			out += (a + (b - a) * fraction).toInt().toShort()
+			out += (a + (b - a) * fraction).roundToInt().toShort()
 			position += 2.0 / 3.0
 		}
 		// Keep the remainder relative to the last sample, which becomes index 0 of the next slice.
