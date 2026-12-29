@@ -14,11 +14,11 @@ class LiveStreamTokensTest {
 
 	@Test fun finalWordsBecomeALineAtTheEndMarker() {
 		val stream = LiveStreamTokens(10.0)
-		var update = stream.accept(batch(spoken("Hello", start = 600, end = 760), spoken(" every", final = false)))
+		var update = stream.accept(batch(spoken("Hello", start = 500, end = 750), spoken(" every", final = false)))
 		assertTrue(update.lines.isEmpty())
 		assertEquals("Hello every", stream.partial)
-		update = stream.accept(batch(spoken(" everyone", start = 800, end = 1200), spoken("<end>")))
-		assertEquals(listOf(LiveStreamTokens.Line("Hello everyone", 10.6, 11.2)), update.lines)
+		update = stream.accept(batch(spoken(" everyone", start = 800, end = 1250), spoken("<end>")))
+		assertEquals(listOf(LiveStreamTokens.Line("Hello everyone", 10.5, 11.25)), update.lines)
 		assertEquals("", stream.partial)
 		assertEquals(1, stream.waiting)
 	}
@@ -58,12 +58,45 @@ class LiveStreamTokensTest {
 	}
 
 	@Test fun startRequestAsksForEnglishAndChineseTranslation() {
-		val start = streamStartRequest(StreamConfig("k", translate = true, terms = listOf("Kubernetes")))
-		assertEquals(STREAM_MODEL, start.getString("model"))
+		val start = streamStartRequest(StreamConfig(StreamProvider.Soniox, "k", translate = true, terms = listOf("Kubernetes")))
+		assertEquals("stt-rt-v6", start.getString("model"))
 		assertEquals(16000, start.getInt("sample_rate"))
 		assertEquals("zh", start.getJSONObject("translation").getString("target_language"))
 		assertEquals("Kubernetes", start.getJSONObject("context").getJSONArray("terms").getString(0))
 		assertFalse(start.has("api_key"))
-		assertFalse(streamStartRequest(StreamConfig("k", translate = false, terms = emptyList())).has("translation"))
+		assertFalse(streamStartRequest(StreamConfig(StreamProvider.Soniox, "k", translate = false, terms = emptyList())).has("translation"))
+	}
+
+	@Test fun turnTextShowsUntilTheTurnEnds() {
+		val stream = LiveStreamTokens(5.0)
+		assertTrue(stream.turn(0, "My name", false, 0, 0).lines.isEmpty())
+		assertEquals("My name", stream.partial)
+		stream.turn(0, "My name is", false, 0, 0)
+		assertEquals("My name is", stream.partial)
+		val update = stream.turn(0, "my name is sonny", true, 1250, 4500)
+		assertEquals(listOf(LiveStreamTokens.Line("my name is sonny", 6.25, 9.5)), update.lines)
+		assertEquals("", stream.partial)
+	}
+
+	@Test fun formattedCopyOfAnEndedTurnRevisesItsLine() {
+		val stream = LiveStreamTokens()
+		stream.turn(0, "my name is sonny", true, 0, 1000)
+		assertEquals("My name is Sonny.", stream.turn(0, "My name is Sonny.", true, 0, 1000).revised)
+		assertNull(stream.turn(0, "My name is Sonny.", true, 0, 1000).revised)
+		assertTrue(stream.turn(1, "Next", false, 0, 0).lines.isEmpty())
+		assertEquals("Next", stream.partial)
+	}
+
+	@Test fun openRouterAddressCarriesModelAndAudioFormat() {
+		val url = openRouterStreamUrl(StreamProvider.OpenRouterAssembly)
+		assertTrue(url.startsWith("wss://openrouter.ai/api/alpha/realtime?"))
+		assertTrue(url.contains("model=assemblyai%2Fassemblyai-stt-3-7-realtime") || url.contains("model=assemblyai/assemblyai-stt-3-7-realtime"))
+		assertTrue(url.contains("sample_rate=16000"))
+		assertTrue(url.contains("encoding=pcm_s16le"))
+	}
+
+	@Test fun translationRequestKeepsThePreviousLineAsContext() {
+		assertEquals("Caption: Hello", captionToTranslate("Hello", ""))
+		assertEquals("Previous: Hi\nCaption: Hello", captionToTranslate("Hello", "Hi"))
 	}
 }

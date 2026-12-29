@@ -418,6 +418,13 @@ class SpeechConnection internal constructor(
 		it.scheme.equals("https", ignoreCase = true) && it.host != null && it.userInfo == null &&
 			it.query == null && it.fragment == null
 	}
+	/** The saved OpenRouter key, from the speech or the separate text connection; OpenRouter realtime captions use it. */
+	internal fun openRouterKey(): String? = when {
+		!hasSavedConnection || savedProfile != profileId() -> null
+		base.trimEnd('/') == OPEN_ROUTER && key.isNotBlank() -> key.trim()
+		separateText && textBase.trimEnd('/') == OPEN_ROUTER && textKey.isNotBlank() -> textKey.trim()
+		else -> null
+	}
 	internal fun canSave() = (valid() || (separateText && canAnalyze())) && (!separateText || canAnalyze())
 	fun valid(): Boolean = endpoint() != null && model.isNotBlank() && key.isNotBlank()
 

@@ -13,7 +13,8 @@ import org.json.JSONArray
  */
 internal class LiveStreamTokens(private val offsetSeconds: Double = 0.0) {
 	internal data class Line(val text: String, val start: Double, val end: Double)
-	internal class Update(val lines: List<Line>, val translations: List<String>)
+	/** New lines, closed translations, and [revised]: a better text for the newest line. */
+	internal class Update(val lines: List<Line>, val translations: List<String>, val revised: String? = null)
 
 	private val spoken = StringBuilder()
 	private var start = -1.0
@@ -63,6 +64,31 @@ internal class LiveStreamTokens(private val offsetSeconds: Double = 0.0) {
 		// A translation that never closes should not hold every later line back.
 		while (waiting >= 4) close(done)
 		return Update(lines, done)
+	}
+
+	private var lastTurn = -1
+	private var lastTurnText = ""
+
+	/**
+	 * A turn-based service sends the whole current text of a turn each time. It shows after the lines until the
+	 * service ends the turn; a later copy of an ended turn (for example with punctuation added) revises its line.
+	 */
+	fun turn(order: Int, text: String, final: Boolean, startMs: Long, endMs: Long): Update {
+		val clean = text.trim()
+		if (order <= lastTurn) {
+			if (order == lastTurn && final && clean.isNotEmpty() && clean != lastTurnText) {
+				lastTurnText = clean
+				return Update(emptyList(), emptyList(), clean)
+			}
+			return Update(emptyList(), emptyList())
+		}
+		if (!final) { spokenPending = clean; return Update(emptyList(), emptyList()) }
+		spokenPending = ""
+		lastTurn = order
+		lastTurnText = clean
+		if (clean.isEmpty()) return Update(emptyList(), emptyList())
+		val begin = offsetSeconds + startMs / 1000.0
+		return Update(listOf(Line(clean, begin, maxOf(begin, offsetSeconds + endMs / 1000.0))), emptyList())
 	}
 
 	/** At the end of the stream: the rest of the speech becomes a line, and waiting lines get what translation there is. */

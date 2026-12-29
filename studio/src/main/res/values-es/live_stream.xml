@@ -3,9 +3,15 @@
 	<string name="captions_stream">Subtítulos en vivo</string>
 	<string name="stream_on">Activado</string>
 	<string name="stream_off">Desactivado</string>
-	<string name="stream_intro">Muestra las palabras en inglés mientras se habla, con traducción al chino bajo cada línea. Necesita tu propia clave de Soniox de soniox.com. Soniox cobra por el tiempo de uso.</string>
+	<string name="stream_intro">Muestra las palabras en inglés mientras se habla, con traducción al chino bajo cada línea.</string>
+	<string name="stream_use">Usar subtítulos en vivo</string>
+	<string name="stream_service">Servicio</string>
+	<string name="stream_openrouter_key">Usa tu clave de OpenRouter guardada</string>
+	<string name="stream_needs_openrouter">Primero guarda una clave de OpenRouter en los ajustes de transcripción</string>
 	<string name="stream_key">Clave de Soniox</string>
 	<string name="stream_translate">Añadir traducción al chino</string>
+	<string name="stream_translate_hint">Lo traduce tu modelo de resumen</string>
+	<string name="stream_translate_destination">Las traducciones van a %1$s (%2$s).</string>
 	<string name="stream_summary">Actualizar puntos clave al grabar</string>
 	<string name="stream_summary_hint">Usa tu modelo de resumen</string>
 	<string name="stream_always">Activar en cada grabación</string>
@@ -13,6 +19,5 @@
 	<string name="stream_saved">Guardada en este dispositivo</string>
 	<string name="stream_remove">Quitar clave</string>
 	<string name="stream_hint">Inglés mientras se habla, con traducción</string>
-	<string name="stream_confirm">¿Enviar el audio a Soniox mientras grabas, para subtítulos y traducción? Puede generar cargos.</string>
 	<string name="stream_reconnecting">Los subtítulos en vivo perdieron la conexión. Reintentando.</string>
 </resources>

@@ -19,9 +19,9 @@ internal fun LiveCaptionSwitches(library: RecordingLibrary, speech: SpeechConnec
 	var approve by remember { mutableStateOf(false) }
 	val canLocal = app.offline.installed
 	val stream = app.liveStream
-	val canCloud = library.allowRemote && (stream.ready || speech.valid() && speech.protocol != SpeechProtocol.Multipart &&
+	val canCloud = library.allowRemote && (stream.ready(speech) || speech.valid() && speech.protocol != SpeechProtocol.Multipart &&
 		speech.hasSavedConnection && speech.savedProfile == speech.profileId())
-	val cloudLabel = stringResource(if (stream.ready) R.string.captions_stream else R.string.captions_cloud)
+	val cloudLabel = stringResource(if (stream.ready(speech)) R.string.captions_stream else R.string.captions_cloud)
 	val cloud: (Boolean) -> Unit = { if (it) approve = true else library.setCloudCaptions(false, "") }
 	if (chips) {
 		if (canLocal || canCloud) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -34,24 +34,27 @@ internal fun LiveCaptionSwitches(library: RecordingLibrary, speech: SpeechConnec
 		if (canLocal) StudioToggle(label = stringResource(R.string.captions_local), checked = library.localCaptions,
 			detail = stringResource(R.string.captions_local_hint), onCheckedChange = { library.setLocalCaptions(it) })
 		if (canCloud) StudioToggle(label = cloudLabel, checked = library.cloudCaptions,
-			detail = stringResource(if (stream.ready) R.string.stream_hint else R.string.captions_cloud_hint), onCheckedChange = cloud)
+			detail = stringResource(if (stream.ready(speech)) R.string.stream_hint else R.string.captions_cloud_hint), onCheckedChange = cloud)
 	}
 	if (approve) AlertDialog(onDismissRequest = { approve = false }, text = {
-		if (stream.ready) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { StreamConsent(stream, speech) }
+		if (stream.ready(speech)) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { StreamConsent(stream, speech) }
 		else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
 			Text(stringResource(R.string.live_cloud_confirm, speech.base, speech.model))
 			Text(stringResource(R.string.captions_cloud_hint))
 			if (speech.correctLive) Text(stringResource(R.string.ai_correction_destination, speech.textDestination))
 			if (speech.refineBoundaries && speech.canAnalyze()) Text(stringResource(R.string.live_refine_confirm, speech.textDestination, speech.chatModel))
 		}
-	}, confirmButton = { TextButton(onClick = { approve = false; library.setCloudCaptions(true, if (stream.ready) STREAM_PROFILE else speech.savedProfile) }) { Text(stringResource(R.string.slack_allow)) } },
+	}, confirmButton = { TextButton(onClick = { approve = false; library.setCloudCaptions(true, if (stream.ready(speech)) STREAM_PROFILE else speech.savedProfile) }) { Text(stringResource(R.string.slack_allow)) } },
 		dismissButton = { TextButton(onClick = { approve = false }) { Text(stringResource(R.string.cancel)) } })
 }
 
 /** What turning on streaming captions sends where: audio to Soniox, and new lines to the summary model if key points are on. */
 @Composable
 internal fun StreamConsent(stream: LiveStreamSettings, speech: SpeechConnection) {
-	Text(stringResource(R.string.stream_confirm))
+	val provider = stream.provider
+	Text(stringResource(R.string.live_cloud_confirm, if (provider.openRouter) "OpenRouter" else "Soniox", provider.label))
+	if (stream.translate && !provider.nativeTranslation && speech.canAnalyze())
+		Text(stringResource(R.string.stream_translate_destination, speech.textDestination, speech.chatModel))
 	if (stream.summarize && speech.hasSavedConnection && speech.canHighlight())
 		Text(stringResource(R.string.meeting_highlights_disclose, speech.highlightDestination, speech.highlightModel))
 }

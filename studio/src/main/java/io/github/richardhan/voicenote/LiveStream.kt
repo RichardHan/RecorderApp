@@ -5,12 +5,17 @@ import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -23,120 +28,191 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.util.concurrent.TimeUnit
 
-internal const val STREAM_PROFILE = "soniox-stream"
-internal const val STREAM_MODEL = "stt-rt-v6"
-private const val STREAM_URL = "wss://stt-rt.soniox.com/transcribe-websocket"
+/**
+ * Where streaming captions go. Each one speaks its own socket protocol; [LiveStreamTokens] turns all of them into
+ * caption lines. [nativeTranslation] means the service translates in the same stream; the others use the text model.
+ */
+internal enum class StreamProvider(val label: String, val model: String, val nativeTranslation: Boolean, val sessionMinutes: Int) {
+	OpenRouterAssembly("AssemblyAI STT-3.7", "assemblyai/assemblyai-stt-3-7-realtime", false, 28),
+	OpenRouterAssemblyAgent("AssemblyAI STT-3.7 agent", "assemblyai/assemblyai-stt-3-7-realtime-agent", false, 28),
+	Soniox("Soniox", "stt-rt-v6", true, 290);
+	val openRouter get() = this != Soniox
+}
+
+/** The cloud-profile value that asks a recording to stream its captions. */
+internal const val STREAM_PROFILE = "live-stream"
 
 /** What one recording's streaming captions use, fixed when they are switched on. */
-internal data class StreamConfig(val key: String, val translate: Boolean, val terms: List<String>)
+internal data class StreamConfig(val provider: StreamProvider, val key: String, val translate: Boolean, val terms: List<String>)
 
-/** The user's own Soniox key and how streaming captions behave. Shared by the whole app so every screen sees changes. */
+/** How streaming captions behave, and the Soniox key if the user picks Soniox. Shared by the whole app. */
 internal class LiveStreamSettings(context: Context) {
 	private val vault = ConnectionVault(context.applicationContext, "studio-live-stream")
+	var enabled by mutableStateOf(true)
+	var provider by mutableStateOf(StreamProvider.OpenRouterAssembly)
 	var key by mutableStateOf("")
 	var translate by mutableStateOf(true)
 	var summarize by mutableStateOf(true)
-	var alwaysOn by mutableStateOf(true)
-	var saved by mutableStateOf(false)
-		private set
-	private var savedKey = ""
+	var alwaysOn by mutableStateOf(false)
+	private var savedKey by mutableStateOf("")
 
 	init {
 		try {
 			vault.load()?.let {
+				enabled = it.optBoolean("enabled", true)
+				provider = StreamProvider.entries.firstOrNull { p -> p.name == it.optString("provider") } ?: StreamProvider.OpenRouterAssembly
 				key = it.optString("key")
 				translate = it.optBoolean("translate", true)
 				summarize = it.optBoolean("summarize", true)
-				alwaysOn = it.optBoolean("alwaysOn", true)
+				alwaysOn = it.optBoolean("alwaysOn", false)
 				savedKey = key
-				saved = key.isNotBlank()
 			}
 		} catch (_: Exception) {}
 	}
 
-	/** Streaming is usable once a key is saved; an edited but unsaved key does not count. */
-	val ready get() = saved && savedKey.isNotBlank()
-	val changed get() = key.trim() != savedKey
+	val keyChanged get() = key.trim() != savedKey
+
+	/** The key the chosen service uses: the saved OpenRouter key, or the user's own saved Soniox key. */
+	fun keyFor(speech: SpeechConnection): String? =
+		if (provider.openRouter) speech.openRouterKey() else savedKey.takeIf(String::isNotBlank)
+
+	fun ready(speech: SpeechConnection) = enabled && keyFor(speech) != null
 
 	fun save() {
-		val trimmed = key.trim()
-		require(trimmed.isNotEmpty())
-		vault.save(JSONObject().put("key", trimmed).put("translate", translate).put("summarize", summarize).put("alwaysOn", alwaysOn))
-		key = trimmed; savedKey = trimmed; saved = true
+		key = key.trim()
+		vault.save(JSONObject().put("enabled", enabled).put("provider", provider.name).put("key", key).put("translate", translate)
+			.put("summarize", summarize).put("alwaysOn", alwaysOn))
+		savedKey = key
 	}
 
-	fun forget() {
-		vault.remove()
-		key = ""; savedKey = ""; saved = false
-	}
+	fun forgetKey() { key = ""; save() }
 
-	fun config(speech: SpeechConnection? = null): StreamConfig? {
-		if (!ready) return null
-		val terms = listOfNotNull(speech?.vocabulary, speech?.people).flatMap { it.split('\n', ',', '，', '、') }
-			.map(String::trim).filter { it.isNotEmpty() && it.length <= 60 }.distinct().take(100)
-		return StreamConfig(savedKey, translate, terms)
+	fun config(speech: SpeechConnection): StreamConfig? {
+		if (!enabled) return null
+		val secret = keyFor(speech) ?: return null
+		val terms = listOf(speech.vocabulary, speech.people).flatMap { it.split('\n', ',', '，', '、') }
+			.map(String::trim).filter { it.isNotEmpty() && it.length <= 50 }.distinct().take(100)
+		return StreamConfig(provider, secret, translate, terms)
 	}
 }
 
-/** The first message on the socket: model, raw 16 kHz mono PCM, English first, optional translation into Chinese. */
+/** The first message on a Soniox socket: model, raw 16 kHz mono PCM, English first, optional translation into Chinese. */
 internal fun streamStartRequest(config: StreamConfig): JSONObject {
 	val context = JSONObject().put("text", "A work meeting held in English. Speakers may have Indian or other accents.")
 	if (config.terms.isNotEmpty()) context.put("terms", JSONArray(config.terms))
-	val start = JSONObject().put("model", STREAM_MODEL).put("audio_format", "pcm_s16le").put("sample_rate", 16000).put("num_channels", 1)
+	val start = JSONObject().put("model", config.provider.model).put("audio_format", "pcm_s16le").put("sample_rate", 16000).put("num_channels", 1)
 		.put("language_hints", JSONArray(listOf("en", "zh"))).put("enable_endpoint_detection", true).put("context", context)
 	if (config.translate) start.put("translation", JSONObject().put("type", "one_way").put("target_language", "zh"))
 	return start
 }
 
+/** The OpenRouter realtime address for an AssemblyAI model; options go in the query, audio is raw 16 kHz PCM. */
+internal fun openRouterStreamUrl(provider: StreamProvider): String =
+	"https://openrouter.ai/api/alpha/realtime".toHttpUrl().newBuilder().addQueryParameter("model", provider.model)
+		.addQueryParameter("sample_rate", "16000").addQueryParameter("encoding", "pcm_s16le").build().toString()
+		.replaceFirst("https://", "wss://")
+
+internal const val TRANSLATE_CAPTION = "You translate live meeting captions from English into Traditional Chinese as used in Taiwan. " +
+	"Translate only the line after \"Caption:\"; earlier lines are context. Keep names, products and technical terms in English. " +
+	"If the caption is already Chinese, return it unchanged. Reply with the translation only."
+
+/** The text sent with [TRANSLATE_CAPTION]: the previous line for context, then the caption. */
+internal fun captionToTranslate(line: String, previous: String) =
+	(if (previous.isBlank()) "" else "Previous: $previous\n") + "Caption: $line"
+
 private val streamClient by lazy {
 	OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).pingInterval(20, TimeUnit.SECONDS).build()
 }
 
-/** One Soniox socket. Replies arrive on [events]; a failure or the end of the stream closes the channel. */
-private class StreamSocket(config: StreamConfig) {
-	val events = Channel<JSONObject>(Channel.UNLIMITED)
+/** A streaming reply in one shape for every service. */
+internal sealed interface StreamEvent {
+	/** Soniox tokens, final and not. */
+	class Tokens(val tokens: JSONArray) : StreamEvent
+	/** The current text of one turn; [final] once the service has ended it. */
+	class Turn(val order: Int, val text: String, val final: Boolean, val startMs: Long, val endMs: Long) : StreamEvent
+}
+
+/** One socket. Replies arrive on [events]; a failure or the end of the stream sets [closed]. */
+private abstract class StreamSocket(url: String, key: String) : WebSocketListener() {
+	val events = Channel<StreamEvent>(Channel.UNLIMITED)
 	@Volatile var failed = false
 		private set
-	/** True once the service has ended the stream, cleanly or not. */
 	@Volatile var closed = false
 		private set
-	private val socket: WebSocket = streamClient.newWebSocket(
-		Request.Builder().url(STREAM_URL).header("Authorization", "Bearer ${config.key}").build(),
-		object : WebSocketListener() {
-			override fun onMessage(webSocket: WebSocket, text: String) {
-				val reply = try { JSONObject(text) } catch (_: Exception) { return }
-				if (reply.has("error_code")) { failed = true; closed = true; events.close(); webSocket.cancel(); return }
-				events.trySend(reply)
-				if (reply.optBoolean("finished")) { closed = true; events.close() }
-			}
-			override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { failed = true; closed = true; events.close() }
-			override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { closed = true; events.close() }
-			override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { webSocket.close(1000, null) }
-		})
+	/** False until the service is ready for audio. */
+	@Volatile protected var accepting = true
+	protected val socket: WebSocket = streamClient.newWebSocket(Request.Builder().url(url).header("Authorization", "Bearer $key").build(), this)
 
-	init { socket.send(streamStartRequest(config).toString()) }
-
-	fun audio(bytes: ByteArray, count: Int) = socket.send(bytes.toByteString(0, count))
-	fun keepAlive() = socket.send("{\"type\":\"keepalive\"}")
-	/** An empty text frame asks the service to finish the remaining audio and end the stream. */
-	fun end() = socket.send("")
+	protected abstract fun read(reply: JSONObject)
+	abstract fun end()
+	open fun keepAlive() {}
+	fun audio(bytes: ByteArray, count: Int) = accepting && socket.send(bytes.toByteString(0, count))
 	fun cancel() = socket.cancel()
+	protected fun fail() { failed = true; closed = true; events.close(); socket.cancel() }
+	protected fun finished() { closed = true; events.close() }
+
+	override fun onMessage(webSocket: WebSocket, text: String) {
+		val reply = try { JSONObject(text) } catch (_: Exception) { return }
+		try { read(reply) } catch (_: Exception) { fail() }
+	}
+	override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { failed = true; closed = true; events.close() }
+	override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { webSocket.close(1000, null) }
+	override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { closed = true; events.close() }
 }
+
+private class SonioxSocket(config: StreamConfig) : StreamSocket("wss://stt-rt.soniox.com/transcribe-websocket", config.key) {
+	init { socket.send(streamStartRequest(config).toString()) }
+	override fun read(reply: JSONObject) {
+		if (reply.has("error_code")) { fail(); return }
+		reply.optJSONArray("tokens")?.let { events.trySend(StreamEvent.Tokens(it)) }
+		if (reply.optBoolean("finished")) finished()
+	}
+	override fun keepAlive() { socket.send("{\"type\":\"keepalive\"}") }
+	/** An empty text frame asks Soniox to finish the remaining audio and end the stream. */
+	override fun end() { socket.send("") }
+}
+
+/** AssemblyAI Streaming v3 through OpenRouter: wait for Begin, send raw audio, read Turn messages, end with Terminate. */
+private class AssemblySocket(config: StreamConfig) : StreamSocket(openRouterStreamUrl(config.provider), config.key) {
+	init { accepting = false }
+	override fun read(reply: JSONObject) {
+		when (reply.optString("type")) {
+			"Begin" -> accepting = true
+			"Turn" -> {
+				val words = reply.optJSONArray("words")
+				val first = words?.optJSONObject(0)
+				val last = words?.optJSONObject(words.length() - 1)
+				events.trySend(StreamEvent.Turn(reply.optInt("turn_order"), reply.optString("transcript"), reply.optBoolean("end_of_turn"),
+					first?.optLong("start") ?: 0L, last?.optLong("end") ?: 0L))
+			}
+			"Termination" -> finished()
+			"Error", "error" -> fail()
+			else -> if (reply.has("error")) fail()
+		}
+	}
+	override fun end() { socket.send("{\"type\":\"Terminate\"}") }
+}
+
+private fun openSocket(config: StreamConfig): StreamSocket =
+	if (config.provider == StreamProvider.Soniox) SonioxSocket(config) else AssemblySocket(config)
 
 /** What the streaming reader reports to the screen; called on the reader's coroutine. */
 internal interface StreamListener {
 	suspend fun lines(lines: List<LiveStreamTokens.Line>)
+	suspend fun revised(text: String)
 	suspend fun translations(texts: List<String>)
-	suspend fun partial(text: String, translation: String, waiting: Int)
+	suspend fun partial(text: String, translation: String)
 	suspend fun failure()
 }
 
 /**
- * Streams the capture to Soniox while streaming captions are on, in 100 ms slices as the audio arrives, and saves
- * the English lines as the recording's transcript at the end. A dropped connection reconnects from where it stopped.
+ * Streams the capture in 100 ms slices as the audio arrives while streaming captions are on, and saves the English
+ * lines as the recording's transcript at the end. A dropped connection reconnects from where it stopped, and long
+ * recordings move to a fresh connection before the service's session limit. Without native translation, each new
+ * line goes to [translate] in order, with the line before it for context.
  */
 internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, listener: StreamListener,
-	beforeSave: suspend () -> Unit) = coroutineScope {
+	translate: (suspend (String, String) -> String)?, beforeSave: suspend () -> Unit) = coroutineScope {
 	input.use {
 		val saved = mutableListOf<LiveStreamTokens.Line>()
 		var active: LiveCapture.Input? = null
@@ -144,61 +220,93 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 		var tokens = LiveStreamTokens()
 		var offset = 0L
 		var lastSent = 0L
+		var connectedAt = 0L
 		var failures = 0
 		var retryAt = 0L
+		var label = ""
+		var textTranslation = false
 		val startedAt = SystemClock.elapsedRealtime()
 		val buffer = ByteArray(3200)
-
-		suspend fun deliver(update: LiveStreamTokens.Update, current: LiveStreamTokens) {
-			if (update.lines.isNotEmpty()) { saved += update.lines; listener.lines(update.lines) }
-			if (update.translations.isNotEmpty()) listener.translations(update.translations.map(TaiwanTraditional::convert))
-			listener.partial(current.partial, TaiwanTraditional.convert(current.partialTranslation), current.waiting)
-		}
-		suspend fun drain(open: StreamSocket) {
-			while (true) {
-				val reply = open.events.tryReceive().getOrNull() ?: break
-				reply.optJSONArray("tokens")?.let { deliver(tokens.accept(it), tokens) }
+		val toTranslate = Channel<String>(Channel.UNLIMITED)
+		val translator = translate?.let { send ->
+			launch(Dispatchers.IO) {
+				var previous = ""
+				for (line in toTranslate) {
+					val text = try {
+						TaiwanTraditional.convert(send(line, previous).trim())
+					} catch (e: CancellationException) { throw e } catch (_: Exception) { "" }
+					previous = line
+					listener.translations(listOf(text))
+				}
 			}
+		}
+
+		suspend fun deliver(update: LiveStreamTokens.Update, current: LiveStreamTokens, native: Boolean) {
+			if (update.lines.isNotEmpty()) {
+				saved += update.lines
+				listener.lines(update.lines)
+				if (textTranslation && translator != null) for (line in update.lines) toTranslate.trySend(line.text)
+			}
+			update.revised?.let { text ->
+				if (saved.isNotEmpty()) saved[saved.lastIndex] = saved.last().copy(text = text)
+				listener.revised(text)
+			}
+			if (native && update.translations.isNotEmpty()) listener.translations(update.translations.map(TaiwanTraditional::convert))
+			listener.partial(current.partial, if (native) TaiwanTraditional.convert(current.partialTranslation) else "")
+		}
+		suspend fun handle(event: StreamEvent, native: Boolean) {
+			when (event) {
+				is StreamEvent.Tokens -> deliver(tokens.accept(event.tokens), tokens, native)
+				is StreamEvent.Turn -> deliver(tokens.turn(event.order, event.text, event.final, event.startMs, event.endMs), tokens, native)
+			}
+		}
+		suspend fun drain(open: StreamSocket, native: Boolean) {
+			while (true) handle(open.events.tryReceive().getOrNull() ?: break, native)
 		}
 		/** Lets the service finish what it has, then turns whatever is left into lines. */
-		suspend fun finishSocket(open: StreamSocket) {
+		suspend fun finishSocket(open: StreamSocket, native: Boolean) {
 			open.end()
-			withTimeoutOrNull(8000) {
-				for (reply in open.events) reply.optJSONArray("tokens")?.let { deliver(tokens.accept(it), tokens) }
-			}
+			withTimeoutOrNull(8000) { for (event in open.events) handle(event, native) }
 			open.cancel()
-			deliver(tokens.finish(), tokens)
+			deliver(tokens.finish(), tokens, native)
 		}
 		fun connect(config: StreamConfig, from: Long) {
 			offset = from
 			tokens = LiveStreamTokens(from / 32000.0)
-			socket = StreamSocket(config)
+			socket = openSocket(config)
+			label = "${config.provider.label} · live"
 			lastSent = SystemClock.elapsedRealtime()
+			connectedAt = lastSent
 		}
+		fun nativeFor(config: StreamConfig?) = config != null && config.provider.nativeTranslation && config.translate
 
 		try {
 			while (true) {
 				currentCoroutineContext().ensureActive()
 				val finished = captureFinished
 				val enabled = streamInput
+				val config = enabled?.stream
+				val native = nativeFor(config)
+				textTranslation = config != null && config.translate && !config.provider.nativeTranslation
 				if (enabled !== active) {
-					socket?.let { finishSocket(it) }
+					val previous = active?.stream
+					socket?.let { finishSocket(it, nativeFor(previous)) }
 					socket = null
 					active = enabled
 					failures = 0
-					if (enabled != null) connect(requireNotNull(enabled.stream), enabled.startByte)
+					if (enabled != null && config != null) connect(config, enabled.startByte)
 				}
 				val open = socket
 				if (open == null) {
-					if (enabled != null && SystemClock.elapsedRealtime() >= retryAt) connect(requireNotNull(enabled.stream), offset)
+					if (config != null && SystemClock.elapsedRealtime() >= retryAt) connect(config, offset)
 					else if (finished) break
 					else delay(160)
 					continue
 				}
-				drain(open)
+				drain(open, native)
 				if (open.closed) {
 					open.cancel()
-					deliver(tokens.finish(), tokens)
+					deliver(tokens.finish(), tokens, native)
 					socket = null
 					listener.failure()
 					// Wait longer after each failure so a wrong key or an outage does not hammer the service.
@@ -207,9 +315,16 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 					if (finished) break
 					continue
 				}
+				if (config != null && tokens.partial.isEmpty() &&
+					SystemClock.elapsedRealtime() - connectedAt > config.provider.sessionMinutes * 60_000L) {
+					// Before the service's session limit: finish this connection and carry on in a new one.
+					finishSocket(open, native)
+					connect(config, offset)
+					continue
+				}
 				val remaining = capturedBytes - offset
 				if (remaining <= 0) {
-					if (finished) { finishSocket(open); socket = null; break }
+					if (finished) { finishSocket(open, native); socket = null; break }
 					if (SystemClock.elapsedRealtime() - lastSent > 8000) { open.keepAlive(); lastSent = SystemClock.elapsedRealtime() }
 					delay(80)
 					continue
@@ -217,19 +332,24 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 				val count = minOf(remaining, buffer.size.toLong()).toInt()
 				input.seek(44 + offset)
 				input.readFully(buffer, 0, count)
-				if (!open.audio(buffer, count)) continue
+				if (!open.audio(buffer, count)) { delay(50); continue }
 				offset += count
 				lastSent = SystemClock.elapsedRealtime()
 				if (count == buffer.size) failures = 0
 				if (remaining <= buffer.size) delay(80)
 			}
+			toTranslate.close()
+			withTimeoutOrNull(30_000) { translator?.join() }
+			translator?.cancel()
 			if (published.await() && saved.isNotEmpty()) {
 				beforeSave()
 				val segments = JSONArray()
 				for (line in saved) segments.put(JSONObject().put("start", line.start).put("end", line.end).put("text", line.text))
-				saveTranscription(target, saved.joinToString("\n") { it.text },
-					TranscriptionReceipt("Soniox $STREAM_MODEL · live", SystemClock.elapsedRealtime() - startedAt, null, provider = "soniox.com"), segments)
+				withContext(Dispatchers.IO) {
+					saveTranscription(target, saved.joinToString("\n") { it.text },
+						TranscriptionReceipt(label, SystemClock.elapsedRealtime() - startedAt, null), segments)
+				}
 			}
-		} finally { socket?.cancel() }
+		} finally { socket?.cancel(); translator?.cancel() }
 	}
 }

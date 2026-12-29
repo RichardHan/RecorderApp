@@ -227,6 +227,12 @@ class RecordingLibrary(internal val app: Application) {
 		}
 	}
 
+	/** Translates streamed lines with the user's text model, when one is set up; null leaves lines in English. */
+	private fun captionTranslator(): (suspend (String, String) -> String)? {
+		val connection = SpeechConnection(app).takeIf { it.canAnalyze() } ?: return null
+		return { line, previous -> withContext(Dispatchers.IO) { connection.textCompletion(captionToTranslate(line, previous), TRANSLATE_CAPTION) } }
+	}
+
 	private fun streamListener(live: LiveCapture, target: File) = object : StreamListener {
 		override suspend fun lines(lines: List<LiveStreamTokens.Line>) {
 			withContext(Dispatchers.Main) {
@@ -244,7 +250,12 @@ class RecordingLibrary(internal val app: Application) {
 				}
 			}
 		}
-		override suspend fun partial(text: String, translation: String, waiting: Int) {
+		override suspend fun revised(text: String) {
+			withContext(Dispatchers.Main) {
+				if (liveCapture === live && cloudLines.isNotEmpty()) { cloudLines[cloudLines.lastIndex] = text; liveText = text }
+			}
+		}
+		override suspend fun partial(text: String, translation: String) {
 			withContext(Dispatchers.Main) {
 				if (liveCapture === live) { streamText = text; streamTranslation = translation }
 			}
@@ -529,7 +540,7 @@ class RecordingLibrary(internal val app: Application) {
 								finally { if (!remote) localSaved.complete(Unit) }
 							} } + launch(Dispatchers.IO) {
 								try {
-									live.stream(live.reader(), target, streamListener(live, target)) { localSaved.await() }
+									live.stream(live.reader(), target, streamListener(live, target), captionTranslator()) { localSaved.await() }
 								} catch (e: CancellationException) { throw e }
 								catch (_: Exception) { withContext(Dispatchers.Main) { if (liveCapture === live) message = R.string.failed } }
 							}).joinAll()
