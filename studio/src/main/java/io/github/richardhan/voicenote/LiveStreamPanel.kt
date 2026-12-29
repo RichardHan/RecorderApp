@@ -47,7 +47,7 @@ internal fun LiveStreamPanel(speech: SpeechConnection) {
 					var reveal by remember { mutableStateOf(false) }
 					OutlinedTextField(stream.key, { stream.key = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
 						visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
-						label = { Text(stringResource(R.string.stream_key, if (stream.provider == StreamProvider.OpenAi) "OpenAI" else "Soniox")) })
+						label = { Text(stringResource(R.string.stream_key, when (stream.provider) { StreamProvider.OpenAi -> "OpenAI"; StreamProvider.Gemini -> "Gemini"; else -> "Soniox" })) })
 					StudioToggle(label = stringResource(R.string.ai_show_key), checked = reveal, onCheckedChange = { reveal = it })
 					Button(enabled = stream.key.isNotBlank() && stream.keyChanged, onClick = { keep() }) { Text(stringResource(R.string.stream_save)) }
 					if (stream.key.isNotBlank() && !stream.keyChanged) Text(stringResource(R.string.stream_saved), color = MaterialTheme.colorScheme.primary)

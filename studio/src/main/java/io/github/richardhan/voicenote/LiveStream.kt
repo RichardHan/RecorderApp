@@ -38,6 +38,7 @@ internal enum class StreamProvider(val label: String, val model: String, val nat
 	OpenRouterScribe("ElevenLabs Scribe v3", "elevenlabs/scribe-v3-live", false, 28),
 	OpenRouterAssembly("AssemblyAI STT-3.7", "assemblyai/assemblyai-stt-3-7-realtime", false, 28),
 	OpenRouterAssemblyAgent("AssemblyAI STT-3.7 agent", "assemblyai/assemblyai-stt-3-7-realtime-agent", false, 28),
+	Gemini("Gemini Live", "gemini-3.5-transcribe-live", false, 9),
 	Soniox("Soniox", "stt-rt-v6", true, 290);
 	val openRouter get() = this == OpenRouterScribe || this == OpenRouterAssembly || this == OpenRouterAssemblyAgent
 	/** Services that need their own key, typed in the live captions settings. */
@@ -167,7 +168,8 @@ internal sealed interface StreamEvent {
 }
 
 /** One socket. Replies arrive on [events]; a failure or the end of the stream sets [closed]. */
-internal abstract class StreamSocket(url: String, key: String) : WebSocketListener() {
+internal abstract class StreamSocket(request: Request) : WebSocketListener() {
+	constructor(url: String, key: String) : this(Request.Builder().url(url).header("Authorization", "Bearer $key").build())
 	val events = Channel<StreamEvent>(Channel.UNLIMITED)
 	@Volatile var failed = false
 		private set
@@ -175,7 +177,7 @@ internal abstract class StreamSocket(url: String, key: String) : WebSocketListen
 		private set
 	/** False until the service is ready for audio. */
 	@Volatile protected var accepting = true
-	protected val socket: WebSocket = streamClient.newWebSocket(Request.Builder().url(url).header("Authorization", "Bearer $key").build(), this)
+	protected val socket: WebSocket = streamClient.newWebSocket(request, this)
 
 	protected abstract fun read(reply: JSONObject)
 	abstract fun end()
@@ -284,10 +286,66 @@ private class ScribeSocket(config: StreamConfig) : StreamSocket(openRouterStream
 	}
 }
 
+/** The setup message for a Gemini Live transcription-only session: text out, transcripts of the input, the user's terms. */
+internal fun geminiSetup(config: StreamConfig): JSONObject {
+	val transcription = JSONObject().put("languageCodes", JSONArray())
+	if (config.terms.isNotEmpty()) transcription.put("customVocabulary", JSONArray(config.terms))
+	return JSONObject().put("setup", JSONObject().put("model", "models/${config.provider.model}")
+		.put("generationConfig", JSONObject().put("responseModalities", JSONArray(listOf("TEXT"))))
+		.put("inputAudioTranscription", transcription))
+}
+
+/**
+ * Gemini Live transcription: base64 16 kHz PCM in realtimeInput messages; interim text while people speak, and
+ * the final text of each utterance when they pause. The key goes in the address, as Google documents for sockets.
+ */
+private class GeminiSocket(config: StreamConfig) : StreamSocket(Request.Builder().url(
+	"https://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent".toHttpUrl()
+		.newBuilder().addQueryParameter("key", config.key).build()).build()) {
+	private var segment = 0
+	private var partial = ""
+	@Volatile private var sentMs = 0L
+	private var startMs = -1L
+	init { accepting = false; socket.send(geminiSetup(config).toString()) }
+
+	override fun read(reply: JSONObject) {
+		if (reply.has("setupComplete")) { accepting = true; return }
+		if (reply.has("error")) { fail(); return }
+		val content = reply.optJSONObject("serverContent") ?: return
+		content.optJSONObject("interimInputTranscription")?.optString("text")?.takeIf(String::isNotBlank)?.let {
+			partial = it
+			if (startMs < 0) startMs = sentMs
+			events.trySend(StreamEvent.Turn(segment, partial, false, startMs, sentMs))
+		}
+		content.optJSONObject("inputTranscription")?.optString("text")?.takeIf(String::isNotBlank)?.let {
+			events.trySend(StreamEvent.Turn(segment, it, true, maxOf(startMs, 0L), sentMs))
+			segment++; partial = ""; startMs = -1L
+		}
+	}
+
+	override fun send(bytes: ByteArray, count: Int): Boolean {
+		val audio = JSONObject().put("data", android.util.Base64.encodeToString(bytes, 0, count, android.util.Base64.NO_WRAP)).put("mimeType", "audio/pcm;rate=16000")
+		if (!socket.send(JSONObject().put("realtimeInput", JSONObject().put("audio", audio)).toString())) return false
+		sentMs += count / 32
+		return true
+	}
+
+	override fun end() {
+		socket.send("{\"realtimeInput\":{\"audioStreamEnd\":true}}")
+		if (partial.isBlank()) finished()
+	}
+
+	override fun drop() {
+		if (partial.isNotBlank()) events.trySend(StreamEvent.Turn(segment, partial, true, maxOf(startMs, 0L), sentMs))
+		partial = ""
+	}
+}
+
 private fun openSocket(config: StreamConfig): StreamSocket = when (config.provider) {
 	StreamProvider.Soniox -> SonioxSocket(config)
 	StreamProvider.OpenAi -> OpenAiSocket(config)
 	StreamProvider.OpenRouterScribe -> ScribeSocket(config)
+	StreamProvider.Gemini -> GeminiSocket(config)
 	else -> AssemblySocket(config)
 }
 
@@ -412,8 +470,10 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 					if (finished) break
 					continue
 				}
-				if (config != null && tokens.partial.isEmpty() &&
-					SystemClock.elapsedRealtime() - connectedAt > config.provider.sessionMinutes * 60_000L) {
+				val age = SystemClock.elapsedRealtime() - connectedAt
+				val limit = config?.provider?.sessionMinutes?.times(60_000L) ?: Long.MAX_VALUE
+				// Switch between sentences when possible, and anyway shortly before the service would cut the session.
+				if (config != null && (age > limit && tokens.partial.isEmpty() || age > limit + 40_000L)) {
 					// Before the service's session limit: finish this connection and carry on in a new one.
 					finishSocket(open, native)
 					connect(config, offset)

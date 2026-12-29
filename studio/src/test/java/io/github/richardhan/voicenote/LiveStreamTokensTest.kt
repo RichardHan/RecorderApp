@@ -102,6 +102,13 @@ class LiveStreamTokensTest {
 		assertTrue(url.contains("commit_strategy=vad"))
 	}
 
+	@Test fun geminiSetupAsksForInputTranscriptsOnly() {
+		val setup = geminiSetup(StreamConfig(StreamProvider.Gemini, "k", true, listOf("Kubernetes"))).getJSONObject("setup")
+		assertEquals("models/gemini-3.5-transcribe-live", setup.getString("model"))
+		assertEquals("TEXT", setup.getJSONObject("generationConfig").getJSONArray("responseModalities").getString(0))
+		assertEquals("Kubernetes", setup.getJSONObject("inputAudioTranscription").getJSONArray("customVocabulary").getString(0))
+	}
+
 	@Test fun translationRequestKeepsThePreviousLineAsContext() {
 		assertEquals("Caption: Hello", captionToTranslate("Hello", ""))
 		assertEquals("Previous: Hi\nCaption: Hello", captionToTranslate("Hello", "Hi"))
