@@ -9,7 +9,7 @@ class OpenAiStreamTest {
 		val resample = Resample16To24()
 		var total = 0
 		repeat(10) { total += resample.convert(ShortArray(1600) { 1000 }).size }
-		assertEquals(24000, total.toDouble(), 3.0)
+		assertEquals(24000.0, total.toDouble(), 3.0)
 	}
 
 	@Test fun resamplingInterpolatesBetweenSamples() {
