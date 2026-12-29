@@ -146,8 +146,13 @@ private fun LiveModeBar(library: RecordingLibrary, elapsed: Long, paused: Boolea
 	Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 		Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(12.dp)).background(coverBrush()).padding(horizontal = 8.dp),
 			contentAlignment = Alignment.Center) { LiveWaveform(library, coverInk()) }
-		Text(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
-			style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace), maxLines = 1)
+		Column(horizontalAlignment = Alignment.End) {
+			Text(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
+				style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace), maxLines = 1)
+			// A running estimate, so the cost is never a surprise.
+			if (library.liveCostUsd > 0) Text(stringResource(R.string.cost_running, estimateText(library.liveCostUsd)),
+				style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+		}
 		FilledTonalButton(onClick = { context.controlCapture(if (paused) CaptureAction.RESUME else CaptureAction.PAUSE) },
 			contentPadding = PaddingValues(horizontal = 12.dp)) {
 			Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording), maxLines = 1)

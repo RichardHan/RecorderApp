@@ -356,6 +356,8 @@ internal interface StreamListener {
 	suspend fun translations(texts: List<String>)
 	suspend fun partial(text: String, translation: String)
 	suspend fun failure()
+	/** The estimated transcription cost of this recording so far, in US dollars. */
+	suspend fun transcriptionCost(usd: Double)
 }
 
 /**
@@ -365,7 +367,7 @@ internal interface StreamListener {
  * line goes to [translate] in order, with the line before it for context.
  */
 internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, listener: StreamListener,
-	translate: (suspend (String, String) -> String)?, beforeSave: suspend () -> Unit) = coroutineScope {
+	translate: (suspend (String, String) -> String)?, estimate: () -> String?, beforeSave: suspend () -> Unit) = coroutineScope {
 	input.use {
 		val saved = mutableListOf<LiveStreamTokens.Line>()
 		var active: LiveCapture.Input? = null
@@ -378,6 +380,17 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 		var retryAt = 0L
 		var label = ""
 		var textTranslation = false
+		// Estimated transcription cost: closed connections, plus the open one by time connected or audio sent.
+		var billedUsd = 0.0
+		var billing: StreamProvider? = null
+		var connectionBytes = 0L
+		var lastReport = 0L
+		fun openUsd(): Double {
+			val provider = billing ?: return 0.0
+			val minutes = if (LivePrices.billedByConnection(provider)) (SystemClock.elapsedRealtime() - connectedAt) / 60_000.0 else connectionBytes / 32000.0 / 60.0
+			return minutes * LivePrices.perMinute(provider)
+		}
+		fun closeBilling() { billedUsd += openUsd(); billing = null; connectionBytes = 0L }
 		val startedAt = SystemClock.elapsedRealtime()
 		val buffer = ByteArray(3200)
 		val toTranslate = Channel<String>(Channel.UNLIMITED)
@@ -423,12 +436,15 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 			open.drop()
 			drain(open, native)
 			open.cancel()
+			closeBilling()
 			deliver(tokens.finish(), tokens, native)
 		}
 		fun connect(config: StreamConfig, from: Long) {
 			offset = from
 			tokens = LiveStreamTokens(from / 32000.0)
 			socket = openSocket(config)
+			billing = config.provider
+			connectionBytes = 0L
 			label = "${config.provider.label} · live"
 			lastSent = SystemClock.elapsedRealtime()
 			connectedAt = lastSent
@@ -461,6 +477,7 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 				drain(open, native)
 				if (open.closed) {
 					open.cancel()
+					closeBilling()
 					deliver(tokens.finish(), tokens, native)
 					socket = null
 					listener.failure()
@@ -491,6 +508,8 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 				input.readFully(buffer, 0, count)
 				if (!open.audio(buffer, count)) { delay(50); continue }
 				offset += count
+				connectionBytes += count
+				if (SystemClock.elapsedRealtime() - lastReport > 3000) { lastReport = SystemClock.elapsedRealtime(); listener.transcriptionCost(billedUsd + openUsd()) }
 				lastSent = SystemClock.elapsedRealtime()
 				if (count == buffer.size) failures = 0
 				if (remaining <= buffer.size) delay(80)
@@ -498,13 +517,14 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 			toTranslate.close()
 			withTimeoutOrNull(30_000) { translator?.join() }
 			translator?.cancel()
+			listener.transcriptionCost(billedUsd)
 			if (published.await() && saved.isNotEmpty()) {
 				beforeSave()
 				val segments = JSONArray()
 				for (line in saved) segments.put(JSONObject().put("start", line.start).put("end", line.end).put("text", line.text))
 				withContext(Dispatchers.IO) {
 					saveTranscription(target, saved.joinToString("\n") { it.text },
-						TranscriptionReceipt(label, SystemClock.elapsedRealtime() - startedAt, null), segments)
+						TranscriptionReceipt(label, SystemClock.elapsedRealtime() - startedAt, null, estimateUsd = estimate()), segments)
 				}
 			}
 		} finally { socket?.cancel(); translator?.cancel() }

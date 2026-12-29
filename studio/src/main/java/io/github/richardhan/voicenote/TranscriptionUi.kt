@@ -187,7 +187,8 @@ internal fun TranscriptionRow(file: File, recordedAt: String, speech: SpeechConn
 				dismissButton = { TextButton(onClick = { edit = false }) { Text(stringResource(R.string.cancel)) } })
 		}
 		saved.receipt?.let { receipt ->
-			// Receipt details are small secondary notes under Edit, not headings.
+			// Receipt details are small secondary notes under Edit, not headings; the cost estimate reads first.
+			receipt.estimateUsd?.let { Text(stringResource(R.string.cost_estimate, it), style = MaterialTheme.typography.bodyMedium) }
 			StatusNote(stringResource(R.string.receipt_model, receipt.model))
 			if (receipt.unusual.isNotBlank()) StatusNote(stringResource(R.string.ai_unusual, receipt.unusual))
 			if (receipt.settings.isNotBlank()) StatusNote(receipt.settings)

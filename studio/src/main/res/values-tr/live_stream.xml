@@ -26,4 +26,6 @@
 	<string name="stream_chip_summary">Önemli noktalar</string>
 	<string name="highlights_show">Göster</string>
 	<string name="highlights_hide">Gizle</string>
+	<string name="cost_estimate">Bu sefer yaklaşık US$%1$s (tahmini)</string>
+	<string name="cost_running">~US$%1$s</string>
 </resources>
