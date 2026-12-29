@@ -8,7 +8,7 @@
 	<string name="stream_service">Hizmet</string>
 	<string name="stream_openrouter_key">Kayıtlı OpenRouter anahtarınızı kullanır</string>
 	<string name="stream_needs_openrouter">Önce yazıya dökme ayarlarında bir OpenRouter anahtarı kaydedin</string>
-	<string name="stream_key">Soniox anahtarı</string>
+	<string name="stream_key">%1$s anahtarı</string>
 	<string name="stream_translate">Çince çeviri ekle</string>
 	<string name="stream_translate_hint">Özet modelinizle çevrilir</string>
 	<string name="stream_translate_destination">Çeviriler %1$s (%2$s) hedefine gider.</string>
@@ -20,4 +20,6 @@
 	<string name="stream_remove">Anahtarı kaldır</string>
 	<string name="stream_hint">Konuşulurken İngilizce, çeviriyle</string>
 	<string name="stream_reconnecting">Canlı altyazının bağlantısı koptu. Yeniden deneniyor.</string>
+	<string name="stream_text_openai">Çeviri ve özet için de OpenAI kullan</string>
+	<string name="stream_text_model">OpenAI metin modeli</string>
 </resources>

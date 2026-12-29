@@ -52,9 +52,16 @@ internal fun LiveCaptionSwitches(library: RecordingLibrary, speech: SpeechConnec
 @Composable
 internal fun StreamConsent(stream: LiveStreamSettings, speech: SpeechConnection) {
 	val provider = stream.provider
-	Text(stringResource(R.string.live_cloud_confirm, if (provider.openRouter) "OpenRouter" else "Soniox", provider.label))
-	if (stream.translate && !provider.nativeTranslation && speech.canAnalyze())
-		Text(stringResource(R.string.stream_translate_destination, speech.textDestination, speech.chatModel))
-	if (stream.summarize && speech.hasSavedConnection && speech.canHighlight())
-		Text(stringResource(R.string.meeting_highlights_disclose, speech.highlightDestination, speech.highlightModel))
+	val service = when { provider.openRouter -> "OpenRouter"; provider == StreamProvider.OpenAi -> "OpenAI"; else -> "Soniox" }
+	Text(stringResource(R.string.live_cloud_confirm, service, provider.label))
+	val openAi = stream.openAiText()
+	if (stream.translate && !provider.nativeTranslation) {
+		if (openAi != null) Text(stringResource(R.string.stream_translate_destination, "OpenAI", openAi.model))
+		else if (speech.canAnalyze()) Text(stringResource(R.string.stream_translate_destination, speech.textDestination, speech.chatModel))
+	}
+	if (stream.summarize) {
+		if (openAi != null) Text(stringResource(R.string.meeting_highlights_disclose, "OpenAI", openAi.model))
+		else if (speech.hasSavedConnection && speech.canHighlight())
+			Text(stringResource(R.string.meeting_highlights_disclose, speech.highlightDestination, speech.highlightModel))
+	}
 }

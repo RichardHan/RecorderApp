@@ -8,7 +8,7 @@
 	<string name="stream_service">サービス</string>
 	<string name="stream_openrouter_key">保存済みの OpenRouter キーを使います</string>
 	<string name="stream_needs_openrouter">先に文字起こし設定で OpenRouter キーを保存してください</string>
-	<string name="stream_key">Soniox キー</string>
+	<string name="stream_key">%1$s キー</string>
 	<string name="stream_translate">中国語訳を付ける</string>
 	<string name="stream_translate_hint">設定した要約モデルで翻訳します</string>
 	<string name="stream_translate_destination">翻訳は %1$s（%2$s）に送られます。</string>
@@ -20,4 +20,6 @@
 	<string name="stream_remove">キーを削除</string>
 	<string name="stream_hint">話すそばから英語と訳を表示</string>
 	<string name="stream_reconnecting">ライブ字幕の接続が切れました。再接続しています。</string>
+	<string name="stream_text_openai">翻訳と要約も OpenAI で行う</string>
+	<string name="stream_text_model">OpenAI テキストモデル</string>
 </resources>

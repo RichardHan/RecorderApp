@@ -8,7 +8,7 @@
 	<string name="stream_service">轉錄服務</string>
 	<string name="stream_openrouter_key">使用你已存的 OpenRouter 金鑰</string>
 	<string name="stream_needs_openrouter">請先在轉錄設定存好 OpenRouter 金鑰</string>
-	<string name="stream_key">Soniox 金鑰</string>
+	<string name="stream_key">%1$s 金鑰</string>
 	<string name="stream_translate">加上中文翻譯</string>
 	<string name="stream_translate_hint">用你設定的摘要模型翻譯</string>
 	<string name="stream_translate_destination">翻譯會送到 %1$s（%2$s）。</string>
@@ -20,4 +20,6 @@
 	<string name="stream_remove">移除金鑰</string>
 	<string name="stream_hint">邊講邊出英文，附翻譯</string>
 	<string name="stream_reconnecting">即時字幕斷線了，正在重新連線。</string>
+	<string name="stream_text_openai">翻譯和摘要也用 OpenAI</string>
+	<string name="stream_text_model">OpenAI 文字模型</string>
 </resources>
