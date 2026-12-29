@@ -55,7 +55,9 @@ internal fun LiveCaptionPanel(library: RecordingLibrary, modifier: Modifier = Mo
 private fun CaptionList(library: RecordingLibrary, modifier: Modifier, large: Boolean = false) {
 	val lines = captionLines(library)
 	val streamed = library.streaming && lines === library.cloudLines
-	val pending = if (streamed) library.streamText else if (library.supplementing) library.provisionalText else ""
+	// While the stream reconnects, the phone's own newest line stands in for the words in progress.
+	val pending = if (streamed) library.streamText.ifBlank { if (library.streamDown) library.fallbackText else "" }
+		else if (library.supplementing) library.provisionalText else ""
 	// The translation in progress belongs to the oldest line without one, or to the words not yet in a line.
 	val translating = if (streamed && library.translateLive) library.streamTranslation else ""
 	val translatingIndex = if (streamed && library.translationIndex < lines.size) library.translationIndex else -1

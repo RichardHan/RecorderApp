@@ -88,6 +88,11 @@ class RecordingLibrary(internal val app: Application) {
 		private set
 	internal var streamTranslation by mutableStateOf("")
 		private set
+	/** True while streaming captions are off the line; the newest on-device line shows in [fallbackText] then. */
+	internal var streamDown by mutableStateOf(false)
+		private set
+	internal var fallbackText by mutableStateOf("")
+		private set
 	private var highlightsInChinese = false
 	/** Estimated cost of this recording's live captions, translation and key points, in US dollars. */
 	internal var liveCostUsd by mutableDoubleStateOf(0.0)
@@ -105,7 +110,7 @@ class RecordingLibrary(internal val app: Application) {
 		if (cloudLines.size > 2000) { cloudLines.removeAt(0); cloudTranslations.removeAt(0); translationIndex = maxOf(0, translationIndex - 1) }
 	}
 	private fun clearStream() {
-		cloudTranslations.clear(); translationIndex = 0; streamText = ""; streamTranslation = ""
+		cloudTranslations.clear(); translationIndex = 0; streamText = ""; streamTranslation = ""; streamDown = false; fallbackText = ""
 	}
 	/** Streaming captions for this recording, when the user saved a Soniox key and cloud is allowed. */
 	private fun streamConfig(): StreamConfig? = if (localOnly) null else (app as StudioApplication).liveStream.config(SpeechConnection(app))
@@ -291,6 +296,9 @@ class RecordingLibrary(internal val app: Application) {
 			withContext(Dispatchers.Main) {
 				if (liveCapture === live) { streamText = text; streamTranslation = translation }
 			}
+		}
+		override suspend fun connection(up: Boolean) {
+			withContext(Dispatchers.Main) { if (liveCapture === live) { streamDown = !up; if (up) fallbackText = "" } }
 		}
 		override suspend fun transcriptionCost(usd: Double) {
 			withContext(Dispatchers.Main) { if (liveCapture === live) { transcriptionUsd = usd; liveCostUsd = transcriptionUsd + textUsd } }
@@ -561,6 +569,7 @@ class RecordingLibrary(internal val app: Application) {
 									live.recognize(input, models, remote, target, { line, start, end -> withContext(Dispatchers.Main) {
 										if (liveCapture === live) {
 											if (remote) { liveText = line; keep(cloudLines, line) } else { localCaption = line; keep(localLines, line) }
+											if (!remote && streaming && streamDown) fallbackText = line
 											if (!remote && supplementing) { provisional.addLocal(start, end, line); provisionalText = provisional.display() }
 											if (remote || !cloudCaptions || liveText.isBlank() || usingProvisionalHighlights(highlightsConnection ?: return@withContext))
 												updateHighlights(target, line, remote)
