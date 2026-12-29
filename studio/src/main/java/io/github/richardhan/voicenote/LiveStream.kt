@@ -3,6 +3,7 @@ package io.github.richardhan.voicenote
 import android.content.Context
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CancellationException
@@ -33,10 +34,13 @@ import java.util.concurrent.TimeUnit
  * caption lines. [nativeTranslation] means the service translates in the same stream; the others use the text model.
  */
 internal enum class StreamProvider(val label: String, val model: String, val nativeTranslation: Boolean, val sessionMinutes: Int) {
+	OpenAi("OpenAI gpt-live-transcribe", "gpt-live-transcribe", false, 55),
 	OpenRouterAssembly("AssemblyAI STT-3.7", "assemblyai/assemblyai-stt-3-7-realtime", false, 28),
 	OpenRouterAssemblyAgent("AssemblyAI STT-3.7 agent", "assemblyai/assemblyai-stt-3-7-realtime-agent", false, 28),
 	Soniox("Soniox", "stt-rt-v6", true, 290);
-	val openRouter get() = this != Soniox
+	val openRouter get() = this == OpenRouterAssembly || this == OpenRouterAssemblyAgent
+	/** Services that need their own key, typed in the live captions settings. */
+	val ownKey get() = !openRouter
 }
 
 /** The cloud-profile value that asks a recording to stream its captions. */
@@ -45,44 +49,71 @@ internal const val STREAM_PROFILE = "live-stream"
 /** What one recording's streaming captions use, fixed when they are switched on. */
 internal data class StreamConfig(val provider: StreamProvider, val key: String, val translate: Boolean, val terms: List<String>)
 
-/** How streaming captions behave, and the Soniox key if the user picks Soniox. Shared by the whole app. */
+/** A text model reached with the user's OpenAI key, for translation and key points so the OpenAI credit covers them. */
+internal data class OpenAiText(val key: String, val model: String)
+
+internal const val DEFAULT_OPENAI_TEXT_MODEL = "gpt-6-luna"
+
+/** How streaming captions behave, and the user's own keys for OpenAI and Soniox. Shared by the whole app. */
 internal class LiveStreamSettings(context: Context) {
 	private val vault = ConnectionVault(context.applicationContext, "studio-live-stream")
 	var enabled by mutableStateOf(true)
-	var provider by mutableStateOf(StreamProvider.OpenRouterAssembly)
+	var provider by mutableStateOf(StreamProvider.OpenAi)
+	/** The key being typed for [provider]; [save] keeps it. */
 	var key by mutableStateOf("")
 	var translate by mutableStateOf(true)
 	var summarize by mutableStateOf(true)
 	var alwaysOn by mutableStateOf(false)
-	private var savedKey by mutableStateOf("")
+	/** Translation and key points through OpenAI too, when an OpenAI key is saved. */
+	var textViaOpenAi by mutableStateOf(true)
+	var openAiTextModel by mutableStateOf(DEFAULT_OPENAI_TEXT_MODEL)
+	private val savedKeys = mutableStateMapOf<String, String>()
 
 	init {
 		try {
 			vault.load()?.let {
 				enabled = it.optBoolean("enabled", true)
-				provider = StreamProvider.entries.firstOrNull { p -> p.name == it.optString("provider") } ?: StreamProvider.OpenRouterAssembly
-				key = it.optString("key")
+				provider = StreamProvider.entries.firstOrNull { p -> p.name == it.optString("provider") } ?: StreamProvider.OpenAi
 				translate = it.optBoolean("translate", true)
 				summarize = it.optBoolean("summarize", true)
 				alwaysOn = it.optBoolean("alwaysOn", false)
-				savedKey = key
+				textViaOpenAi = it.optBoolean("textViaOpenAi", true)
+				openAiTextModel = it.optString("openAiTextModel").ifBlank { DEFAULT_OPENAI_TEXT_MODEL }
+				it.optJSONObject("keys")?.let { keys -> for (name in keys.keys()) savedKeys[name] = keys.optString(name) }
+				// The first version kept one Soniox key.
+				it.optString("key").takeIf(String::isNotBlank)?.let { old -> savedKeys.putIfAbsent(StreamProvider.Soniox.name, old) }
 			}
 		} catch (_: Exception) {}
+		key = savedKeys[provider.name].orEmpty()
 	}
 
-	val keyChanged get() = key.trim() != savedKey
+	fun savedKey(choice: StreamProvider = provider) = savedKeys[choice.name].orEmpty()
+	val keyChanged get() = key.trim() != savedKey()
 
-	/** The key the chosen service uses: the saved OpenRouter key, or the user's own saved Soniox key. */
+	fun choose(choice: StreamProvider) { provider = choice; key = savedKey(choice); save(keepTyped = false) }
+
+	/** The key the chosen service uses: the saved OpenRouter key, or the user's own saved key for that service. */
 	fun keyFor(speech: SpeechConnection): String? =
-		if (provider.openRouter) speech.openRouterKey() else savedKey.takeIf(String::isNotBlank)
+		if (provider.openRouter) speech.openRouterKey() else savedKey().takeIf(String::isNotBlank)
 
 	fun ready(speech: SpeechConnection) = enabled && keyFor(speech) != null
 
-	fun save() {
-		key = key.trim()
-		vault.save(JSONObject().put("enabled", enabled).put("provider", provider.name).put("key", key).put("translate", translate)
-			.put("summarize", summarize).put("alwaysOn", alwaysOn))
-		savedKey = key
+	/** OpenAI for translation and key points, when chosen and an OpenAI key is saved. */
+	fun openAiText(): OpenAiText? {
+		val secret = savedKey(StreamProvider.OpenAi).takeIf(String::isNotBlank) ?: return null
+		return if (textViaOpenAi) OpenAiText(secret, openAiTextModel.trim().ifBlank { DEFAULT_OPENAI_TEXT_MODEL }) else null
+	}
+
+	fun save(keepTyped: Boolean = true) {
+		if (keepTyped && provider.ownKey) {
+			val typed = key.trim()
+			key = typed
+			if (typed.isEmpty()) savedKeys.remove(provider.name) else savedKeys[provider.name] = typed
+		}
+		val keys = JSONObject()
+		for ((name, value) in savedKeys) keys.put(name, value)
+		vault.save(JSONObject().put("enabled", enabled).put("provider", provider.name).put("keys", keys).put("translate", translate)
+			.put("summarize", summarize).put("alwaysOn", alwaysOn).put("textViaOpenAi", textViaOpenAi).put("openAiTextModel", openAiTextModel.trim()))
 	}
 
 	fun forgetKey() { key = ""; save() }
@@ -91,7 +122,7 @@ internal class LiveStreamSettings(context: Context) {
 		if (!enabled) return null
 		val secret = keyFor(speech) ?: return null
 		val terms = listOf(speech.vocabulary, speech.people).flatMap { it.split('\n', ',', '，', '、') }
-			.map(String::trim).filter { it.isNotEmpty() && it.length <= 50 }.distinct().take(100)
+			.map(String::trim).filter { it.isNotEmpty() && it.length <= 50 && '<' !in it && '>' !in it }.distinct().take(100)
 		return StreamConfig(provider, secret, translate, terms)
 	}
 }
@@ -133,7 +164,7 @@ internal sealed interface StreamEvent {
 }
 
 /** One socket. Replies arrive on [events]; a failure or the end of the stream sets [closed]. */
-private abstract class StreamSocket(url: String, key: String) : WebSocketListener() {
+internal abstract class StreamSocket(url: String, key: String) : WebSocketListener() {
 	val events = Channel<StreamEvent>(Channel.UNLIMITED)
 	@Volatile var failed = false
 		private set
@@ -146,7 +177,11 @@ private abstract class StreamSocket(url: String, key: String) : WebSocketListene
 	protected abstract fun read(reply: JSONObject)
 	abstract fun end()
 	open fun keepAlive() {}
-	fun audio(bytes: ByteArray, count: Int) = accepting && socket.send(bytes.toByteString(0, count))
+	fun audio(bytes: ByteArray, count: Int) = accepting && send(bytes, count)
+	/** Sends one slice of 16 kHz PCM; services with another format convert it here. */
+	protected open fun send(bytes: ByteArray, count: Int): Boolean = socket.send(bytes.toByteString(0, count))
+	/** The stream stopped waiting for this socket: hand over any text still held back. */
+	open fun drop() {}
 	fun cancel() = socket.cancel()
 	protected fun fail() { failed = true; closed = true; events.close(); socket.cancel() }
 	protected fun finished() { closed = true; events.close() }
@@ -193,8 +228,11 @@ private class AssemblySocket(config: StreamConfig) : StreamSocket(openRouterStre
 	override fun end() { socket.send("{\"type\":\"Terminate\"}") }
 }
 
-private fun openSocket(config: StreamConfig): StreamSocket =
-	if (config.provider == StreamProvider.Soniox) SonioxSocket(config) else AssemblySocket(config)
+private fun openSocket(config: StreamConfig): StreamSocket = when (config.provider) {
+	StreamProvider.Soniox -> SonioxSocket(config)
+	StreamProvider.OpenAi -> OpenAiSocket(config)
+	else -> AssemblySocket(config)
+}
 
 /** What the streaming reader reports to the screen; called on the reader's coroutine. */
 internal interface StreamListener {
@@ -267,6 +305,8 @@ internal suspend fun LiveCapture.stream(input: RandomAccessFile, target: File, l
 		suspend fun finishSocket(open: StreamSocket, native: Boolean) {
 			open.end()
 			withTimeoutOrNull(8000) { for (event in open.events) handle(event, native) }
+			open.drop()
+			drain(open, native)
 			open.cancel()
 			deliver(tokens.finish(), tokens, native)
 		}

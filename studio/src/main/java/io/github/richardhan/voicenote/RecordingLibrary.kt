@@ -89,6 +89,8 @@ class RecordingLibrary(internal val app: Application) {
 	internal var streamTranslation by mutableStateOf("")
 		private set
 	private var highlightsInChinese = false
+	/** Set when streamed key points go to OpenAI instead of the saved summary model. */
+	private var highlightText: OpenAiText? = null
 	private fun keepStreamed(line: String) {
 		cloudLines.add(line); cloudTranslations.add("")
 		if (cloudLines.size > 2000) { cloudLines.removeAt(0); cloudTranslations.removeAt(0); translationIndex = maxOf(0, translationIndex - 1) }
@@ -98,12 +100,24 @@ class RecordingLibrary(internal val app: Application) {
 	}
 	/** Streaming captions for this recording, when the user saved a Soniox key and cloud is allowed. */
 	private fun streamConfig(): StreamConfig? = if (localOnly) null else (app as StudioApplication).liveStream.config(SpeechConnection(app))
-	private fun startStreamHighlights() {
+	/** Whether streamed lines get their translation; switchable during the recording. */
+	internal var translateLive by mutableStateOf(true)
+		private set
+	internal fun setLiveTranslation(on: Boolean) { translateLive = on }
+	/** Live key points switched on or off from the recording screen. */
+	internal fun setStreamHighlights(on: Boolean) { if (on) startStreamHighlights(asked = true) else stopHighlights() }
+	private fun startStreamHighlights(asked: Boolean = false) {
 		val settings = (app as StudioApplication).liveStream
 		highlightsInChinese = settings.translate
-		if (!settings.summarize) return
+		if (!asked && !settings.summarize) return
 		val connection = SpeechConnection(app)
-		if (connection.hasSavedConnection) startHighlights(connection.savedProfile)
+		highlightText = settings.openAiText()
+		if (highlightText != null && supportsHighlights && !highlightsEnabled) {
+			// Key points through OpenAI: the saved connection only sets how often they refresh.
+			highlightsConnection = connection
+			highlightsEnabled = true
+			nextHighlightAt = SystemClock.elapsedRealtime() + connection.firstHighlightSeconds * 1000L
+		} else if (connection.hasSavedConnection) startHighlights(connection.savedProfile)
 	}
 	internal var cloudReplacesCaption by mutableStateOf(settings.getBoolean("cloudReplacesCaption", true))
 		private set
@@ -131,7 +145,7 @@ class RecordingLibrary(internal val app: Application) {
 		val stream = if (on) streamConfig() else null
 		val service = if (on && stream == null) SpeechConnection(app).takeIf { !localOnly && it.valid() && it.protocol != SpeechProtocol.Multipart && it.profileId() == profile } ?: return else null
 		live.switchCloud(service, stream); cloudCaptions = on
-		if (stream != null) { streaming = true; startStreamHighlights() }
+		if (stream != null) { if (!streaming) translateLive = stream.translate; streaming = true; startStreamHighlights() }
 		if (!on) { streamText = ""; streamTranslation = "" }
 		supplementLocal = service?.offlineSupplement == true
 		restartProvisional(live.capturedSeconds)
@@ -208,8 +222,8 @@ class RecordingLibrary(internal val app: Application) {
 		highlightsJob = scope.launch {
 			try {
 				val result = withContext(Dispatchers.IO) {
-					connection.highlightCompletion(text, HIGHLIGHT_INSTRUCTION + " " + connection.highlightPrompt +
-						if (highlightsInChinese) " $HIGHLIGHT_IN_TAIWAN_CHINESE" else "")
+					val instruction = HIGHLIGHT_INSTRUCTION + " " + connection.highlightPrompt + if (highlightsInChinese) " $HIGHLIGHT_IN_TAIWAN_CHINESE" else ""
+					highlightText?.let { openAiTextReply(it, instruction, text) } ?: connection.highlightCompletion(text, instruction)
 				}
 				if (captureTarget == target && highlightsEnabled) {
 					highlights = acceptedHighlights(result)
@@ -229,8 +243,12 @@ class RecordingLibrary(internal val app: Application) {
 
 	/** Translates streamed lines with the user's text model, when one is set up; null leaves lines in English. */
 	private fun captionTranslator(): (suspend (String, String) -> String)? {
+		// Lines spoken while translation is switched off stay English and cost nothing.
+		(app as StudioApplication).liveStream.openAiText()?.let { text ->
+			return { line, previous -> if (!translateLive) "" else withContext(Dispatchers.IO) { openAiTextReply(text, TRANSLATE_CAPTION, captionToTranslate(line, previous)) } }
+		}
 		val connection = SpeechConnection(app).takeIf { it.canAnalyze() } ?: return null
-		return { line, previous -> withContext(Dispatchers.IO) { connection.textCompletion(captionToTranslate(line, previous), TRANSLATE_CAPTION) } }
+		return { line, previous -> if (!translateLive) "" else withContext(Dispatchers.IO) { connection.textCompletion(captionToTranslate(line, previous), TRANSLATE_CAPTION) } }
 	}
 
 	private fun streamListener(live: LiveCapture, target: File) = object : StreamListener {
@@ -510,6 +528,7 @@ class RecordingLibrary(internal val app: Application) {
 				localCaptions = local
 				cloudCaptions = cloud != null || stream != null
 				streaming = stream != null
+				translateLive = stream?.translate ?: true
 				if (stream != null) startStreamHighlights()
 				supplementLocal = cloud?.offlineSupplement == true
 				sessionSlack = liveSlackGeneration != null
@@ -728,7 +747,7 @@ class RecordingLibrary(internal val app: Application) {
 		liveCapture?.let { if (!it.published.isCompleted) it.abort() }
 		liveCapture = null
 		liveSlackGeneration = null
-		sessionSlack = false; cloudCaptions = false; localCaptions = false; streaming = false; highlightsInChinese = false
+		sessionSlack = false; cloudCaptions = false; localCaptions = false; streaming = false; highlightsInChinese = false; highlightText = null
 		supplementLocal = false; restartProvisional(0.0)
 		captureMarkers.clear()
 		captureLocation = null

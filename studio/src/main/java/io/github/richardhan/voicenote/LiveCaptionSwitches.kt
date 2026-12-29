@@ -24,11 +24,16 @@ internal fun LiveCaptionSwitches(library: RecordingLibrary, speech: SpeechConnec
 	val cloudLabel = stringResource(if (stream.ready(speech)) R.string.captions_stream else R.string.captions_cloud)
 	val cloud: (Boolean) -> Unit = { if (it) approve = true else library.setCloudCaptions(false, "") }
 	if (chips) {
-		if (canLocal || canCloud) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+		if (canLocal || canCloud || library.streaming) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 			if (canLocal) FilterChip(selected = library.localCaptions, onClick = { library.setLocalCaptions(!library.localCaptions) },
 				label = { Text(stringResource(R.string.captions_local)) })
 			if (canCloud) FilterChip(selected = library.cloudCaptions, onClick = { cloud(!library.cloudCaptions) },
 				label = { Text(cloudLabel) })
+			// Translation and key points switch on their own during the recording; the recording goes on.
+			if (library.streaming) FilterChip(selected = library.translateLive, onClick = { library.setLiveTranslation(!library.translateLive) },
+				label = { Text(stringResource(R.string.stream_chip_translate)) })
+			if (library.streaming && library.supportsHighlights) FilterChip(selected = library.highlightsEnabled,
+				onClick = { library.setStreamHighlights(!library.highlightsEnabled) }, label = { Text(stringResource(R.string.stream_chip_summary)) })
 		}
 	} else {
 		if (canLocal) StudioToggle(label = stringResource(R.string.captions_local), checked = library.localCaptions,
@@ -52,9 +57,16 @@ internal fun LiveCaptionSwitches(library: RecordingLibrary, speech: SpeechConnec
 @Composable
 internal fun StreamConsent(stream: LiveStreamSettings, speech: SpeechConnection) {
 	val provider = stream.provider
-	Text(stringResource(R.string.live_cloud_confirm, if (provider.openRouter) "OpenRouter" else "Soniox", provider.label))
-	if (stream.translate && !provider.nativeTranslation && speech.canAnalyze())
-		Text(stringResource(R.string.stream_translate_destination, speech.textDestination, speech.chatModel))
-	if (stream.summarize && speech.hasSavedConnection && speech.canHighlight())
-		Text(stringResource(R.string.meeting_highlights_disclose, speech.highlightDestination, speech.highlightModel))
+	val service = when { provider.openRouter -> "OpenRouter"; provider == StreamProvider.OpenAi -> "OpenAI"; else -> "Soniox" }
+	Text(stringResource(R.string.live_cloud_confirm, service, provider.label))
+	val openAi = stream.openAiText()
+	if (stream.translate && !provider.nativeTranslation) {
+		if (openAi != null) Text(stringResource(R.string.stream_translate_destination, "OpenAI", openAi.model))
+		else if (speech.canAnalyze()) Text(stringResource(R.string.stream_translate_destination, speech.textDestination, speech.chatModel))
+	}
+	if (stream.summarize) {
+		if (openAi != null) Text(stringResource(R.string.meeting_highlights_disclose, "OpenAI", openAi.model))
+		else if (speech.hasSavedConnection && speech.canHighlight())
+			Text(stringResource(R.string.meeting_highlights_disclose, speech.highlightDestination, speech.highlightModel))
+	}
 }

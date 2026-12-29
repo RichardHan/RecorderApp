@@ -37,7 +37,7 @@ internal fun LiveStreamPanel(speech: SpeechConnection) {
 				Text(stringResource(R.string.stream_service), style = MaterialTheme.typography.titleSmall)
 				FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 					for (choice in StreamProvider.entries) FilterChip(selected = stream.provider == choice,
-						onClick = { stream.provider = choice; keep() }, label = { Text(choice.label) })
+						onClick = { failed = runCatching { stream.choose(choice) }.isFailure }, label = { Text(choice.label) })
 				}
 				if (stream.provider.openRouter) {
 					val hasKey = speech.openRouterKey() != null
@@ -47,7 +47,7 @@ internal fun LiveStreamPanel(speech: SpeechConnection) {
 					var reveal by remember { mutableStateOf(false) }
 					OutlinedTextField(stream.key, { stream.key = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
 						visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
-						label = { Text(stringResource(R.string.stream_key)) })
+						label = { Text(stringResource(R.string.stream_key, if (stream.provider == StreamProvider.OpenAi) "OpenAI" else "Soniox")) })
 					StudioToggle(label = stringResource(R.string.ai_show_key), checked = reveal, onCheckedChange = { reveal = it })
 					Button(enabled = stream.key.isNotBlank() && stream.keyChanged, onClick = { keep() }) { Text(stringResource(R.string.stream_save)) }
 					if (stream.key.isNotBlank() && !stream.keyChanged) Text(stringResource(R.string.stream_saved), color = MaterialTheme.colorScheme.primary)
@@ -55,11 +55,17 @@ internal fun LiveStreamPanel(speech: SpeechConnection) {
 						Text(stringResource(R.string.stream_remove))
 					}
 				}
+				if (stream.savedKey(StreamProvider.OpenAi).isNotBlank()) {
+					StudioToggle(label = stringResource(R.string.stream_text_openai), checked = stream.textViaOpenAi,
+						onCheckedChange = { stream.textViaOpenAi = it; keep() })
+					if (stream.textViaOpenAi) OutlinedTextField(stream.openAiTextModel, { stream.openAiTextModel = it; if (it.isNotBlank()) keep() },
+						singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.stream_text_model)) })
+				}
 				StudioToggle(label = stringResource(R.string.stream_translate), checked = stream.translate,
-					detail = if (stream.provider.nativeTranslation) null else stringResource(R.string.stream_translate_hint),
+					detail = if (stream.provider.nativeTranslation || stream.openAiText() != null) null else stringResource(R.string.stream_translate_hint),
 					onCheckedChange = { stream.translate = it; keep() })
 				StudioToggle(label = stringResource(R.string.stream_summary), checked = stream.summarize,
-					detail = stringResource(R.string.stream_summary_hint), onCheckedChange = { stream.summarize = it; keep() })
+					detail = if (stream.openAiText() != null) null else stringResource(R.string.stream_summary_hint), onCheckedChange = { stream.summarize = it; keep() })
 				StudioToggle(label = stringResource(R.string.stream_always), checked = stream.alwaysOn,
 					onCheckedChange = { stream.alwaysOn = it; keep() })
 				if (failed) Text(stringResource(R.string.connection_error), color = MaterialTheme.colorScheme.error)

@@ -8,7 +8,7 @@
 	<string name="stream_service">Dienst</string>
 	<string name="stream_openrouter_key">Nutzt deinen gespeicherten OpenRouter-Schlüssel</string>
 	<string name="stream_needs_openrouter">Speichere zuerst einen OpenRouter-Schlüssel in den Transkriptionseinstellungen</string>
-	<string name="stream_key">Soniox-Schlüssel</string>
+	<string name="stream_key">%1$s-Schlüssel</string>
 	<string name="stream_translate">Chinesische Übersetzung hinzufügen</string>
 	<string name="stream_translate_hint">Übersetzt mit deinem Zusammenfassungsmodell</string>
 	<string name="stream_translate_destination">Übersetzungen gehen an %1$s (%2$s).</string>
@@ -20,4 +20,10 @@
 	<string name="stream_remove">Schlüssel entfernen</string>
 	<string name="stream_hint">Englisch beim Sprechen, mit Übersetzung</string>
 	<string name="stream_reconnecting">Verbindung der Live-Untertitel unterbrochen. Neuer Versuch läuft.</string>
+	<string name="stream_text_openai">Auch mit OpenAI übersetzen und zusammenfassen</string>
+	<string name="stream_text_model">OpenAI-Textmodell</string>
+	<string name="stream_chip_translate">Übersetzung</string>
+	<string name="stream_chip_summary">Kernpunkte</string>
+	<string name="highlights_show">Anzeigen</string>
+	<string name="highlights_hide">Ausblenden</string>
 </resources>

@@ -8,7 +8,7 @@
 	<string name="stream_service">सेवा</string>
 	<string name="stream_openrouter_key">आपकी सहेजी गई OpenRouter कुंजी इस्तेमाल होती है</string>
 	<string name="stream_needs_openrouter">पहले ट्रांसक्रिप्शन सेटिंग में OpenRouter कुंजी सहेजें</string>
-	<string name="stream_key">Soniox कुंजी</string>
+	<string name="stream_key">%1$s कुंजी</string>
 	<string name="stream_translate">चीनी अनुवाद जोड़ें</string>
 	<string name="stream_translate_hint">आपके सारांश मॉडल से अनुवाद होता है</string>
 	<string name="stream_translate_destination">अनुवाद %1$s (%2$s) को भेजे जाते हैं।</string>
@@ -20,4 +20,10 @@
 	<string name="stream_remove">कुंजी हटाएँ</string>
 	<string name="stream_hint">बोलते ही अंग्रेज़ी, अनुवाद के साथ</string>
 	<string name="stream_reconnecting">लाइव कैप्शन का कनेक्शन टूट गया। फिर से कोशिश हो रही है।</string>
+	<string name="stream_text_openai">अनुवाद और सारांश भी OpenAI से करें</string>
+	<string name="stream_text_model">OpenAI टेक्स्ट मॉडल</string>
+	<string name="stream_chip_translate">अनुवाद</string>
+	<string name="stream_chip_summary">मुख्य बातें</string>
+	<string name="highlights_show">दिखाएँ</string>
+	<string name="highlights_hide">छिपाएँ</string>
 </resources>

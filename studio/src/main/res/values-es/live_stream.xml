@@ -8,7 +8,7 @@
 	<string name="stream_service">Servicio</string>
 	<string name="stream_openrouter_key">Usa tu clave de OpenRouter guardada</string>
 	<string name="stream_needs_openrouter">Primero guarda una clave de OpenRouter en los ajustes de transcripción</string>
-	<string name="stream_key">Clave de Soniox</string>
+	<string name="stream_key">Clave de %1$s</string>
 	<string name="stream_translate">Añadir traducción al chino</string>
 	<string name="stream_translate_hint">Lo traduce tu modelo de resumen</string>
 	<string name="stream_translate_destination">Las traducciones van a %1$s (%2$s).</string>
@@ -20,4 +20,10 @@
 	<string name="stream_remove">Quitar clave</string>
 	<string name="stream_hint">Inglés mientras se habla, con traducción</string>
 	<string name="stream_reconnecting">Los subtítulos en vivo perdieron la conexión. Reintentando.</string>
+	<string name="stream_text_openai">Traducir y resumir también con OpenAI</string>
+	<string name="stream_text_model">Modelo de texto de OpenAI</string>
+	<string name="stream_chip_translate">Traducción</string>
+	<string name="stream_chip_summary">Puntos clave</string>
+	<string name="highlights_show">Mostrar</string>
+	<string name="highlights_hide">Ocultar</string>
 </resources>
