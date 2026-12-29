@@ -43,6 +43,9 @@ internal enum class StreamProvider(val label: String, val model: String, val nat
 	val ownKey get() = !openRouter
 }
 
+/** The cloud-profile value that asks a recording to stream its captions. */
+internal const val STREAM_PROFILE = "live-stream"
+
 /** What one recording's streaming captions use, fixed when they are switched on. */
 internal data class StreamConfig(val provider: StreamProvider, val key: String, val translate: Boolean, val terms: List<String>)
 
