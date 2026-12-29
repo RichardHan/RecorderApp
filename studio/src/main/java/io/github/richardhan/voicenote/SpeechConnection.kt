@@ -163,6 +163,9 @@ class SpeechConnection internal constructor(
 
 	var savedProfile by mutableStateOf("")
 		private set
+	/** What the last text reply cost: the service's own figure, else the token counts at the user's prices; null if unknown. */
+	@Volatile internal var lastCostUsd: Double? = null
+		private set
 	var hasSavedConnection by mutableStateOf(false)
 		private set
 	init {
@@ -610,12 +613,24 @@ class SpeechConnection internal constructor(
 			val fee = connection.getHeaderField("x-litellm-response-cost")
 			if (connection.requestMethod == "POST") {
 				val rate = priceKey(address, billingModel)
+				lastCostUsd = replyCostUsd(body, fee, prices.getString(rate, "").orEmpty(), prices.getString("$rate/out", "").orEmpty())
 				MonthlyUsage(getApplication()).record(body, fee, model = billingModel, inputRate = prices.getString(rate,"").orEmpty(), outputRate = prices.getString("$rate/out","").orEmpty())
 			}
 			return SpeechResponse(body, fee)
 		} finally { abort?.close(); connection.disconnect() }
 	}
 }
+/** The cost of one reply: the reported charge if there is one, else input and output tokens at the given per-million prices. */
+internal fun replyCostUsd(body: JSONObject, header: String?, inputRate: String, outputRate: String): Double? {
+	val usage = body.optJSONObject("usage") ?: body.optJSONObject("usageMetadata")
+	(reportedCostUsd(header) ?: reportedCostUsd(usage?.optString("cost")))?.toDoubleOrNull()?.let { return it }
+	val input = usage?.let { u -> listOf("prompt_tokens", "input_tokens", "promptTokenCount").firstNotNullOfOrNull { u.optLong(it, -1).takeIf { n -> n >= 0 } } } ?: return null
+	val output = usage.let { u -> listOf("completion_tokens", "output_tokens", "candidatesTokenCount").firstNotNullOfOrNull { u.optLong(it, -1).takeIf { n -> n >= 0 } } } ?: 0L
+	val inCost = inputEstimateUsd(input, inputRate)?.toDoubleOrNull() ?: return null
+	val outCost = inputEstimateUsd(output, outputRate)?.toDoubleOrNull() ?: return null
+	return inCost + outCost
+}
+
 internal fun transcriptFile(file: File) = File(file.parentFile, file.nameWithoutExtension + ".txt")
 
 internal fun saveVideoTranscription(file: File, response: JSONObject, model: String, elapsedMs: Long) {

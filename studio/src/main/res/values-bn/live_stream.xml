@@ -26,4 +26,6 @@
 	<string name="stream_chip_summary">মূল বিষয়</string>
 	<string name="highlights_show">দেখান</string>
 	<string name="highlights_hide">লুকান</string>
+	<string name="cost_estimate">এবার প্রায় US$%1$s (আনুমানিক)</string>
+	<string name="cost_running">প্রায় US$%1$s</string>
 </resources>

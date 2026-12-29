@@ -26,4 +26,6 @@
 	<string name="stream_chip_summary">Puntos clave</string>
 	<string name="highlights_show">Mostrar</string>
 	<string name="highlights_hide">Ocultar</string>
+	<string name="cost_estimate">Esta vez, unos US$%1$s (estimación)</string>
+	<string name="cost_running">~US$%1$s</string>
 </resources>

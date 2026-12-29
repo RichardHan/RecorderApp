@@ -12,7 +12,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal data class TranscriptionReceipt(val model: String, val elapsedMs: Long, val costUsd: String?,
-	val totalTokens: Long? = null, val requests: Int? = null, val provider: String? = null, val unusual: String = "", val settings: String = "")
+	val totalTokens: Long? = null, val requests: Int? = null, val provider: String? = null, val unusual: String = "", val settings: String = "",
+	/** The app's own estimate of what the whole live session cost, in US dollars; null when there is none. */
+	val estimateUsd: String? = null)
 internal data class SavedTranscript(val text: String, val receipt: TranscriptionReceipt? = null)
 
 internal fun reportedCostUsd(value: String?): String? {
@@ -59,6 +61,7 @@ internal fun saveTranscription(file: File, text: String, receipt: TranscriptionR
 				setProperty("unusual",receipt.unusual)
 				setProperty("settings",receipt.settings)
 				receipt.provider?.let { setProperty("provider", it) }
+				receipt.estimateUsd?.let { setProperty("estimateUsd", it) }
 			}
 			temp.bufferedWriter().use { values.store(it, null) }
 		}
@@ -87,5 +90,6 @@ internal fun loadSavedTranscript(file: File): SavedTranscript {
 	val elapsed = values.getProperty("elapsedMs")?.toLongOrNull()
 	if (model == null || elapsed == null || elapsed < 0 || values.getProperty("digest") != Base64.getEncoder().encodeToString(transcriptDigest(text))) return SavedTranscript(text)
 	return SavedTranscript(text, TranscriptionReceipt(model, elapsed, reportedCostUsd(values.getProperty("costUsd")),
-		values.getProperty("tokens")?.toLongOrNull(), values.getProperty("requests")?.toIntOrNull(), values.getProperty("provider"), values.getProperty("unusual", ""), values.getProperty("settings", "")))
+		values.getProperty("tokens")?.toLongOrNull(), values.getProperty("requests")?.toIntOrNull(), values.getProperty("provider"), values.getProperty("unusual", ""), values.getProperty("settings", ""),
+		reportedCostUsd(values.getProperty("estimateUsd"))))
 }

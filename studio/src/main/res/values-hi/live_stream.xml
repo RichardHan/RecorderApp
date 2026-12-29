@@ -26,4 +26,6 @@
 	<string name="stream_chip_summary">मुख्य बातें</string>
 	<string name="highlights_show">दिखाएँ</string>
 	<string name="highlights_hide">छिपाएँ</string>
+	<string name="cost_estimate">इस बार लगभग US$%1$s (अनुमान)</string>
+	<string name="cost_running">लगभग US$%1$s</string>
 </resources>

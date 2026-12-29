@@ -26,4 +26,6 @@
 	<string name="stream_chip_summary">重點摘要</string>
 	<string name="highlights_show">展開</string>
 	<string name="highlights_hide">收起</string>
+	<string name="cost_estimate">這次約 US$%1$s（估計）</string>
+	<string name="cost_running">約 US$%1$s</string>
 </resources>

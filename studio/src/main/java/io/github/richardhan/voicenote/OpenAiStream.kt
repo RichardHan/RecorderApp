@@ -189,7 +189,7 @@ internal class OpenAiSocket(config: StreamConfig) : StreamSocket("wss://api.open
 }
 
 /** One reply from an OpenAI text model through the Responses API, with the user's OpenAI key. */
-internal fun openAiTextReply(text: OpenAiText, instruction: String, input: String): String {
+internal fun openAiTextReply(text: OpenAiText, instruction: String, input: String, cost: (Double?) -> Unit = {}): String {
 	val connection = URI("https://api.openai.com/v1/responses").toURL().openConnection() as HttpsURLConnection
 	try {
 		connection.connectTimeout = 15000
@@ -201,7 +201,10 @@ internal fun openAiTextReply(text: OpenAiText, instruction: String, input: Strin
 		val body = JSONObject().put("model", text.model).put("instructions", instruction).put("input", input)
 		connection.outputStream.use { it.write(body.toString().toByteArray()) }
 		if (connection.responseCode !in 200..299) throw HttpFailure(connection.responseCode)
-		return responseText(JSONObject(connection.inputStream.bufferedReader().use { it.readText() }))
+		val reply = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+		val usage = reply.optJSONObject("usage")
+		cost(usage?.let { LivePrices.openAiTextCost(text.model, it.optLong("input_tokens"), it.optLong("output_tokens")) })
+		return responseText(reply)
 	} finally { connection.disconnect() }
 }
 

@@ -89,6 +89,15 @@ class RecordingLibrary(internal val app: Application) {
 	internal var streamTranslation by mutableStateOf("")
 		private set
 	private var highlightsInChinese = false
+	/** Estimated cost of this recording's live captions, translation and key points, in US dollars. */
+	internal var liveCostUsd by mutableDoubleStateOf(0.0)
+		private set
+	private var transcriptionUsd = 0.0
+	private var textUsd = 0.0
+	private fun addTextCost(usd: Double?) { if (usd != null) scope.launch { textUsd += usd; liveCostUsd = transcriptionUsd + textUsd } }
+	private fun resetCost() { transcriptionUsd = 0.0; textUsd = 0.0; liveCostUsd = 0.0 }
+	/** The total estimate as saved with the transcript, or null when nothing was spent. */
+	private fun savedEstimate(): String? = (transcriptionUsd + textUsd).takeIf { it > 0 }?.let(::estimateText)
 	/** Set when streamed key points go to OpenAI instead of the saved summary model. */
 	private var highlightText: OpenAiText? = null
 	private fun keepStreamed(line: String) {
@@ -223,7 +232,8 @@ class RecordingLibrary(internal val app: Application) {
 			try {
 				val result = withContext(Dispatchers.IO) {
 					val instruction = HIGHLIGHT_INSTRUCTION + " " + connection.highlightPrompt + if (highlightsInChinese) " $HIGHLIGHT_IN_TAIWAN_CHINESE" else ""
-					highlightText?.let { openAiTextReply(it, instruction, text) } ?: connection.highlightCompletion(text, instruction)
+					highlightText?.let { openAiTextReply(it, instruction, text, ::addTextCost) }
+						?: connection.highlightCompletion(text, instruction).also { if (streaming) addTextCost(connection.lastCostUsd) }
 				}
 				if (captureTarget == target && highlightsEnabled) {
 					highlights = acceptedHighlights(result)
@@ -245,10 +255,14 @@ class RecordingLibrary(internal val app: Application) {
 	private fun captionTranslator(): (suspend (String, String) -> String)? {
 		// Lines spoken while translation is switched off stay English and cost nothing.
 		(app as StudioApplication).liveStream.openAiText()?.let { text ->
-			return { line, previous -> if (!translateLive) "" else withContext(Dispatchers.IO) { openAiTextReply(text, TRANSLATE_CAPTION, captionToTranslate(line, previous)) } }
+			return { line, previous -> if (!translateLive) "" else withContext(Dispatchers.IO) { openAiTextReply(text, TRANSLATE_CAPTION, captionToTranslate(line, previous), ::addTextCost) } }
 		}
 		val connection = SpeechConnection(app).takeIf { it.canAnalyze() } ?: return null
-		return { line, previous -> if (!translateLive) "" else withContext(Dispatchers.IO) { connection.textCompletion(captionToTranslate(line, previous), TRANSLATE_CAPTION) } }
+		return { line, previous ->
+			if (!translateLive) "" else withContext(Dispatchers.IO) {
+				connection.textCompletion(captionToTranslate(line, previous), TRANSLATE_CAPTION).also { addTextCost(connection.lastCostUsd) }
+			}
+		}
 	}
 
 	private fun streamListener(live: LiveCapture, target: File) = object : StreamListener {
@@ -277,6 +291,9 @@ class RecordingLibrary(internal val app: Application) {
 			withContext(Dispatchers.Main) {
 				if (liveCapture === live) { streamText = text; streamTranslation = translation }
 			}
+		}
+		override suspend fun transcriptionCost(usd: Double) {
+			withContext(Dispatchers.Main) { if (liveCapture === live) { transcriptionUsd = usd; liveCostUsd = transcriptionUsd + textUsd } }
 		}
 		override suspend fun failure() {
 			withContext(Dispatchers.Main) { if (liveCapture === live) { message = R.string.stream_reconnecting } }
@@ -505,7 +522,7 @@ class RecordingLibrary(internal val app: Application) {
 			captureTarget = File(directory, names.nextStem(directory, defaults) + "." + format.ext)
 			liveSlackGeneration = slackGeneration?.takeIf { !localOnly && it == app.slackPrefs().getString("generation", null) && app.slackPrefs().getBoolean("live", false) }
 			val models = (app as StudioApplication).offline
-			localCaption = ""; liveText = ""; localLines.clear(); cloudLines.clear(); clearStream()
+			localCaption = ""; liveText = ""; localLines.clear(); cloudLines.clear(); clearStream(); resetCost()
 			restartProvisional(0.0)
 			val stream = cloudProfile?.let { streamConfig() }
 			val cloud = cloudProfile?.takeUnless { localOnly || stream != null }?.let {
@@ -559,7 +576,7 @@ class RecordingLibrary(internal val app: Application) {
 								finally { if (!remote) localSaved.complete(Unit) }
 							} } + launch(Dispatchers.IO) {
 								try {
-									live.stream(live.reader(), target, streamListener(live, target), captionTranslator()) { localSaved.await() }
+									live.stream(live.reader(), target, streamListener(live, target), captionTranslator(), ::savedEstimate) { localSaved.await() }
 								} catch (e: CancellationException) { throw e }
 								catch (_: Exception) { withContext(Dispatchers.Main) { if (liveCapture === live) message = R.string.failed } }
 							}).joinAll()
