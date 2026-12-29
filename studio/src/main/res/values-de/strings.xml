@@ -21,7 +21,7 @@
 	<string name="receipt_no_fee">Keine Kostenangabe</string>
 	<string name="receipt_time">Anfragedauer · %1$.2f s</string>
 	<string name="model">Transkriptionsmodell</string>
-	<string name="configure">Modell und Verbindung</string>
+	<string name="configure">Transkription und Zusammenfassung nach der Aufnahme</string>
 	<string name="custom">Eigener API-Endpunkt</string>
 	<string name="standard">OpenRouter</string>
 	<string name="key">API-Schlüssel</string>

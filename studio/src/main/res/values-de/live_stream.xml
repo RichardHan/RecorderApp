@@ -28,4 +28,5 @@
 	<string name="highlights_hide">Ausblenden</string>
 	<string name="cost_estimate">Diesmal etwa US$%1$s (Schätzung)</string>
 	<string name="cost_running">ca. US$%1$s</string>
+	<string name="stream_settings">Live-Untertitel und Übersetzung</string>
 </resources>

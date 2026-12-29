@@ -21,7 +21,7 @@
 	<string name="receipt_no_fee">लागत नहीं बताई गई</string>
 	<string name="receipt_time">अनुरोध का समय · %1$.2f सेकंड</string>
 	<string name="model">प्रतिलेखन मॉडल</string>
-	<string name="configure">मॉडल और कनेक्शन</string>
+	<string name="configure">रिकॉर्डिंग के बाद ट्रांसक्रिप्शन और सारांश</string>
 	<string name="custom">कस्टम API एंडपॉइंट</string>
 	<string name="standard">OpenRouter</string>
 	<string name="key">API कुंजी</string>

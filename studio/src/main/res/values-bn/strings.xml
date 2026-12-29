@@ -21,7 +21,7 @@
 	<string name="receipt_no_fee">খরচ জানানো হয়নি</string>
 	<string name="receipt_time">অনুরোধের সময় · %1$.2f সেকেন্ড</string>
 	<string name="model">প্রতিলিপির মডেল</string>
-	<string name="configure">মডেল ও সংযোগ</string>
+	<string name="configure">রেকর্ডিংয়ের পরে ট্রান্সক্রিপশন ও সারাংশ</string>
 	<string name="custom">নিজস্ব API এন্ডপয়েন্ট</string>
 	<string name="standard">OpenRouter</string>
 	<string name="key">API কী</string>

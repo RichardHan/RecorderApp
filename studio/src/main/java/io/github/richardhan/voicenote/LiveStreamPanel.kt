@@ -24,12 +24,12 @@ internal fun LiveStreamPanel(speech: SpeechConnection) {
 	var open by remember { mutableStateOf(false) }
 	var failed by remember { mutableStateOf(false) }
 	OutlinedButton(onClick = { open = true }) {
-		Text(stringResource(R.string.captions_stream) + " · " + stringResource(if (stream.ready(speech)) R.string.stream_on else R.string.stream_off))
+		Text(stringResource(R.string.stream_settings) + " · " + stringResource(if (stream.ready(speech)) R.string.stream_on else R.string.stream_off))
 	}
 	if (!open) return
 	// Switches are kept at once; a typed key waits for Save.
 	fun keep() { failed = runCatching { stream.save() }.isFailure }
-	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.captions_stream)) },
+	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.stream_settings)) },
 		text = {
 			Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 				Text(stringResource(R.string.stream_intro))

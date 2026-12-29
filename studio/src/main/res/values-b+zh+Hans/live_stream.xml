@@ -28,4 +28,5 @@
 	<string name="highlights_hide">收起</string>
 	<string name="cost_estimate">本次约 US$%1$s（估计）</string>
 	<string name="cost_running">约 US$%1$s</string>
+	<string name="stream_settings">实时字幕与翻译</string>
 </resources>

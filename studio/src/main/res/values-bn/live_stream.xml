@@ -28,4 +28,5 @@
 	<string name="highlights_hide">লুকান</string>
 	<string name="cost_estimate">এবার প্রায় US$%1$s (আনুমানিক)</string>
 	<string name="cost_running">প্রায় US$%1$s</string>
+	<string name="stream_settings">লাইভ ক্যাপশন ও অনুবাদ</string>
 </resources>

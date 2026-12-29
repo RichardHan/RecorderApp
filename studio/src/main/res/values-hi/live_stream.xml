@@ -28,4 +28,5 @@
 	<string name="highlights_hide">छिपाएँ</string>
 	<string name="cost_estimate">इस बार लगभग US$%1$s (अनुमान)</string>
 	<string name="cost_running">लगभग US$%1$s</string>
+	<string name="stream_settings">लाइव कैप्शन और अनुवाद</string>
 </resources>

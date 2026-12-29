@@ -28,4 +28,5 @@
 	<string name="highlights_hide">Gizle</string>
 	<string name="cost_estimate">Bu sefer yaklaşık US$%1$s (tahmini)</string>
 	<string name="cost_running">~US$%1$s</string>
+	<string name="stream_settings">Canlı altyazı ve çeviri</string>
 </resources>

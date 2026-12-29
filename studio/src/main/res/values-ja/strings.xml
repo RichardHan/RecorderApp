@@ -22,7 +22,7 @@
 	<string name="receipt_no_fee">料金情報なし</string>
 	<string name="receipt_time">リクエスト所要時間 %1$.2f 秒</string>
 	<string name="model">文字起こしモデル</string>
-	<string name="configure">モデルと接続</string>
+	<string name="configure">録音後の文字起こしと要約</string>
 	<string name="custom">カスタム API エンドポイント</string>
 	<string name="standard">OpenRouter</string>
 	<string name="key">API キー</string>

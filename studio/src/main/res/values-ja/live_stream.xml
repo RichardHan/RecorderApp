@@ -28,4 +28,5 @@
 	<string name="highlights_hide">閉じる</string>
 	<string name="cost_estimate">今回は約 US$%1$s（概算）</string>
 	<string name="cost_running">約 US$%1$s</string>
+	<string name="stream_settings">ライブ字幕と翻訳</string>
 </resources>
