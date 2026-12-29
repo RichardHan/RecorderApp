@@ -22,4 +22,8 @@
 	<string name="stream_reconnecting">लाइव कैप्शन का कनेक्शन टूट गया। फिर से कोशिश हो रही है।</string>
 	<string name="stream_text_openai">अनुवाद और सारांश भी OpenAI से करें</string>
 	<string name="stream_text_model">OpenAI टेक्स्ट मॉडल</string>
+	<string name="stream_chip_translate">अनुवाद</string>
+	<string name="stream_chip_summary">मुख्य बातें</string>
+	<string name="highlights_show">दिखाएँ</string>
+	<string name="highlights_hide">छिपाएँ</string>
 </resources>

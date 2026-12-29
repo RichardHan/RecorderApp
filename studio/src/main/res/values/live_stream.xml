@@ -22,4 +22,8 @@
 	<string name="stream_reconnecting">Live captions lost the connection. Trying again.</string>
 	<string name="stream_text_openai">Translate and summarize with OpenAI too</string>
 	<string name="stream_text_model">OpenAI text model</string>
+	<string name="stream_chip_translate">Translation</string>
+	<string name="stream_chip_summary">Key points</string>
+	<string name="highlights_show">Show</string>
+	<string name="highlights_hide">Hide</string>
 </resources>

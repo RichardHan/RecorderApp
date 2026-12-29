@@ -22,4 +22,8 @@
 	<string name="stream_reconnecting">ライブ字幕の接続が切れました。再接続しています。</string>
 	<string name="stream_text_openai">翻訳と要約も OpenAI で行う</string>
 	<string name="stream_text_model">OpenAI テキストモデル</string>
+	<string name="stream_chip_translate">翻訳</string>
+	<string name="stream_chip_summary">要点</string>
+	<string name="highlights_show">開く</string>
+	<string name="highlights_hide">閉じる</string>
 </resources>

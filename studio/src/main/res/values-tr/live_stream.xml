@@ -22,4 +22,8 @@
 	<string name="stream_reconnecting">Canlı altyazının bağlantısı koptu. Yeniden deneniyor.</string>
 	<string name="stream_text_openai">Çeviri ve özet için de OpenAI kullan</string>
 	<string name="stream_text_model">OpenAI metin modeli</string>
+	<string name="stream_chip_translate">Çeviri</string>
+	<string name="stream_chip_summary">Önemli noktalar</string>
+	<string name="highlights_show">Göster</string>
+	<string name="highlights_hide">Gizle</string>
 </resources>

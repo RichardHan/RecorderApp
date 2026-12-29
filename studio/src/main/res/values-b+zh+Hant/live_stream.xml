@@ -22,4 +22,8 @@
 	<string name="stream_reconnecting">即時字幕斷線了，正在重新連線。</string>
 	<string name="stream_text_openai">翻譯和摘要也用 OpenAI</string>
 	<string name="stream_text_model">OpenAI 文字模型</string>
+	<string name="stream_chip_translate">翻譯</string>
+	<string name="stream_chip_summary">重點摘要</string>
+	<string name="highlights_show">展開</string>
+	<string name="highlights_hide">收起</string>
 </resources>

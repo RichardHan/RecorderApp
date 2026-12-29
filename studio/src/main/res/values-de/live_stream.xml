@@ -22,4 +22,8 @@
 	<string name="stream_reconnecting">Verbindung der Live-Untertitel unterbrochen. Neuer Versuch läuft.</string>
 	<string name="stream_text_openai">Auch mit OpenAI übersetzen und zusammenfassen</string>
 	<string name="stream_text_model">OpenAI-Textmodell</string>
+	<string name="stream_chip_translate">Übersetzung</string>
+	<string name="stream_chip_summary">Kernpunkte</string>
+	<string name="highlights_show">Anzeigen</string>
+	<string name="highlights_hide">Ausblenden</string>
 </resources>

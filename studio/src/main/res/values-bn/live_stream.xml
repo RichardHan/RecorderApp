@@ -22,4 +22,8 @@
 	<string name="stream_reconnecting">লাইভ ক্যাপশনের সংযোগ বিচ্ছিন্ন হয়েছে। আবার চেষ্টা করা হচ্ছে।</string>
 	<string name="stream_text_openai">অনুবাদ ও সারাংশও OpenAI দিয়ে করুন</string>
 	<string name="stream_text_model">OpenAI টেক্সট মডেল</string>
+	<string name="stream_chip_translate">অনুবাদ</string>
+	<string name="stream_chip_summary">মূল বিষয়</string>
+	<string name="highlights_show">দেখান</string>
+	<string name="highlights_hide">লুকান</string>
 </resources>

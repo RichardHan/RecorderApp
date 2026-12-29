@@ -42,50 +42,60 @@ internal fun RecorderHome(library: RecordingLibrary, speech: SpeechConnection, s
 			delay(250)
 		} while (true)
 	}
+	// Streaming captions get most of the screen; the big timer and button make way for them.
+	val liveMode = active && library.streaming
 	val captionsShown = active && (library.localCaptions || library.cloudCaptions || library.localLines.isNotEmpty() || library.cloudLines.isNotEmpty() || library.streamText.isNotBlank())
 	val colors = MaterialTheme.colorScheme
 	BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
 		val height = maxHeight
 		Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(scroll).heightIn(min = height)
-			.padding(horizontal = 22.dp, vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-			Spacer(Modifier.weight(1f))
-			// The timer and the stop button already say a recording is running; only a pause needs saying.
-			if (paused) {
-				PlayerPill(stringResource(R.string.recording_paused), leading = {
-					Spacer(Modifier.size(8.dp).background(colors.outline, CircleShape))
-				})
-				Spacer(Modifier.height(12.dp))
-			}
-			Box(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(20.dp)).background(coverBrush()).padding(horizontal = 16.dp),
-				contentAlignment = Alignment.Center) {
-				LiveWaveform(library, coverInk())
-			}
-			Spacer(Modifier.height(12.dp))
-			androidx.compose.foundation.text.BasicText(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
-				style = MaterialTheme.typography.displayMedium.copy(fontFamily = FontFamily.Monospace,
-					color = colors.onSurface, fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp), maxLines = 1, softWrap = false,
-				autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = if (captionsShown) 44.sp else 58.sp))
-			Column(Modifier.clickable(role = Role.Button, onClick = toggle).padding(horizontal = 16.dp, vertical = 8.dp),
-				horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-				Box(Modifier.size(88.dp).border(1.5.dp, colors.primary.copy(alpha = 0.35f), CircleShape).padding(6.dp)
-					.background(colors.primary, CircleShape), contentAlignment = Alignment.Center) {
-					if (active) Box(Modifier.size(24.dp).background(colors.onPrimary, RoundedCornerShape(5.dp)))
-					else Icon(painterResource(R.drawable.ic_microphone), null, Modifier.size(32.dp), tint = colors.onPrimary)
-				}
-				Text(stringResource(if (active) R.string.stop else R.string.record),
-					style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-			}
-			if (active) {
-				OutlinedButton(onClick = { context.controlCapture(if (paused) CaptureAction.RESUME else CaptureAction.PAUSE) }) {
-					Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording))
-				}
-				// Captions can be switched here without opening the options sheet.
+			.padding(horizontal = if (liveMode) 12.dp else 22.dp, vertical = if (liveMode) 8.dp else 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+			if (!liveMode) Spacer(Modifier.weight(1f))
+			if (liveMode) {
+				// Live captions with translation: a slim bar with the controls, and the captions take the rest.
+				LiveModeBar(library, elapsed, paused, toggle)
 				if (library.aiCapture) LiveCaptionSwitches(library, speech, chips = true)
-				if (captionsShown) LiveCaptionPanel(library, Modifier.padding(top = 8.dp).height(300.dp))
-				if (library.highlightsEnabled) Text(
-					if (library.highlights.isNotBlank()) library.highlights else stringResource(R.string.meeting_no_highlights),
-					color = if (library.highlights.isNotBlank()) colors.onSurface else colors.onSurfaceVariant
-				)
+				LiveCaptionPanel(library, Modifier.padding(top = 4.dp).height(maxOf(360.dp, height - 250.dp)))
+				LiveHighlights(library)
+			} else {
+				// The timer and the stop button already say a recording is running; only a pause needs saying.
+				if (paused) {
+					PlayerPill(stringResource(R.string.recording_paused), leading = {
+						Spacer(Modifier.size(8.dp).background(colors.outline, CircleShape))
+					})
+					Spacer(Modifier.height(12.dp))
+				}
+				Box(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(20.dp)).background(coverBrush()).padding(horizontal = 16.dp),
+					contentAlignment = Alignment.Center) {
+					LiveWaveform(library, coverInk())
+				}
+				Spacer(Modifier.height(12.dp))
+				androidx.compose.foundation.text.BasicText(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
+					style = MaterialTheme.typography.displayMedium.copy(fontFamily = FontFamily.Monospace,
+						color = colors.onSurface, fontWeight = FontWeight.Light, letterSpacing = (-1.5).sp), maxLines = 1, softWrap = false,
+					autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = if (captionsShown) 44.sp else 58.sp))
+				Column(Modifier.clickable(role = Role.Button, onClick = toggle).padding(horizontal = 16.dp, vertical = 8.dp),
+					horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+					Box(Modifier.size(88.dp).border(1.5.dp, colors.primary.copy(alpha = 0.35f), CircleShape).padding(6.dp)
+						.background(colors.primary, CircleShape), contentAlignment = Alignment.Center) {
+						if (active) Box(Modifier.size(24.dp).background(colors.onPrimary, RoundedCornerShape(5.dp)))
+						else Icon(painterResource(R.drawable.ic_microphone), null, Modifier.size(32.dp), tint = colors.onPrimary)
+					}
+					Text(stringResource(if (active) R.string.stop else R.string.record),
+						style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+				}
+				if (active) {
+					OutlinedButton(onClick = { context.controlCapture(if (paused) CaptureAction.RESUME else CaptureAction.PAUSE) }) {
+						Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording))
+					}
+					// Captions can be switched here without opening the options sheet.
+					if (library.aiCapture) LiveCaptionSwitches(library, speech, chips = true)
+					if (captionsShown) LiveCaptionPanel(library, Modifier.padding(top = 8.dp).height(300.dp))
+					if (library.highlightsEnabled) Text(
+						if (library.highlights.isNotBlank()) library.highlights else stringResource(R.string.meeting_no_highlights),
+						color = if (library.highlights.isNotBlank()) colors.onSurface else colors.onSurfaceVariant
+					)
+				}
 			}
 			// One-recording switches from the options sheet are otherwise invisible until the sheet is opened.
 			if (!active && library.next.active) Text(stringResource(R.string.next_recording_badge),
@@ -126,5 +136,22 @@ internal fun StudioActionRow(label: Int, icon: Int?, endIcon: Int, onClick: () -
 		Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
 		Icon(painterResource(endIcon), contentDescription = null, modifier = Modifier.size(18.dp),
 			tint = MaterialTheme.colorScheme.onSurfaceVariant)
+	}
+}
+
+/** The recording controls in one slim row, for live captions: waveform, time, pause and finish. */
+@Composable
+private fun LiveModeBar(library: RecordingLibrary, elapsed: Long, paused: Boolean, toggle: () -> Unit) {
+	val context = LocalContext.current
+	Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+		Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(12.dp)).background(coverBrush()).padding(horizontal = 8.dp),
+			contentAlignment = Alignment.Center) { LiveWaveform(library, coverInk()) }
+		Text(String.format(Locale.ROOT, "%02d:%02d:%02d", elapsed / 3600, elapsed / 60 % 60, elapsed % 60),
+			style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace), maxLines = 1)
+		FilledTonalButton(onClick = { context.controlCapture(if (paused) CaptureAction.RESUME else CaptureAction.PAUSE) },
+			contentPadding = PaddingValues(horizontal = 12.dp)) {
+			Text(stringResource(if (paused) R.string.resume_recording else R.string.pause_recording), maxLines = 1)
+		}
+		Button(onClick = toggle, contentPadding = PaddingValues(horizontal = 12.dp)) { Text(stringResource(R.string.stop), maxLines = 1) }
 	}
 }
