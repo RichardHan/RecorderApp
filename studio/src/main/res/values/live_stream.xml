@@ -29,4 +29,7 @@
 	<string name="cost_estimate">About US$%1$s this time (estimate)</string>
 	<string name="cost_running">~US$%1$s</string>
 	<string name="stream_settings">Live captions and translation</string>
+	<string name="stream_more">More recording settings</string>
+	<string name="stream_points_interval">How often key points update</string>
+	<string name="stream_chunked">When not using live captions</string>
 </resources>

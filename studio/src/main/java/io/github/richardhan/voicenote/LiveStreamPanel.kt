@@ -68,7 +68,33 @@ internal fun LiveStreamPanel(speech: SpeechConnection) {
 					detail = if (stream.openAiText() != null) null else stringResource(R.string.stream_summary_hint), onCheckedChange = { stream.summarize = it; keep() })
 				StudioToggle(label = stringResource(R.string.stream_always), checked = stream.alwaysOn,
 					onCheckedChange = { stream.alwaysOn = it; keep() })
+				LiveTuningSettings(speech)
 				if (failed) Text(stringResource(R.string.connection_error), color = MaterialTheme.colorScheme.error)
 			}
 		}, confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.done)) } })
+}
+
+/** Recording-time details, folded away: key point timing, and the pace of chunked cloud captions. */
+@Composable
+private fun LiveTuningSettings(speech: SpeechConnection) {
+	val context = LocalContext.current
+	var more by remember { mutableStateOf(false) }
+	fun keep() = speech.saveLiveTuning(context)
+	OutlinedButton(onClick = { more = !more }) { Text(stringResource(R.string.stream_more)) }
+	if (!more) return
+	SecondsField(R.string.stream_points_interval, speech.highlightSeconds, 15..600) { speech.highlightSeconds = it; keep() }
+	SecondsField(R.string.ai_first, speech.firstHighlightSeconds, 0..1800) { speech.firstHighlightSeconds = it; keep() }
+	StudioToggle(label = stringResource(R.string.ai_cloud_first), checked = speech.cloudFirst, onCheckedChange = { speech.cloudFirst = it; keep() })
+	OutlinedTextField(speech.highlightPrompt, { speech.highlightPrompt = it; keep() }, modifier = Modifier.fillMaxWidth(),
+		label = { Text(stringResource(R.string.ai_highlight_prompt)) })
+	if (speech.highlightPrompt.isNotEmpty()) OutlinedButton(onClick = { speech.highlightPrompt = ""; keep() }) { Text(stringResource(R.string.ai_restore_prompt)) }
+	Text(stringResource(R.string.stream_chunked), style = MaterialTheme.typography.titleSmall)
+	StudioToggle(label = stringResource(R.string.ai_cloud_default), checked = speech.defaultCloud, onCheckedChange = { speech.defaultCloud = it; keep() })
+	SecondsField(R.string.ai_live_interval, speech.liveSeconds, 15..600) { speech.liveSeconds = it; keep() }
+	SecondsField(R.string.ai_overlap, speech.overlapSeconds, 0..5) { speech.overlapSeconds = it; keep() }
+	StudioToggle(label = stringResource(R.string.ai_offline_supplement), checked = speech.offlineSupplement, onCheckedChange = { speech.offlineSupplement = it; keep() })
+	StudioToggle(label = stringResource(R.string.ai_refine_boundaries, speech.textDestination), checked = speech.refineBoundaries,
+		onCheckedChange = { speech.refineBoundaries = it; keep() })
+	StudioToggle(label = stringResource(R.string.ai_provisional_highlights), checked = speech.provisionalHighlights,
+		onCheckedChange = { speech.provisionalHighlights = it; keep() })
 }

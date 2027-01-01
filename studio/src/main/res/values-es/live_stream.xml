@@ -29,4 +29,7 @@
 	<string name="cost_estimate">Esta vez, unos US$%1$s (estimación)</string>
 	<string name="cost_running">~US$%1$s</string>
 	<string name="stream_settings">Subtítulos en vivo y traducción</string>
+	<string name="stream_more">Más ajustes de grabación</string>
+	<string name="stream_points_interval">Cada cuánto se actualizan los puntos clave</string>
+	<string name="stream_chunked">Sin el servicio de subtítulos en vivo</string>
 </resources>

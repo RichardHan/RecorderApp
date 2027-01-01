@@ -29,4 +29,7 @@
 	<string name="cost_estimate">今回は約 US$%1$s（概算）</string>
 	<string name="cost_running">約 US$%1$s</string>
 	<string name="stream_settings">ライブ字幕と翻訳</string>
+	<string name="stream_more">録音中のその他の設定</string>
+	<string name="stream_points_interval">要点の更新間隔</string>
+	<string name="stream_chunked">ライブ字幕サービスを使わないとき</string>
 </resources>
