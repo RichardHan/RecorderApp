@@ -20,19 +20,8 @@ internal fun AdvancedAiSettings(speech: SpeechConnection) {
 	var open by remember { mutableStateOf(false) }
 	OutlinedButton(onClick = { open = !open }) { Text(stringResource(R.string.ai_advanced)) }
 	if (!open) return
-	SecondsField(R.string.ai_live_interval, speech.liveSeconds, 15..600) { speech.liveSeconds = it }
-	SecondsField(R.string.ai_overlap, speech.overlapSeconds, 0..5) { speech.overlapSeconds = it }
-	SecondsField(R.string.meeting_live_highlights, speech.highlightSeconds, 15..600) { speech.highlightSeconds = it }
-	SecondsField(R.string.ai_first, speech.firstHighlightSeconds, 0..1800) { speech.firstHighlightSeconds = it }
-	OutlinedTextField(speech.highlightPrompt, { speech.highlightPrompt = it }, label = { Text(stringResource(R.string.ai_highlight_prompt)) })
-	if (speech.highlightPrompt.isNotEmpty()) OutlinedButton(onClick = { speech.highlightPrompt = "" }) { Text(stringResource(R.string.ai_restore_prompt)) }
 	StudioToggle(label = stringResource(R.string.ai_highlight_connection), checked = speech.followSpeechForHighlights, onCheckedChange = { speech.followSpeechForHighlights = it })
-	StudioToggle(label = stringResource(R.string.ai_cloud_first), checked = speech.cloudFirst, onCheckedChange = { speech.cloudFirst = it })
-	StudioToggle(label = stringResource(R.string.ai_cloud_default), checked = speech.defaultCloud, onCheckedChange = { speech.defaultCloud = it })
 	StudioToggle(label = stringResource(R.string.ai_correction_destination, speech.textDestination), checked = speech.correctLive, onCheckedChange = { speech.correctLive = it })
-	StudioToggle(label = stringResource(R.string.ai_offline_supplement), checked = speech.offlineSupplement, onCheckedChange = { speech.offlineSupplement = it })
-	StudioToggle(label = stringResource(R.string.ai_refine_boundaries, speech.textDestination), checked = speech.refineBoundaries, onCheckedChange = { speech.refineBoundaries = it })
-	StudioToggle(label = stringResource(R.string.ai_provisional_highlights), checked = speech.provisionalHighlights, onCheckedChange = { speech.provisionalHighlights = it })
 	StudioToggle(label = stringResource(R.string.ai_compress), checked = speech.compressAudio, onCheckedChange = { speech.compressAudio = it })
 	StudioToggle(label = stringResource(R.string.ai_warn), checked = speech.warnLength, onCheckedChange = { speech.warnLength = it })
 	StudioToggle(label = stringResource(R.string.ai_retry_segments), checked = speech.retrySegments, onCheckedChange = { speech.retrySegments = it })

@@ -29,4 +29,7 @@
 	<string name="cost_estimate">本次约 US$%1$s（估计）</string>
 	<string name="cost_running">约 US$%1$s</string>
 	<string name="stream_settings">实时字幕与翻译</string>
+	<string name="stream_more">更多录音中设置</string>
+	<string name="stream_points_interval">重点多久更新一次</string>
+	<string name="stream_chunked">没用实时字幕服务时</string>
 </resources>

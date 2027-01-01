@@ -29,4 +29,7 @@
 	<string name="cost_estimate">এবার প্রায় US$%1$s (আনুমানিক)</string>
 	<string name="cost_running">প্রায় US$%1$s</string>
 	<string name="stream_settings">লাইভ ক্যাপশন ও অনুবাদ</string>
+	<string name="stream_more">রেকর্ডিংয়ের আরও সেটিং</string>
+	<string name="stream_points_interval">মূল বিষয় কত ঘন ঘন আপডেট হবে</string>
+	<string name="stream_chunked">লাইভ ক্যাপশন সেবা ছাড়া</string>
 </resources>

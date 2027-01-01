@@ -209,6 +209,8 @@ class SpeechConnection internal constructor(
 				savedProfile = profileId()
 			}
 		} catch (_: Exception) { error = R.string.connection_error }
+		// Recording-time settings live apart from the connection; neither is part of profileId.
+		runCatching { applyLiveTuning(app) }
 	}
 	fun saveConnection() = request {
 		require(canSave())

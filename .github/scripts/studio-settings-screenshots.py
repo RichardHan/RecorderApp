@@ -417,12 +417,11 @@ def run_locale(code, directory, app_locale, title):
                    [s("key"), s("model_id")], "dialog",
                    [s("chat_model"), s("save_connection"), s("ai_advanced"), s("auto_transcribe_switch")])
     tap_node(bring_into_view(s("ai_advanced"), "dialog", exact=False))
-    wait_for([s("ai_live_interval")])
+    wait_for([s("ai_compress")])
     bring_into_view(s("ai_advanced"), "dialog", exact=False, to_top=True)
-    gallery.series("recording-ai-preferences", "Recording AI preferences: live cloud interval, overlap, live highlights, provisional "
-                   "on-device text for key points, MP3 compression, summary instructions",
-                   [s("ai_live_interval"), s("ai_overlap")], "dialog",
-                   [s("meeting_live_highlights"), s("ai_first"), s("ai_provisional_highlights"), s("ai_compress"), s("ai_custom_summary")])
+    gallery.series("recording-ai-preferences", "Recording AI preferences after recording: MP3 compression, long-segment warning, "
+                   "retries, summary instructions (recording-time settings moved to live captions)",
+                   [s("ai_compress")], "dialog", [s("ai_warn"), s("ai_custom_summary")])
     tap_node(next(n for n in matching(s("done"), nodes())))
     vanished(s("model_id"))
 
