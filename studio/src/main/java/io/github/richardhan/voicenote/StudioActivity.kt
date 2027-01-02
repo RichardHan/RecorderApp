@@ -113,6 +113,14 @@ class StudioActivity : ComponentActivity() {
 					// Translation is a choice of its own: off shows English only.
 					if (stream.ready(speech) && useCloud) StudioToggle(label = stringResource(R.string.stream_translate),
 						checked = library.translateNext ?: stream.translate, onCheckedChange = { library.setTranslateNext(it, stream.translate) })
+					// Which service and model these use; tapping opens their settings.
+					if (stream.ready(speech) && useCloud) {
+						var models by rememberSaveable { mutableStateOf(false) }
+						OutlinedButton(onClick = { models = true }) {
+							Text(liveModelsLine(stream, speech, library.translateNext ?: stream.translate))
+						}
+						if (models) LiveStreamDialog(speech) { models = false }
+					}
 				}, destination, { destination = null }, appearanceButton = { StudioAppearanceButton(appearance, choose) }) {
 					if (library.started != 0L) controlCapture(CaptureAction.FINISH) else startSession()
 				}

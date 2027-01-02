@@ -32,4 +32,6 @@
 	<string name="stream_more">रिकॉर्डिंग की और सेटिंग</string>
 	<string name="stream_points_interval">मुख्य बातें कितनी बार अपडेट हों</string>
 	<string name="stream_chunked">लाइव कैप्शन सेवा के बिना</string>
+	<string name="stream_models">कैप्शन %1$s · अनुवाद %2$s</string>
+	<string name="stream_models_captions">कैप्शन %1$s</string>
 </resources>

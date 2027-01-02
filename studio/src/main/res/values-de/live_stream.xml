@@ -32,4 +32,6 @@
 	<string name="stream_more">Weitere Einstellungen für die Aufnahme</string>
 	<string name="stream_points_interval">Wie oft Kernpunkte aktualisiert werden</string>
 	<string name="stream_chunked">Ohne Live-Untertitel-Dienst</string>
+	<string name="stream_models">Untertitel %1$s · Übersetzung %2$s</string>
+	<string name="stream_models_captions">Untertitel %1$s</string>
 </resources>

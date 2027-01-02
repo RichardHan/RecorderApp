@@ -32,4 +32,6 @@
 	<string name="stream_more">録音中のその他の設定</string>
 	<string name="stream_points_interval">要点の更新間隔</string>
 	<string name="stream_chunked">ライブ字幕サービスを使わないとき</string>
+	<string name="stream_models">字幕 %1$s · 翻訳 %2$s</string>
+	<string name="stream_models_captions">字幕 %1$s</string>
 </resources>

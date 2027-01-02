@@ -22,14 +22,35 @@ internal fun LiveStreamPanel(speech: SpeechConnection) {
 	val app = LocalContext.current.applicationContext as StudioApplication
 	val stream = app.liveStream
 	var open by remember { mutableStateOf(false) }
-	var failed by remember { mutableStateOf(false) }
 	OutlinedButton(onClick = { open = true }) {
 		Text(stringResource(R.string.stream_settings) + " · " + stringResource(if (stream.ready(speech)) R.string.stream_on else R.string.stream_off))
 	}
-	if (!open) return
+	if (open) LiveStreamDialog(speech) { open = false }
+}
+
+/** The caption service and translation model in one short line, for the recording options sheet. */
+@Composable
+internal fun liveModelsLine(stream: LiveStreamSettings, speech: SpeechConnection, translate: Boolean): String {
+	val captions = stream.provider.label
+	if (!translate) return stringResource(R.string.stream_models_captions, captions)
+	val translation = when {
+		stream.provider.nativeTranslation -> stream.provider.label
+		stream.openAiText() != null -> stream.openAiTextModel
+		speech.canAnalyze() -> speech.chatModel
+		else -> return stringResource(R.string.stream_models_captions, captions)
+	}
+	return stringResource(R.string.stream_models, captions, translation)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun LiveStreamDialog(speech: SpeechConnection, onDismiss: () -> Unit) {
+	val app = LocalContext.current.applicationContext as StudioApplication
+	val stream = app.liveStream
+	var failed by remember { mutableStateOf(false) }
 	// Switches are kept at once; a typed key waits for Save.
 	fun keep() { failed = runCatching { stream.save() }.isFailure }
-	AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.stream_settings)) },
+	AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.stream_settings)) },
 		text = {
 			Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 				Text(stringResource(R.string.stream_intro))
@@ -71,7 +92,7 @@ internal fun LiveStreamPanel(speech: SpeechConnection) {
 				LiveTuningSettings(speech)
 				if (failed) Text(stringResource(R.string.connection_error), color = MaterialTheme.colorScheme.error)
 			}
-		}, confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.done)) } })
+		}, confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } })
 }
 
 /** Recording-time details, folded away: key point timing, and the pace of chunked cloud captions. */
