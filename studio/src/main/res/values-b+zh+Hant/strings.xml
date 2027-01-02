@@ -202,7 +202,6 @@
 	<string name="title_display_append">附加</string>
 	<string name="auto_retry">重試自動轉錄</string>
 	<string name="transcript_ready">逐字稿已完成</string>
-	<string name="get_started">點錄音或匯入音檔。下載手機模型就能離線轉錄，也可以到設定加入雲端服務。</string>
 	<string name="live_cloud">雲端轉錄</string>
 	<string name="live_cloud_confirm">錄音時要把音訊傳到 %1$s（%2$s）轉錄嗎？可能會收費。</string>
 	<string name="text_tools">逐字稿工具</string>

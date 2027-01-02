@@ -95,9 +95,8 @@ internal fun SummaryModelPanel(local: LocalSummary) {
 			local.downloaded > 0 -> R.string.resume_model
 			else -> R.string.download_model
 		}
-		OutlinedButton(enabled = !local.busy, onClick = { if (local.installed) local.remove() else local.download() }) {
-			Text(stringResource(label))
-		}
+		if (local.installed) DangerButton(stringResource(label), enabled = !local.busy) { local.remove() }
+		else OutlinedButton(enabled = !local.busy, onClick = { local.download() }) { Text(stringResource(label)) }
 	}
 	if (local.downloading || (!local.installed && local.downloaded > 0)) {
 		val fraction = local.downloaded.toFloat() / modelBytes

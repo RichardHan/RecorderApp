@@ -32,11 +32,8 @@
 	<string name="person_names">Person names and spellings</string>
 	<string name="export_context">Include title, summary and bookmarks</string>
 	<string name="android_library">Save to Android audio library</string>
-	<string name="capture_guide">Show recording guide</string>
 	<string name="power_saving">Power saver</string>
 	<string name="mobile_data">Mobile data</string>
 	<string name="metered_connection">Metered connection</string>
-	<string name="guide_microphone">Tap Record and allow the microphone. You can pause or stop from the notification.</string>
-	<string name="guide_next">Next</string>
 	<string name="transfer_done">Recording library imported.</string>
 </resources>

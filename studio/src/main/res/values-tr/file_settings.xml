@@ -8,7 +8,6 @@
 	<string name="naming_artist_value">Sanatçı · %1$s</string>
 	<string name="naming_tag_failed">Sanatçı Studio’ya kaydedildi. Ses dosyası etiketlenemedi.</string>
 	<string name="naming_invalid">Yol ayırıcıları ve ayrılmış karakterler olmadan en fazla 64 UTF-8 baytlık bir önek kullanın.</string>
-	<string name="drive_folder_current">Yedekleme klasörü · %1$s</string>
 	<string name="drive_root">Drive’ım (en üst düzey)</string>
 	<string name="drive_folder_title">Drive yedekleme klasörü</string>
 	<string name="drive_pick_folder">Var olan bir Drive klasörünü seç</string>

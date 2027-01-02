@@ -34,4 +34,8 @@
 	<string name="stream_chunked">Ohne Live-Untertitel-Dienst</string>
 	<string name="stream_models">Untertitel %1$s · Übersetzung %2$s</string>
 	<string name="stream_models_captions">Untertitel %1$s</string>
+	<string name="battery_title">Akku</string>
+	<string name="battery_free">Nicht eingeschränkt, Aufnahme im Hintergrund möglich</string>
+	<string name="battery_limited">Eingeschränkt, Hintergrundaufnahme kann stoppen</string>
+	<string name="asr_model_row">Sprachmodell auf dem Gerät</string>
 </resources>

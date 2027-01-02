@@ -23,7 +23,7 @@ internal fun AndroidRecordingSettings() {
 	val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
 		exempt = manager.isIgnoringBatteryOptimizations(context.packageName)
 	}
-	OutlinedButton(onClick = {
+	SettingsRow(stringResource(R.string.battery_title), stringResource(if (exempt) R.string.battery_free else R.string.battery_limited)) {
 		failed = false
 		try {
 			val intent = if (exempt) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
@@ -33,14 +33,15 @@ internal fun AndroidRecordingSettings() {
 			try { settings.launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) }
 			catch (_: ActivityNotFoundException) { failed = true }
 		}
-	}) { Text(stringResource(if (exempt) R.string.battery_unrestricted else R.string.battery_settings)) }
-	OutlinedButton(onClick = {
+	}
+	val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+	SettingsRow(stringResource(R.string.app_language), locale.getDisplayName(locale)) {
 		val system = Intent(Settings.ACTION_LOCALE_SETTINGS)
 		val intent = if (android.os.Build.VERSION.SDK_INT >= 33) Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null)) else system
 		try { context.startActivity(intent) } catch (_: ActivityNotFoundException) {
 			try { context.startActivity(system) } catch (_: ActivityNotFoundException) { failed = true }
 		}
-	}) { Text(stringResource(R.string.app_language)) }
+	}
 	if (failed) Text(stringResource(R.string.android_settings_failed))
 }
 

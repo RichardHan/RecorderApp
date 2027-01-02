@@ -8,7 +8,6 @@
 	<string name="naming_artist_value">Interpret · %1$s</string>
 	<string name="naming_tag_failed">Interpret in Studio gespeichert. Die Audiodatei konnte nicht mit dem Tag versehen werden.</string>
 	<string name="naming_invalid">Verwende ein Präfix mit höchstens 64 UTF-8-Bytes ohne Pfadtrenner oder reservierte Zeichen.</string>
-	<string name="drive_folder_current">Sicherungsordner · %1$s</string>
 	<string name="drive_root">Meine Ablage (oberste Ebene)</string>
 	<string name="drive_folder_title">Drive-Sicherungsordner</string>
 	<string name="drive_pick_folder">Vorhandenen Drive-Ordner auswählen</string>

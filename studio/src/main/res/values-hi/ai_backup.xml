@@ -1,6 +1,4 @@
 <resources>
-	<string name="battery_settings">बैकग्राउंड रिकॉर्डिंग के लिए बैटरी ऑप्टिमाइज़ेशन</string>
-	<string name="battery_unrestricted">बैटरी सेटिंग · कोई पाबंदी नहीं</string>
 	<string name="ai_export_backup">इस रिकॉर्डिंग के AI परिणाम निर्यात करें</string>
 	<string name="ai_restore_backup">इस रिकॉर्डिंग में AI बैकअप बहाल करें</string>
 	<string name="ai_restore_done">AI परिणाम बहाल हो गए।</string>

@@ -34,4 +34,8 @@
 	<string name="stream_chunked">没用实时字幕服务时</string>
 	<string name="stream_models">字幕 %1$s · 翻译 %2$s</string>
 	<string name="stream_models_captions">字幕 %1$s</string>
+	<string name="battery_title">电池设置</string>
+	<string name="battery_free">不受限制，可在后台录音</string>
+	<string name="battery_limited">受限制，后台录音可能中断</string>
+	<string name="asr_model_row">手机识别模型</string>
 </resources>

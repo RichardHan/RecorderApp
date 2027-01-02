@@ -34,4 +34,8 @@
 	<string name="stream_chunked">लाइव कैप्शन सेवा के बिना</string>
 	<string name="stream_models">कैप्शन %1$s · अनुवाद %2$s</string>
 	<string name="stream_models_captions">कैप्शन %1$s</string>
+	<string name="battery_title">बैटरी</string>
+	<string name="battery_free">कोई रोक नहीं, बैकग्राउंड में रिकॉर्ड कर सकते हैं</string>
+	<string name="battery_limited">रोक है, बैकग्राउंड रिकॉर्डिंग रुक सकती है</string>
+	<string name="asr_model_row">फ़ोन पर भाषण मॉडल</string>
 </resources>

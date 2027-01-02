@@ -32,11 +32,8 @@
 	<string name="person_names">Nombres y grafías</string>
 	<string name="export_context">Incluir título, resumen y marcadores</string>
 	<string name="android_library">Guardar en la biblioteca de audio de Android</string>
-	<string name="capture_guide">Ver guía de grabación</string>
 	<string name="power_saving">Ahorro de energía</string>
 	<string name="mobile_data">Datos móviles</string>
 	<string name="metered_connection">Conexión de uso medido</string>
-	<string name="guide_microphone">Toca Grabar y permite el uso del micrófono. Desde la notificación puedes pausar o guardar mientras usas otra aplicación.</string>
-	<string name="guide_next">Siguiente</string>
 	<string name="transfer_done">Se ha importado la biblioteca de grabaciones.</string>
 </resources>

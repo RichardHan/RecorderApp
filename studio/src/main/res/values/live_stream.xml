@@ -34,4 +34,8 @@
 	<string name="stream_chunked">When not using live captions</string>
 	<string name="stream_models">Captions %1$s · Translation %2$s</string>
 	<string name="stream_models_captions">Captions %1$s</string>
+	<string name="battery_title">Battery</string>
+	<string name="battery_free">Unrestricted, can record in the background</string>
+	<string name="battery_limited">Restricted, background recording may stop</string>
+	<string name="asr_model_row">On-device speech model</string>
 </resources>

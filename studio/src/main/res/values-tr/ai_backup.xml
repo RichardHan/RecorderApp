@@ -1,6 +1,4 @@
 <resources>
-	<string name="battery_settings">Arka planda kayıt için pil optimizasyonu</string>
-	<string name="battery_unrestricted">Pil ayarları · kısıtlama yok</string>
 	<string name="ai_export_backup">Kaydın yapay zekâ sonuçlarını dışa aktar</string>
 	<string name="ai_restore_backup">Bu kayda yapay zekâ yedeğini geri yükle</string>
 	<string name="ai_restore_done">Yapay zekâ sonuçları geri yüklendi.</string>

@@ -22,9 +22,7 @@ internal fun LiveStreamPanel(speech: SpeechConnection) {
 	val app = LocalContext.current.applicationContext as StudioApplication
 	val stream = app.liveStream
 	var open by remember { mutableStateOf(false) }
-	OutlinedButton(onClick = { open = true }) {
-		Text(stringResource(R.string.stream_settings) + " · " + stringResource(if (stream.ready(speech)) R.string.stream_on else R.string.stream_off))
-	}
+	SettingsRow(stringResource(R.string.stream_settings), stringResource(if (stream.ready(speech)) R.string.stream_on else R.string.stream_off)) { open = true }
 	if (open) LiveStreamDialog(speech) { open = false }
 }
 

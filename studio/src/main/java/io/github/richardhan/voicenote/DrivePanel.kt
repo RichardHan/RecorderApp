@@ -174,11 +174,11 @@ internal fun DrivePanel(drive: DriveConnection) {
 				if (enable) context.includeSavedAiBackups(account) else WorkManager.getInstance(context).cancelAllWorkByTag("ai/$account")
 			})
 			StudioToggle(label = stringResource(R.string.drive_network_switch), checked = wifi, detail = stringResource(R.string.drive_network_hint), onCheckedChange = { wifi = it; prefs.edit().putBoolean("wifi", wifi).apply() })
-			OutlinedButton(enabled = !drive.busy, onClick = {
+			DangerButton(stringResource(R.string.disconnect_drive), enabled = !drive.busy) {
 				drive.finish(0)
 				prefs.edit().remove("verified/$account").remove("authNeeded/$account").remove("account").remove("auto").remove("ai/$account").apply()
 				WorkManager.getInstance(context).cancelAllWorkByTag("drive-backup")
-			}) { Text(stringResource(R.string.disconnect_drive)) }
+			}
 		}
 	}
 }
@@ -337,7 +337,7 @@ private fun DriveFolderPanel(account: String) {
 		catch (_: Exception) { error = true; busy = false } else busy = false
 	}
 	val label = when (dest) { "" -> defaultDriveFolder; "root" -> stringResource(R.string.drive_root); else -> name }
-	OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.drive_folder_current, label)) }
+	SettingsRow(stringResource(R.string.drive_folder_title), label) { open = true }
 	if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(stringResource(R.string.drive_folder_title)) }, text = {
 		Column {
 			OutlinedButton(enabled = !busy, onClick = { save("", "") }) { Text(defaultDriveFolder) }

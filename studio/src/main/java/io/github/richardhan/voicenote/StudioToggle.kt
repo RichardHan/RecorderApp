@@ -1,6 +1,13 @@
 package io.github.richardhan.voicenote
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,3 +60,36 @@ internal fun StudioToggle(
 
 /** Space between buttons or chips that wrap in a row, so outlined buttons never touch. */
 internal val ButtonGap = Arrangement.spacedBy(8.dp)
+
+/**
+ * A settings row that opens another page or a picker: title, the current value under it, and a chevron. Actions that
+ * just do something stay buttons, so the two never look alike.
+ */
+@Composable
+internal fun SettingsRow(title: String, value: String? = null, enabled: Boolean = true, onClick: () -> Unit) {
+	val faded = if (enabled) 1f else 0.38f
+	Row(
+		modifier = Modifier.fillMaxWidth()
+			.heightIn(min = 56.dp)
+			.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+			.padding(vertical = 8.dp),
+		horizontalArrangement = Arrangement.spacedBy(12.dp),
+		verticalAlignment = Alignment.CenterVertically,
+	) {
+		Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+			Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface.copy(alpha = faded))
+			if (!value.isNullOrBlank()) Text(value, style = MaterialTheme.typography.bodySmall,
+				color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
+		}
+		Icon(painterResource(R.drawable.ic_next), contentDescription = null, modifier = Modifier.size(18.dp),
+			tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
+	}
+}
+
+/** A button for a step that removes or disconnects something. */
+@Composable
+internal fun DangerButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+	val error = MaterialTheme.colorScheme.error
+	OutlinedButton(onClick = onClick, enabled = enabled, colors = ButtonDefaults.outlinedButtonColors(contentColor = error),
+		border = BorderStroke(1.dp, if (enabled) error else error.copy(alpha = 0.38f))) { Text(text) }
+}

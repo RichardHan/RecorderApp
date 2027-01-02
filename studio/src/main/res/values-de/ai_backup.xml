@@ -1,6 +1,4 @@
 <resources>
-	<string name="battery_settings">Akkuoptimierung für Hintergrundaufnahmen</string>
-	<string name="battery_unrestricted">Akku · keine Einschränkungen</string>
 	<string name="ai_export_backup">KI-Ergebnisse dieser Aufnahme sichern</string>
 	<string name="ai_restore_backup">KI-Sicherung für diese Aufnahme wiederherstellen</string>
 	<string name="ai_restore_done">KI-Ergebnisse wiederhergestellt.</string>

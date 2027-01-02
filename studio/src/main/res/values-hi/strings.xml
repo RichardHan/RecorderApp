@@ -201,7 +201,6 @@
 	<string name="title_display_append">जोड़ें</string>
 	<string name="auto_retry">स्वचालित प्रतिलेखन फिर आज़माएँ</string>
 	<string name="transcript_ready">प्रतिलेख तैयार</string>
-	<string name="get_started">रिकॉर्ड करें या ऑडियो आयात करें। नोट्स, बुकमार्क और साझा करने के लिए विवरण खोलें। प्रतिलेख के लिए ऑफ़लाइन मॉडल डाउनलोड करें या कोई सेवा चुनें।</string>
 	<string name="live_cloud">लाइव क्लाउड प्रतिलेखन</string>
 	<string name="live_cloud_confirm">इस सत्र का ऑडियो प्रतिलेखन के लिए लगातार %2$s से %1$s को भेजें? हर खंड पर शुल्क लग सकता है।</string>
 	<string name="text_tools">प्रतिलेख टूल</string>

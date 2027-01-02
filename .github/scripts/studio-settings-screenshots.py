@@ -350,7 +350,7 @@ def run_locale(code, directory, app_locale, title):
     gallery.series("connections", "Settings tab, collapsed: model and connection button, Google Drive (not connected) and Slack entries, "
                    "then the headings of the other sections",
                    [s("nav_connections"), s("drive_disconnected"), s("connect_drive"), "Slack"], "page",
-                   [s("nav_offline_models"), s("nav_capture_settings"), s("studio_help")])
+                   [s("nav_offline_models"), s("nav_capture_settings")])
 
     expand(s, "nav_offline_models", [s("asr_taiwan_traditional"), s("ai_device_ram")], gallery, "offline-models",
            "Offline models: Taiwan Traditional conversion toggle, model choice and details, memory and storage, download buttons",
@@ -399,15 +399,6 @@ def run_locale(code, directory, app_locale, title):
     tap_node(next(n for n in matching(s("cancel"), nodes())))
     vanished(s("naming_record"))
     tap_node(bring_into_view(s("nav_capture_settings"), "page"))  # collapse
-
-    expand(s, "studio_help", [s("get_started")], gallery, "quick-start", "Quick start text and the recording guide button",
-           [s("get_started"), s("capture_guide")])
-    tap_node(bring_into_view(s("studio_help"), "page"))
-    tap_node(bring_into_view(s("capture_guide"), "page"))
-    gallery.series("recording-guide", "Recording guide dialog, first step", [s("guide_next")], "dialog", scroll=False)
-    tap_node(next(n for n in matching(s("cancel"), nodes())))
-    vanished(s("guide_next"))
-    tap_node(bring_into_view(s("studio_help"), "page"))
 
     # Model and connection dialog, including the advanced AI block.
     scroll_to_top("page")

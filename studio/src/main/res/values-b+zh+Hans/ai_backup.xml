@@ -1,6 +1,4 @@
 <resources>
-	<string name="battery_settings">后台录音的电池优化设置</string>
-	<string name="battery_unrestricted">电池设置 · 当前不受限制</string>
 	<string name="ai_export_backup">导出这段录音的 AI 备份</string>
 	<string name="ai_restore_backup">将 AI 备份恢复到这段录音</string>
 	<string name="ai_restore_done">已恢复 AI 成果。</string>

@@ -8,7 +8,6 @@
 	<string name="naming_artist_value">作者 · %1$s</string>
 	<string name="naming_tag_failed">作者已存於 Studio，無法寫入音檔標籤。</string>
 	<string name="naming_invalid">請用短一點的前綴，不要有斜線或特殊字元。</string>
-	<string name="drive_folder_current">備份資料夾 · %1$s</string>
 	<string name="drive_root">我的雲端硬碟（最上層）</string>
 	<string name="drive_folder_title">Drive 備份資料夾</string>
 	<string name="drive_pick_folder">選擇現有的 Drive 資料夾</string>

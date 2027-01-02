@@ -8,7 +8,6 @@
 	<string name="naming_artist_value">アーティスト · %1$s</string>
 	<string name="naming_tag_failed">アーティストは Studio に保存されました。音声タグを書き込めませんでした。</string>
 	<string name="naming_invalid">パス区切りや予約文字を含まない接頭辞を指定してください（UTF-8 で最大 64 バイト）。</string>
-	<string name="drive_folder_current">バックアップ先 · %1$s</string>
 	<string name="drive_root">マイドライブ（最上位）</string>
 	<string name="drive_folder_title">Drive のバックアップ先</string>
 	<string name="drive_pick_folder">既存の Drive フォルダを選択</string>
