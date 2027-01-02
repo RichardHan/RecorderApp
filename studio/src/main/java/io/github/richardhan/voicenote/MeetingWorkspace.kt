@@ -195,7 +195,7 @@ private fun MeetingEditor(file: File, transcript: String, speech: SpeechConnecti
 			Icon(painterResource(R.drawable.ic_down), stringResource(R.string.detail_choose_tool), Modifier.size(18.dp))
 		}
 		DropdownMenu(chooseTool, { chooseTool = false }) {
-			for (entry in MeetingTool.entries) DropdownMenuItem(text = { Text(stringResource(entry.label)) },
+			for (entry in MeetingTool.entries.filterNot { it.isStudySet }) DropdownMenuItem(text = { Text(stringResource(entry.label)) },
 				onClick = { tool = entry; chooseTool = false })
 		}
 	}

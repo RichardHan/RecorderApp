@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_section">রেকর্ডিং নোট</string>
+	<string name="study_quiz">কুইজ</string>
+	<string name="study_cards">রিভিশন কার্ড</string>
+	<string name="study_quiz_empty">মূল বিষয়গুলো ঝালিয়ে নিতে এই রেকর্ডিং থেকে কয়েকটি বহুনির্বাচনী প্রশ্ন বানান।</string>
+	<string name="study_cards_empty">মূল বিষয়গুলোকে উল্টানো যায় এমন কার্ডে রূপান্তর করুন।</string>
+	<string name="study_quiz_replaces">এটি বর্তমান কুইজের জায়গা নেবে।</string>
+	<string name="study_cards_replaces">এটি বর্তমান রিভিশন কার্ডের জায়গা নেবে।</string>
+	<string name="study_score">%1$d সঠিক, %3$d-এর মধ্যে %2$dটির উত্তর দেওয়া হয়েছে</string>
+	<string name="study_right">সঠিক</string>
+	<string name="study_wrong">ঠিক হয়নি। উত্তর: %1$s</string>
+	<string name="study_retry">আবার চেষ্টা করুন</string>
+	<string name="study_card_count">কার্ড %1$d / %2$d</string>
+	<string name="study_previous">আগের</string>
+	<string name="study_next">পরের</string>
+	<string name="study_flip">উল্টান</string>
+	<string name="study_listen">%1$s থেকে শুনুন</string>
+	<string name="study_answer_prefix">"উত্তর: "</string>
+</resources>

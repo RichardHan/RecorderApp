@@ -10,7 +10,7 @@ import java.security.MessageDigest
 
 private const val maxDocumentBytes = 24 * 1024 * 1024
 private const val digestPattern = "[a-f0-9]{64}"
-private val meetingKey = Regex("""($digestPattern\.(Summary(\.[0-9]+-[a-f0-9-]{36})?|Actions|Decisions|Chapters|Translation(-$digestPattern)?|Outline|Cleanup|Title)|tasks|draft|legacy-chat)\.meeting""")
+private val meetingKey = Regex("""($digestPattern\.(Summary(\.[0-9]+-[a-f0-9-]{36})?|Actions|Decisions|Chapters|Translation(-$digestPattern)?|Outline|Cleanup|Title|Quiz|Cards)|tasks|draft|legacy-chat)\.meeting""")
 private val historyKey = Regex("""history/([0-9]+-[a-f0-9-]{36})/(text\.txt|timing|usage|summary-[0-9]+\.txt)""")
 private val chatKey = Regex("""$digestPattern\.chat""")
 private val summaryKey = Regex("""$digestPattern\.summary""")

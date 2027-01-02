@@ -352,6 +352,14 @@ class SpeechConnection internal constructor(
 		revision++
 	}
 
+	/** A quiz or a set of review cards in one request; saved as the recording's Quiz or Cards result. */
+	internal fun generateStudySet(file: File, transcript: String, tool: MeetingTool, language: String, mask: Boolean) = request {
+		require(canAnalyze() && tool.isStudySet)
+		val complete = textClient()
+		withContext(Dispatchers.IO) { writeStudySet(file, transcript, tool, complete, language, mask) }
+		revision++
+	}
+
 	internal fun followUp(file: File, transcript: String, materials: String, instructions: String) = request {
 		require(canAnalyze() && materials.isNotBlank())
 		withContext(Dispatchers.IO) {

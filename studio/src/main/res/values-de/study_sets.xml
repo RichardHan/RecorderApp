@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_section">Aufnahme-Notizen</string>
+	<string name="study_quiz">Quiz</string>
+	<string name="study_cards">Lernkarten</string>
+	<string name="study_quiz_empty">Erstelle aus dieser Aufnahme ein paar Fragen mit Antwortauswahl, um das Wichtigste zu wiederholen.</string>
+	<string name="study_cards_empty">Mach aus den wichtigsten Punkten Karten zum Umdrehen.</string>
+	<string name="study_quiz_replaces">Das ersetzt das aktuelle Quiz.</string>
+	<string name="study_cards_replaces">Das ersetzt die aktuellen Lernkarten.</string>
+	<string name="study_score">%1$d richtig, %2$d von %3$d beantwortet</string>
+	<string name="study_right">Richtig</string>
+	<string name="study_wrong">Leider falsch. Die Antwort ist: %1$s</string>
+	<string name="study_retry">Nochmal</string>
+	<string name="study_card_count">Karte %1$d von %2$d</string>
+	<string name="study_previous">Zurück</string>
+	<string name="study_next">Weiter</string>
+	<string name="study_flip">Umdrehen</string>
+	<string name="study_listen">Ab %1$s anhören</string>
+	<string name="study_answer_prefix">"Antwort: "</string>
+</resources>
