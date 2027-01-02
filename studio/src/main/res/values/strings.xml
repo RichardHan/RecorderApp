@@ -202,7 +202,6 @@
 	<string name="title_display_append">Append</string>
 	<string name="auto_retry">Retry automatic transcription</string>
 	<string name="transcript_ready">Transcript ready</string>
-	<string name="get_started">Tap Record or import audio. Download a phone model to transcribe offline, or add a cloud service in Settings.</string>
 	<string name="live_cloud">Cloud transcription</string>
 	<string name="live_cloud_confirm">Send this recording\'s audio to %1$s (%2$s) while you record? This may cost money.</string>
 	<string name="text_tools">Transcript tools</string>

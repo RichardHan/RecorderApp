@@ -239,7 +239,6 @@ private fun Studio(
 								if (library.started == 0L) CaptureSettings(library, offline.installed)
 								else Text(stringResource(R.string.nav_settings_after_recording))
 							} }
-							item { StudioSection(R.string.studio_help, collapsible = true) { Text(stringResource(R.string.get_started)); RecordingGuide() } }
 						}
 					}
 				}

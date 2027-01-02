@@ -201,7 +201,6 @@
 	<string name="title_display_append">Anhängen</string>
 	<string name="auto_retry">Automatische Transkription erneut versuchen</string>
 	<string name="transcript_ready">Transkript fertig</string>
-	<string name="get_started">Nimm Audio auf oder importiere eine Datei. In den Details kannst du Notizen und Lesezeichen hinzufügen oder die Aufnahme teilen. Lade für Transkripte ein Offline-Modell herunter oder richte einen Anbieter ein.</string>
 	<string name="live_cloud">Live-Cloud-Transkription</string>
 	<string name="live_cloud_confirm">Audio dieser Sitzung fortlaufend zur Transkription mit %2$s an %1$s senden? Jeder Abschnitt kann Kosten verursachen.</string>
 	<string name="text_tools">Transkriptwerkzeuge</string>

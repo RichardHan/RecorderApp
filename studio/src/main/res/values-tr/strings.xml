@@ -201,7 +201,6 @@
 	<string name="title_display_append">Ekle</string>
 	<string name="auto_retry">Otomatik dökümü yeniden dene</string>
 	<string name="transcript_ready">Döküm hazır</string>
-	<string name="get_started">Ses kaydedin veya dosya içe aktarın. Not, yer imi ve paylaşım için kayıt ayrıntılarını açın. Yazıya dökmek için çevrimdışı model indirin veya bir sağlayıcı seçin.</string>
 	<string name="live_cloud">Canlı bulut dökümü</string>
 	<string name="live_cloud_confirm">Oturumun sesi yazıya dökülmek üzere sürekli %2$s ile %1$s hedefine gönderilsin mi? Her bölüm için ücret alınabilir.</string>
 	<string name="text_tools">Döküm araçları</string>

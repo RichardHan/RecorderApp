@@ -201,7 +201,6 @@
 	<string name="title_display_append">Anexar</string>
 	<string name="auto_retry">Reintentar transcripción automática</string>
 	<string name="transcript_ready">Transcripción lista</string>
-	<string name="get_started">Graba o importa un archivo. Abre sus detalles para añadir notas y marcadores o compartirlo. Para transcribir, descarga un modelo sin conexión o configura un proveedor.</string>
 	<string name="live_cloud">Transcripción en la nube en directo</string>
 	<string name="live_cloud_confirm">¿Enviar continuamente el audio de esta sesión a %1$s para transcribirlo con %2$s? Cada segmento puede generar cargos.</string>
 	<string name="text_tools">Herramientas de transcripción</string>
