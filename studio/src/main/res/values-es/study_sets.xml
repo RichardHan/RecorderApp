@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_section">Notas de la grabación</string>
+	<string name="study_quiz">Cuestionario</string>
+	<string name="study_cards">Tarjetas de repaso</string>
+	<string name="study_quiz_empty">Crea unas preguntas de opción múltiple con esta grabación para repasar lo importante.</string>
+	<string name="study_cards_empty">Convierte los puntos clave en tarjetas que puedes voltear para repasar.</string>
+	<string name="study_quiz_replaces">Esto reemplaza el cuestionario actual.</string>
+	<string name="study_cards_replaces">Esto reemplaza las tarjetas actuales.</string>
+	<string name="study_score">%1$d bien, %2$d de %3$d respondidas</string>
+	<string name="study_right">Correcto</string>
+	<string name="study_wrong">No es correcto. La respuesta es: %1$s</string>
+	<string name="study_retry">Intentar de nuevo</string>
+	<string name="study_card_count">Tarjeta %1$d de %2$d</string>
+	<string name="study_previous">Anterior</string>
+	<string name="study_next">Siguiente</string>
+	<string name="study_flip">Voltear</string>
+	<string name="study_listen">Escuchar desde %1$s</string>
+	<string name="study_answer_prefix">"Respuesta: "</string>
+</resources>

@@ -12,11 +12,17 @@ internal enum class MeetingTool(val label: Int, val instruction: String) {
 	Translation(R.string.meeting_translation, "Translate every numbered passage, one result per passage in order."),
 	Outline(R.string.meeting_outline, "Organize key points under short thematic headings in the group field."),
 	Cleanup(R.string.meeting_cleanup, "Edit every passage into readable prose without changing facts or adding information. Return one result per passage in order."),
-	Title(R.string.meeting_title, "Suggest one short factual title for the recording.")
+	Title(R.string.meeting_title, "Suggest one short factual title for the recording."),
+	// Study sets made from the top of the AI page (see StudySets.kt), not from the tool menu.
+	Quiz(R.string.study_quiz, "Write multiple-choice review questions."),
+	Cards(R.string.study_cards, "Write review flashcards.");
+
+	/** Made on the highlights card, with their own prompt and layout, so the tool menu leaves them out. */
+	val isStudySet: Boolean get() = this == Quiz || this == Cards
 }
 
 internal data class MeetingPassage(val text: String, val ms: Long?)
-internal data class MeetingPoint(val text: String, val source: Int?, val group: String = "", val quote: String = "", val manual: Boolean = false)
+internal data class MeetingPoint(val text: String, val source: Int?, val group: String = "", val quote: String = "", val manual: Boolean = false, val choices: List<String> = emptyList())
 internal data class CheckedTask(val text: String, val done: Boolean)
 internal data class MeetingOutput(val points: List<MeetingPoint>, val option: String = "")
 
@@ -111,7 +117,8 @@ internal class MeetingNotes(private val recording: File, transcript: String) {
 	fun save(tool: MeetingTool, result: MeetingOutput) {
 		val rows = JSONArray()
 		for (point in result.points) rows.put(JSONObject().put("text", point.text).put("source", point.source)
-			.put("group", point.group).put("quote", point.quote).put("manual", point.manual))
+			.put("group", point.group).put("quote", point.quote).put("manual", point.manual)
+			.apply { if (point.choices.isNotEmpty()) put("choices", JSONArray(point.choices)) })
 		val target = target(resultKey(tool, result.option))
 		if (tool == MeetingTool.Summary && target.exists()) writeSidecar(target("Summary." + System.currentTimeMillis() + "-" + java.util.UUID.randomUUID()), target.readText())
 		writeSidecar(target, JSONObject().put("option", result.option).put("points", rows).toString())
@@ -128,7 +135,8 @@ internal class MeetingNotes(private val recording: File, transcript: String) {
 		val rows = doc.getJSONArray("points")
 		return MeetingOutput((0 until rows.length()).map { i ->
 			val row = rows.getJSONObject(i)
-			MeetingPoint(row.getString("text"), row.optInt("source", -1).takeIf { it >= 0 }, row.optString("group"), row.optString("quote"), row.optBoolean("manual"))
+			val choices = row.optJSONArray("choices")?.let { list -> (0 until list.length()).map(list::getString) }.orEmpty()
+			MeetingPoint(row.getString("text"), row.optInt("source", -1).takeIf { it >= 0 }, row.optString("group"), row.optString("quote"), row.optBoolean("manual"), choices)
 		}, doc.getString("option"))
 	}
 

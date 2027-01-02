@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_section">Recording notes</string>
+	<string name="study_quiz">Quiz</string>
+	<string name="study_cards">Review cards</string>
+	<string name="study_quiz_empty">Make a few multiple-choice questions from this recording to review the key points.</string>
+	<string name="study_cards_empty">Turn the key points into cards you can flip to review.</string>
+	<string name="study_quiz_replaces">This replaces the current quiz.</string>
+	<string name="study_cards_replaces">This replaces the current review cards.</string>
+	<string name="study_score">%1$d right, %2$d of %3$d answered</string>
+	<string name="study_right">Correct</string>
+	<string name="study_wrong">Not quite. The answer is: %1$s</string>
+	<string name="study_retry">Try again</string>
+	<string name="study_card_count">Card %1$d of %2$d</string>
+	<string name="study_previous">Previous</string>
+	<string name="study_next">Next</string>
+	<string name="study_flip">Flip</string>
+	<string name="study_listen">Listen at %1$s</string>
+	<string name="study_answer_prefix">"Answer: "</string>
+</resources>

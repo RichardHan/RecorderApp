@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_section">录音整理</string>
+	<string name="study_quiz">小测验</string>
+	<string name="study_cards">复习卡</string>
+	<string name="study_quiz_empty">从这段录音出几道选择题，帮你复习重点。</string>
+	<string name="study_cards_empty">把重点做成可以翻面的卡片，方便复习。</string>
+	<string name="study_quiz_replaces">会替换当前的小测验。</string>
+	<string name="study_cards_replaces">会替换当前的复习卡。</string>
+	<string name="study_score">答对 %1$d 题，已答 %2$d / %3$d 题</string>
+	<string name="study_right">答对了</string>
+	<string name="study_wrong">答错了，答案是：%1$s</string>
+	<string name="study_retry">重新作答</string>
+	<string name="study_card_count">第 %1$d 张，共 %2$d 张</string>
+	<string name="study_previous">上一张</string>
+	<string name="study_next">下一张</string>
+	<string name="study_flip">翻面</string>
+	<string name="study_listen">听这段 %1$s</string>
+	<string name="study_answer_prefix">答案：</string>
+</resources>

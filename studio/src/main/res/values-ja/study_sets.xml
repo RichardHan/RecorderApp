@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="digest_section">録音のまとめ</string>
+	<string name="study_quiz">クイズ</string>
+	<string name="study_cards">復習カード</string>
+	<string name="study_quiz_empty">この録音から選択問題をいくつか作って、要点を復習できます。</string>
+	<string name="study_cards_empty">要点をめくれるカードにして復習できます。</string>
+	<string name="study_quiz_replaces">今のクイズと置き換わります。</string>
+	<string name="study_cards_replaces">今の復習カードと置き換わります。</string>
+	<string name="study_score">%2$d / %3$d 問回答、%1$d 問正解</string>
+	<string name="study_right">正解</string>
+	<string name="study_wrong">不正解。答えは：%1$s</string>
+	<string name="study_retry">もう一度</string>
+	<string name="study_card_count">%2$d 枚中 %1$d 枚目</string>
+	<string name="study_previous">前へ</string>
+	<string name="study_next">次へ</string>
+	<string name="study_flip">めくる</string>
+	<string name="study_listen">%1$s から聞く</string>
+	<string name="study_answer_prefix">答え：</string>
+</resources>

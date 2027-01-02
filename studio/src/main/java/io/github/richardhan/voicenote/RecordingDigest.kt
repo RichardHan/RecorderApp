@@ -74,13 +74,19 @@ internal suspend fun writeDigest(file: File, transcript: String, complete: (Stri
 	notes.save(MeetingTool.Actions, digest.todos)
 }
 
-/** Top of the AI page: highlights and to-dos, with generate again and one-tap share. */
+/** What the card at the top of the AI page shows: highlights and to-dos, a quiz, or review cards. */
+internal enum class DigestKind(val label: Int, val tool: MeetingTool?) {
+	Digest(R.string.digest_title, null), Quiz(R.string.study_quiz, MeetingTool.Quiz), Cards(R.string.study_cards, MeetingTool.Cards)
+}
+
+/** Top of the AI page: highlights and to-dos, or a quiz or review cards, with generate again and one-tap share. */
 @Composable
 internal fun RecordingDigestCard(file: File, transcript: String, speech: SpeechConnection, library: RecordingLibrary) {
 	val context = LocalContext.current
 	val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].toLanguageTag()
 	val label = stringResource(R.string.digest_title)
 	val notes = remember(file, transcript) { MeetingNotes(file, transcript) }
+	var kind by rememberSaveable { mutableStateOf(DigestKind.Digest) }
 	val content by produceState<Pair<List<String>, List<String>>?>(null, notes, speech.revision, library.transcriptRevision) {
 		value = withContext(Dispatchers.IO) {
 			val highlights = notes.read(MeetingTool.Summary)?.points?.map { it.text }
@@ -89,55 +95,86 @@ internal fun RecordingDigestCard(file: File, transcript: String, speech: SpeechC
 			highlights to todos
 		}
 	}
+	val study by produceState<List<MeetingPoint>?>(null, notes, kind, speech.revision, library.transcriptRevision) {
+		value = null
+		value = kind.tool?.let { tool -> withContext(Dispatchers.IO) { notes.read(tool)?.points.orEmpty() } }
+	}
+	val passages by produceState(emptyList<MeetingPassage>(), file, transcript) { value = withContext(Dispatchers.IO) { meetingPassages(file, transcript) } }
 	var confirm by rememberSaveable { mutableStateOf(false) }
 	var mask by rememberSaveable { mutableStateOf(false) }
 	var generating by remember { mutableStateOf(false) }
 	LaunchedEffect(speech.busy) { if (!speech.busy) generating = false }
 	val (highlights, todos) = content ?: (emptyList<String>() to emptyList())
-	val empty = highlights.isEmpty() && todos.isEmpty()
-	StudioSection(R.string.digest_title) {
-		if (content != null && empty) {
-			Text(stringResource(if (library.catalog.value(file, "quickAi") == "off") R.string.digest_ai_was_off else R.string.digest_empty),
-				style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+	val studyPoints = study.orEmpty()
+	val empty = if (kind == DigestKind.Digest) highlights.isEmpty() && todos.isEmpty() else studyPoints.isEmpty()
+	val loaded = if (kind == DigestKind.Digest) content != null else study != null
+	StudioSection(R.string.digest_section) {
+		FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
+			for (entry in DigestKind.entries) FilterChip(selected = kind == entry, onClick = { kind = entry },
+				label = { Text(stringResource(entry.label)) })
 		}
-		if (highlights.isNotEmpty()) {
-			Text(stringResource(R.string.digest_highlights), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-			SelectionContainer { Column { for (line in highlights) Text("• $line") } }
+		if (loaded && empty) {
+			val hint = when (kind) {
+				DigestKind.Digest -> if (library.catalog.value(file, "quickAi") == "off") R.string.digest_ai_was_off else R.string.digest_empty
+				DigestKind.Quiz -> R.string.study_quiz_empty
+				DigestKind.Cards -> R.string.study_cards_empty
+			}
+			Text(stringResource(hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 		}
-		if (todos.isNotEmpty()) {
-			Text(stringResource(R.string.digest_todos), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-			SelectionContainer { Column { for (line in todos) Text("☐ $line") } }
-		} else if (highlights.isNotEmpty()) {
-			Text(stringResource(R.string.digest_no_todos), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+		if (kind == DigestKind.Digest) {
+			if (highlights.isNotEmpty()) {
+				Text(stringResource(R.string.digest_highlights), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+				SelectionContainer { Column { for (line in highlights) Text("• $line") } }
+			}
+			if (todos.isNotEmpty()) {
+				Text(stringResource(R.string.digest_todos), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+				SelectionContainer { Column { for (line in todos) Text("☐ $line") } }
+			} else if (highlights.isNotEmpty()) {
+				Text(stringResource(R.string.digest_no_todos), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+			}
+		} else if (studyPoints.isNotEmpty()) key(kind, studyPoints) {
+			if (kind == DigestKind.Quiz) QuizView(file, studyPoints, passages, library) else CardsView(file, studyPoints, passages, library)
 		}
 		if (generating && speech.busy) LinearProgressIndicator()
 		if (!speech.canAnalyze()) Text(stringResource(R.string.meeting_needs_connection), style = MaterialTheme.typography.bodySmall)
 		val shareTitle = library.catalog.title(file)
 		val highlightsLabel = stringResource(R.string.digest_highlights)
 		val todosLabel = stringResource(R.string.digest_todos)
+		val answerLabel = stringResource(R.string.study_answer_prefix)
+		val kindLabel = stringResource(kind.label)
 		val chooserTitle = stringResource(R.string.digest_share)
 		FlowRow(horizontalArrangement = ButtonGap, verticalArrangement = ButtonGap) {
 			FilledTonalButton(enabled = speech.canAnalyze() && !speech.busy && transcript.isNotBlank(), onClick = { confirm = true }) {
 				Text(stringResource(if (empty) R.string.digest_generate else R.string.digest_regenerate))
 			}
 			OutlinedButton(enabled = !empty, onClick = {
+				val text = when (val tool = kind.tool) {
+					null -> digestShareText(shareTitle, highlightsLabel, highlights, todosLabel, todos)
+					else -> studyShareText("$shareTitle · $kindLabel", tool, studyPoints, answerLabel)
+				}
 				val send = Intent(Intent.ACTION_SEND).setType("text/plain")
 					.putExtra(Intent.EXTRA_SUBJECT, shareTitle)
-					.putExtra(Intent.EXTRA_TEXT, digestShareText(shareTitle, highlightsLabel, highlights, todosLabel, todos))
+					.putExtra(Intent.EXTRA_TEXT, text)
 				context.startActivity(Intent.createChooser(send, chooserTitle))
 			}) { Text(chooserTitle) }
 		}
 	}
-	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text(label) }, text = {
+	if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text(stringResource(kind.label)) }, text = {
 		Column {
 			Text(stringResource(R.string.meeting_disclose, speech.textDestination, speech.chatModel))
-			if (!empty) Text(stringResource(R.string.digest_replaces))
+			if (!empty) Text(stringResource(when (kind) {
+				DigestKind.Digest -> R.string.digest_replaces
+				DigestKind.Quiz -> R.string.study_quiz_replaces
+				DigestKind.Cards -> R.string.study_cards_replaces
+			}))
 			StudioToggle(label = stringResource(R.string.mask_contacts), checked = mask, onCheckedChange = { mask = it })
 		}
 	}, confirmButton = { TextButton(onClick = {
 		confirm = false
 		generating = true
-		speech.generateDigest(file, transcript, language, mask, label)
+		val tool = kind.tool
+		if (tool == null) speech.generateDigest(file, transcript, language, mask, label)
+		else speech.generateStudySet(file, transcript, tool, language, mask)
 	}) { Text(stringResource(R.string.meeting_generate)) } },
 		dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
 }
