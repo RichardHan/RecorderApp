@@ -34,4 +34,8 @@
 	<string name="stream_chunked">Canlı altyazı hizmeti kullanılmadığında</string>
 	<string name="stream_models">Altyazı %1$s · Çeviri %2$s</string>
 	<string name="stream_models_captions">Altyazı %1$s</string>
+	<string name="battery_title">Pil</string>
+	<string name="battery_free">Kısıtlama yok, arka planda kayıt yapılabilir</string>
+	<string name="battery_limited">Kısıtlı, arka plan kaydı durabilir</string>
+	<string name="asr_model_row">Cihazdaki konuşma modeli</string>
 </resources>

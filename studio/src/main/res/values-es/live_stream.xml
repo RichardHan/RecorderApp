@@ -34,4 +34,8 @@
 	<string name="stream_chunked">Sin el servicio de subtítulos en vivo</string>
 	<string name="stream_models">Subtítulos %1$s · Traducción %2$s</string>
 	<string name="stream_models_captions">Subtítulos %1$s</string>
+	<string name="battery_title">Batería</string>
+	<string name="battery_free">Sin restricciones, puede grabar en segundo plano</string>
+	<string name="battery_limited">Restringida, la grabación en segundo plano puede detenerse</string>
+	<string name="asr_model_row">Modelo de voz en el dispositivo</string>
 </resources>

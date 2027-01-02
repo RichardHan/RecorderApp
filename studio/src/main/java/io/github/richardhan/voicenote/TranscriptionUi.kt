@@ -20,9 +20,7 @@ import kotlinx.coroutines.withContext
 internal fun ConnectionPanel(speech: SpeechConnection) {
 	var editing by remember { mutableStateOf(false) }
 	var menu by remember { mutableStateOf(false) }
-	OutlinedButton(onClick = { editing = true }, enabled = !speech.busy) {
-		Text(stringResource(R.string.configure) + " · " + speech.model.ifBlank { stringResource(R.string.custom) })
-	}
+	SettingsRow(stringResource(R.string.configure), speech.model.ifBlank { stringResource(R.string.custom) }, enabled = !speech.busy) { editing = true }
 	if (speech.error != 0) Text(
 		if (speech.error == R.string.http_error) stringResource(speech.error, speech.httpStatus) else stringResource(speech.error),
 		color = MaterialTheme.colorScheme.error

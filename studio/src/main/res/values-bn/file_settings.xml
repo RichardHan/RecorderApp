@@ -8,7 +8,6 @@
 	<string name="naming_artist_value">শিল্পী · %1$s</string>
 	<string name="naming_tag_failed">শিল্পীর নাম Studio-তে সংরক্ষিত হয়েছে। অডিও ফাইলে ট্যাগ লেখা যায়নি।</string>
 	<string name="naming_invalid">পাথ বিভাজক ও সংরক্ষিত অক্ষর বাদ দিয়ে সর্বোচ্চ ৬৪ UTF-8 বাইটের নামের শুরু লিখুন।</string>
-	<string name="drive_folder_current">ব্যাকআপ ফোল্ডার · %1$s</string>
 	<string name="drive_root">আমার ড্রাইভ (শীর্ষ স্তর)</string>
 	<string name="drive_folder_title">Drive ব্যাকআপ ফোল্ডার</string>
 	<string name="drive_pick_folder">বিদ্যমান Drive ফোল্ডার বেছে নিন</string>

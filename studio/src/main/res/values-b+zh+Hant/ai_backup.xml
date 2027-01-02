@@ -1,6 +1,4 @@
 <resources>
-	<string name="battery_settings">背景錄音的電池最佳化設定</string>
-	<string name="battery_unrestricted">電池設定 · 目前未受限制</string>
 	<string name="ai_export_backup">匯出這段錄音的 AI 備份</string>
 	<string name="ai_restore_backup">還原 AI 備份到這段錄音</string>
 	<string name="ai_restore_done">已還原 AI 成果。</string>

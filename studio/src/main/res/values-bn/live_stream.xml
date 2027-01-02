@@ -34,4 +34,8 @@
 	<string name="stream_chunked">লাইভ ক্যাপশন সেবা ছাড়া</string>
 	<string name="stream_models">ক্যাপশন %1$s · অনুবাদ %2$s</string>
 	<string name="stream_models_captions">ক্যাপশন %1$s</string>
+	<string name="battery_title">ব্যাটারি</string>
+	<string name="battery_free">সীমাবদ্ধ নয়, ব্যাকগ্রাউন্ডে রেকর্ড করা যায়</string>
+	<string name="battery_limited">সীমাবদ্ধ, ব্যাকগ্রাউন্ড রেকর্ডিং থেমে যেতে পারে</string>
+	<string name="asr_model_row">ফোনের স্পিচ মডেল</string>
 </resources>

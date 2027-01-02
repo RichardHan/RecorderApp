@@ -145,7 +145,7 @@ find("Edited clip filename prefix")
 find("Default artist")
 screenshot("file-names.png")
 tap("Cancel")
-battery_labels = ("Battery optimization for background recording", "Battery settings · currently unrestricted")
+battery_labels = ("Battery",)
 for _ in range(6):
     visible = {node.get("text") for node in nodes()}
     battery_label = next((label for label in battery_labels if label in visible), None)

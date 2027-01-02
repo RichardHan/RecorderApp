@@ -1,6 +1,4 @@
 <resources>
-	<string name="battery_settings">Optimización de batería para grabar en segundo plano</string>
-	<string name="battery_unrestricted">Batería · sin restricciones</string>
 	<string name="ai_export_backup">Exportar copia de los resultados de IA</string>
 	<string name="ai_restore_backup">Restaurar resultados de IA en esta grabación</string>
 	<string name="ai_restore_done">Resultados de IA restaurados.</string>

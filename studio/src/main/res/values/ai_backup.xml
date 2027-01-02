@@ -1,6 +1,4 @@
 <resources>
-	<string name="battery_settings">Battery optimization for background recording</string>
-	<string name="battery_unrestricted">Battery settings · currently unrestricted</string>
 	<string name="ai_export_backup">Export recording AI backup</string>
 	<string name="ai_restore_backup">Restore AI backup to this recording</string>
 	<string name="ai_restore_done">AI results restored.</string>

@@ -1,6 +1,4 @@
 <resources>
-	<string name="battery_settings">バックグラウンド録音の電池最適化設定</string>
-	<string name="battery_unrestricted">電池設定 · 現在は制限なし</string>
 	<string name="ai_export_backup">録音の AI バックアップを書き出す</string>
 	<string name="ai_restore_backup">この録音に AI バックアップを復元</string>
 	<string name="ai_restore_done">AI の結果を復元しました。</string>

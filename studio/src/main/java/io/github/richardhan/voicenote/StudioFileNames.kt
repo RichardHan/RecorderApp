@@ -54,7 +54,7 @@ internal class StudioFileNames(context: Context) {
 @Composable
 internal fun FileDefaultsPanel(names: StudioFileNames) {
 	var open by rememberSaveable { mutableStateOf(false) }
-	OutlinedButton(onClick = { open = true }) { Text(stringResource(R.string.naming_settings)) }
+	SettingsRow(stringResource(R.string.naming_settings), remember(open) { names.defaults().recordingPrefix }) { open = true }
 	if (!open) return
 	val saved = remember { names.defaults() }
 	var prefix by rememberSaveable { mutableStateOf(saved.recordingPrefix) }

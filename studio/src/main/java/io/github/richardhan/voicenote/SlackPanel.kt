@@ -26,7 +26,7 @@ internal fun SlackPanel() {
 	var failed by remember { mutableStateOf(false) }
 	var label by remember { mutableStateOf(prefs.getString("channelLabel", "").orEmpty()) }
 	var show by remember(open) { mutableStateOf(false) }
-	OutlinedButton(onClick = { open = true }) { Text("Slack") }
+	SettingsRow("Slack", stringResource(if (enabled) R.string.studio_toggle_on else R.string.studio_toggle_off)) { open = true }
 	if (!open) return
 	DisposableEffect(Unit) { onDispose { hook = "" } }
 	AlertDialog(onDismissRequest = { open = false }, title = { Text("Slack") }, text = {
