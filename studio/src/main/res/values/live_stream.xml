@@ -32,4 +32,6 @@
 	<string name="stream_more">More recording settings</string>
 	<string name="stream_points_interval">How often key points update</string>
 	<string name="stream_chunked">When not using live captions</string>
+	<string name="stream_models">Captions %1$s · Translation %2$s</string>
+	<string name="stream_models_captions">Captions %1$s</string>
 </resources>

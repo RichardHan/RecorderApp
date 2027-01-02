@@ -32,4 +32,6 @@
 	<string name="stream_more">更多錄音中設定</string>
 	<string name="stream_points_interval">重點多久更新一次</string>
 	<string name="stream_chunked">沒用即時字幕服務時</string>
+	<string name="stream_models">字幕 %1$s · 翻譯 %2$s</string>
+	<string name="stream_models_captions">字幕 %1$s</string>
 </resources>
